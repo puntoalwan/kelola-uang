@@ -229,6 +229,23 @@
   }
   .hero-note strong { color: var(--ink); }
 
+  /* Target tabungan: catatan ketiga dengan garis titik */
+  #blok-target { margin-block-start: 0.55rem; max-inline-size: 30rem; }
+  #blok-target .cat-bar { margin-block-start: 0.5rem; }
+  #blok-target .bar-track { block-size: 8px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+  #blok-target .bar-track > span {
+    display: block; block-size: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--green), #1D9A5B);
+    inline-size: var(--w, 0%);
+  }
+  .btn-line {
+    margin-block-start: 0.8rem;
+    border: 0; background: transparent; color: var(--accent);
+    font-weight: 700; font-size: 0.92rem; min-block-size: 44px;
+    padding: 0.3rem 0.2rem; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn-line:hover { background: transparent; color: var(--accent-bright); }
+
   /* ---------- Panel seksi ---------- */
   .panel {
     background: var(--card);
@@ -531,6 +548,16 @@
     </div>
 
     <p class="hero-note">Cukup catat, biarkan <strong>angkanya yang bikin senyum</strong>. Semua data tinggal di browser Anda sendiri.</p>
+
+    <div id="blok-target" hidden>
+      <p class="entry">
+        <span id="label-target">Menuju target</span>
+        <span class="dots" aria-hidden="true"></span>
+        <span class="num" id="pct-target">0%</span>
+      </p>
+      <div class="bar-track" aria-hidden="true"><span id="bar-target" style="--w:0%"></span></div>
+    </div>
+    <button type="button" id="btn-target" class="btn-line">Pasang target tabungan</button>
   </section>
 
   <section class="panel" aria-labelledby="riwayat-judul">
@@ -559,6 +586,7 @@
           <input type="search" id="filter-cari" name="cari" placeholder="mis. belanja, gaji" autocorrect="off" autocapitalize="none" spellcheck="false">
         </div>
         <button type="submit">Terapkan</button>
+        <button type="button" id="btn-csv">Unduh CSV</button>
       </form>
     </search>
 
@@ -650,6 +678,27 @@
     <button type="button" id="btn-hapus-batal" class="btn-ghost">Batal</button>
     <button type="button" id="btn-hapus-ya" class="btn-danger">Ya, Hapus</button>
   </div>
+</dialog>
+
+<dialog id="dialog-target" aria-labelledby="judul-target">
+  <form id="form-target" novalidate>
+    <h2 id="judul-target">Target Tabungan</h2>
+    <p class="muted" id="desk-target">Tentukan jumlah yang ingin Anda kejar. Progresnya tampil di halaman depan.</p>
+
+    <div class="field">
+      <label for="t-jumlah">Target (Rp) <span aria-hidden="true">*</span></label>
+      <span id="t-jumlah-hint" class="hint">Contoh: 10.000.000</span>
+      <input type="text" id="t-jumlah" name="target" inputmode="decimal" autocomplete="off"
+             aria-describedby="t-jumlah-hint" data-error="t-jumlah-error" required>
+      <div id="t-jumlah-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Masukkan angka target yang valid, lebih besar dari nol.</div>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" id="btn-target-hapus" class="btn-ghost btn-danger" hidden>Hapus Target</button>
+      <button type="button" id="btn-target-batal" class="btn-ghost">Batal</button>
+      <button type="submit" id="btn-target-simpan" class="btn-stamp">Simpan Target</button>
+    </div>
+  </form>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1039,6 +1088,95 @@
   });
 
   /* ---------- Toast ---------- */
+  /* ---------- Target tabungan ---------- */
+  var TARGET_KEY = 'kelola-uang-target-v1';
+  var targetNilai = 0;
+  try { targetNilai = Number(localStorage.getItem(TARGET_KEY)) || 0; } catch (e) { /* abaikan */ }
+
+  function renderTarget() {
+    var blok = $('blok-target');
+    var btn = $('btn-target');
+    if (targetNilai > 0) {
+      var saldo = transaksi.reduce(function (acc, t) {
+        return acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
+      }, 0);
+      var pct = Math.max(0, Math.min(100, Math.round(saldo / targetNilai * 100)));
+      blok.hidden = false;
+      $('label-target').textContent = 'Menuju target ' + fmtRupiah.format(targetNilai);
+      $('pct-target').textContent = pct + '%';
+      $('bar-target').style.setProperty('--w', pct + '%');
+      btn.textContent = 'Ubah atau hapus target';
+    } else {
+      blok.hidden = true;
+      btn.textContent = 'Pasang target tabungan';
+    }
+  }
+
+  $('btn-target').addEventListener('click', function () {
+    $('t-jumlah').value = targetNilai > 0 ? String(targetNilai) : '';
+    $('btn-target-hapus').hidden = targetNilai === 0;
+    syncAria($('t-jumlah'));
+    $('dialog-target').showModal();
+    $('t-jumlah').focus();
+  });
+  $('btn-target-batal').addEventListener('click', function () { $('dialog-target').close(); });
+  $('btn-target-hapus').addEventListener('click', function () {
+    targetNilai = 0;
+    try { localStorage.removeItem(TARGET_KEY); } catch (e) { /* abaikan */ }
+    renderTarget();
+    $('dialog-target').close();
+    toast('Target dihapus');
+  });
+  $('form-target').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('t-jumlah');
+    var n = parseJumlah(input.value);
+    input.setCustomValidity(n ? '' : 'Target tidak valid.');
+    if (!this.checkValidity()) {
+      this.reportValidity();
+      syncAria(input);
+      return;
+    }
+    targetNilai = n;
+    try { localStorage.setItem(TARGET_KEY, String(n)); } catch (e) {
+      toast('Gagal menyimpan target: penyimpanan browser diblokir');
+      return;
+    }
+    renderTarget();
+    $('dialog-target').close();
+    toast('Target terpasang: ' + fmtRupiah.format(n));
+  });
+  $('dialog-target').addEventListener('click', function (e) {
+    if (e.target === this) this.close();
+  });
+
+  /* ---------- Unduh CSV ---------- */
+  function csvEscape(v) {
+    return '"' + String(v).replace(/"/g, '""') + '"';
+  }
+  $('btn-csv').addEventListener('click', function () {
+    var list = terapkanFilter(transaksi).sort(urutTerbaru);
+    if (list.length === 0) { toast('Belum ada catatan untuk diunduh'); return; }
+    var baris = ['Tanggal;Keterangan;Kategori;Jenis;Jumlah (Rp)'];
+    list.forEach(function (t) {
+      baris.push([
+        csvEscape(t.tanggal), csvEscape(t.keterangan), csvEscape(t.kategori),
+        csvEscape(t.jenis === 'masuk' ? 'Masuk' : 'Keluar'), String(t.jumlah)
+      ].join(';'));
+    });
+    var blob = new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var f = bacaFilter();
+    a.href = url;
+    a.download = 'kelola-uang-' + (f.bulan === 'semua' ? 'semua-bulan' : f.bulan) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('CSV diunduh (' + list.length + ' baris)');
+  });
+
   var toastTimer;
   function toast(pesan) {
     var el = $('toast');
@@ -1084,6 +1222,7 @@
 
   load();
   render();
+  renderTarget();
 })();
 </script>
 </body>

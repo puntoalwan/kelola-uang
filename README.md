@@ -4,11 +4,13 @@ Website pengelola keuangan pribadi yang hangat dan menyenangkan — catat pemasu
 
 ## Fitur
 - Catat, ubah, dan hapus transaksi (pemasukan / pengeluaran)
-- Ringkasan saldo, pemasukan, dan pengeluaran bulan ini
+- Saldo besar yang bergulir per-digit di halaman depan
+- Target tabungan dengan progres persen dan bar hijau
+- Unduh transaksi terfilter sebagai CSV (pemisah titik koma, siap Excel)
 - Rincian pengeluaran per kategori dengan bar visual
 - Filter berdasarkan bulan, jenis, dan pencarian keterangan
 - Mode gelap otomatis mengikuti sistem
-- Tema hangat: krem, amber/emas, hijau untuk pemasukan, merah untuk pengeluaran
+- Tema: buku tabungan (kertas hangat, tinta coklat, stempel amber)
 
 ## Teknologi
 Satu file `index.html` mandiri — HTML, CSS, dan JavaScript vanilla tanpa dependensi.
