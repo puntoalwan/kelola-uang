@@ -10,6 +10,9 @@
 <meta property="og:url" content="https://kelola-uang-eta.vercel.app/">
 <meta property="og:image" content="https://kelola-uang-eta.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A7A50">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://kelola-uang-eta.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A7A50'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -530,6 +533,66 @@
     transition: inline-size 0.6s var(--ease);
   }
 
+  /* ---------- Anggaran kategori ---------- */
+  .btn-kecil {
+    font-size: 0.88rem; font-weight: 700; color: var(--accent);
+    background: transparent; border: 0; min-block-size: 44px;
+    padding: 0.3rem 0.2rem; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn-kecil:hover { background: transparent; color: var(--accent-bright); }
+  .cat-head .num.lewat { color: var(--red); }
+  .cat-bar > span.lewat { background: var(--red); }
+  .cat-sisa {
+    font-size: 0.82rem; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .cat-sisa.lewat { color: var(--red); font-weight: 800; }
+  .anggaran-grid {
+    display: grid; grid-template-columns: minmax(7rem, auto) minmax(9rem, 1fr);
+    gap: 0.7rem 1rem; align-items: center;
+    max-block-size: 46vh; overflow: auto;
+    padding-inline-end: 0.25rem;
+  }
+  .anggaran-grid label { font-weight: 600; font-size: 0.92rem; }
+
+  /* ---------- Tren enam bulan ---------- */
+  .tren { display: flex; gap: 0.9rem; align-items: end; overflow-x: auto; padding-block-end: 0.4rem; }
+  .tren-grup {
+    flex: 1 0 3.6rem; display: grid; gap: 0.4rem; justify-items: center;
+  }
+  .tren-pasang {
+    display: flex; gap: 4px; align-items: end;
+    block-size: 110px; inline-size: 100%; justify-content: center;
+  }
+  .tren-batang {
+    inline-size: clamp(10px, 1.2vw, 16px);
+    border-radius: 3px 3px 0 0;
+    block-size: 0;
+    min-block-size: 3px;
+    transition: block-size 0.6s var(--ease);
+  }
+  .tren-batang.masuk { background: var(--accent); }
+  .tren-batang.keluar { background: var(--line-strong); }
+  .tren-grup.kini {
+    background: var(--bg-soft);
+    border-radius: 8px;
+    padding-inline: 6px;
+    padding-block: 4px;
+  }
+  .tren-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  .tren-label.kini { color: var(--ink); }
+  .tren-ket {
+    display: flex; gap: 1.2rem; margin-block-start: 0.9rem;
+    font-size: 0.82rem; font-weight: 600; color: var(--muted);
+  }
+  .tren-ket i {
+    display: inline-block; inline-size: 0.75rem; block-size: 0.75rem;
+    border-radius: 2px; margin-inline-end: 0.35rem; vertical-align: -1px;
+  }
+  .tren-ket .k-masuk i { background: var(--accent); }
+  .tren-ket .k-keluar i { background: var(--line-strong); }
+
   /* ---------- Grafik aliran saldo ---------- */
   .grafik-wrap { position: relative; }
   .grafik-wrap svg { display: block; inline-size: 100%; block-size: auto; }
@@ -677,6 +740,16 @@
     <p id="grafik-kosong" class="muted" hidden>Belum cukup data untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.</p>
   </section>
 
+  <section class="panel" aria-labelledby="tren-judul">
+    <h2 id="tren-judul">Tren Enam Bulan</h2>
+    <p class="muted">Perbandingan masuk dan keluar per bulan, yang terakhir di kanan.</p>
+    <div id="tren-body" class="tren"></div>
+    <div class="tren-ket" aria-hidden="true">
+      <span class="k-masuk"><i></i>Masuk</span>
+      <span class="k-keluar"><i></i>Keluar</span>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="riwayat-judul">
     <h2 id="riwayat-judul">Buku Transaksi</h2>
     <p class="muted">Setiap catatan tercetak di sini, yang terbaru di baris atas.</p>
@@ -731,6 +804,7 @@
     <p class="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
     <ul class="cat-list" id="daftar-kategori"></ul>
     <p id="kategori-kosong" class="muted" hidden>Belum ada pengeluaran bulan ini. Dompet sedang beristirahat, nicenice.</p>
+    <button type="button" id="btn-anggaran" class="btn-kecil">Atur anggaran per kategori</button>
   </section>
 </main>
 
@@ -811,10 +885,24 @@
       <div id="t-jumlah-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Masukkan angka target yang valid, lebih besar dari nol.</div>
     </div>
 
+    <p class="hint" id="saran-dd-wrap" hidden>Saran dana darurat: <button type="button" id="btn-saran-dd" class="btn-kecil"></button></p>
+
     <div class="dialog-actions">
       <button type="button" id="btn-target-hapus" class="btn-ghost btn-danger" hidden>Hapus Target</button>
       <button type="button" id="btn-target-batal" class="btn-ghost">Batal</button>
       <button type="submit" id="btn-target-simpan" class="btn-stamp">Simpan Target</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialog-anggaran" aria-labelledby="judul-anggaran">
+  <form id="form-anggaran" novalidate>
+    <h2 id="judul-anggaran">Atur Anggaran Bulanan</h2>
+    <p class="muted">Kosongkan kolom untuk menghapus anggaran kategori tersebut.</p>
+    <div id="daftar-input-anggaran" class="anggaran-grid"></div>
+    <div class="dialog-actions">
+      <button type="button" id="btn-anggaran-batal" class="btn-ghost">Batal</button>
+      <button type="submit" id="btn-anggaran-simpan" class="btn-stamp">Simpan Anggaran</button>
     </div>
   </form>
 </dialog>
@@ -1065,6 +1153,22 @@
       svg.appendChild(label);
     }
 
+    var labelX = [];
+    if (poin.length <= 8) {
+      for (var xi = 0; xi < poin.length; xi++) labelX.push(xi);
+    } else {
+      labelX = [0, Math.floor((poin.length - 1) / 2), poin.length - 1];
+    }
+    labelX.forEach(function (xi) {
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', X(xi)); t.setAttribute('y', H - 8);
+      t.setAttribute('text-anchor', xi === 0 ? 'start' : xi === poin.length - 1 ? 'end' : 'middle');
+      t.setAttribute('class', 'teks-grid');
+      t.textContent = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' })
+        .format(new Date(poin[xi].t + 'T00:00:00'));
+      svg.appendChild(t);
+    });
+
     var dLine = poin.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(' ');
     var dArea = dLine + ' L' + X(poin.length - 1).toFixed(1) + ' ' + Y(min).toFixed(1) +
       ' L' + X(0).toFixed(1) + ' ' + Y(min).toFixed(1) + ' Z';
@@ -1139,6 +1243,7 @@
     renderGrafik();
     renderTabel();
     renderKategori();
+    renderTren();
   }
 
   function renderStat() {
@@ -1334,15 +1439,33 @@
       dots.setAttribute('aria-hidden', 'true');
       var num = document.createElement('span');
       num.className = 'num';
-      num.textContent = fmtRupiah.format(total[k]) + ' (' + Math.round(total[k] / grand * 100) + '%)';
-      head.appendChild(nama); head.appendChild(dots); head.appendChild(num);
+      var ang = anggaran[k];
+      var persen = Math.round(total[k] / grand * 100);
+      var fill = document.createElement('span');
       var bar = document.createElement('div');
       bar.className = 'cat-bar';
       bar.setAttribute('aria-hidden', 'true');
-      var fill = document.createElement('span');
-      fill.style.setProperty('--w', Math.round(total[k] / grand * 100) + '%');
-      bar.appendChild(fill);
-      li.appendChild(head); li.appendChild(bar);
+      if (ang) {
+        var lewat = total[k] > ang;
+        num.textContent = fmtRupiah.format(total[k]) + ' / ' + fmtRupiah.format(ang);
+        if (lewat) num.classList.add('lewat');
+        fill.style.setProperty('--w', Math.min(100, Math.round(total[k] / ang * 100)) + '%');
+        if (lewat) fill.classList.add('lewat');
+        var sisa = document.createElement('p');
+        sisa.className = 'cat-sisa' + (lewat ? ' lewat' : '');
+        sisa.textContent = lewat
+          ? 'Lewat anggaran ' + fmtRupiah.format(total[k] - ang)
+          : 'Sisa ' + fmtRupiah.format(ang - total[k]);
+        head.appendChild(nama); head.appendChild(dots); head.appendChild(num);
+        bar.appendChild(fill);
+        li.appendChild(head); li.appendChild(bar); li.appendChild(sisa);
+      } else {
+        num.textContent = fmtRupiah.format(total[k]) + ' (' + persen + '% dari total)';
+        fill.style.setProperty('--w', persen + '%');
+        head.appendChild(nama); head.appendChild(dots); head.appendChild(num);
+        bar.appendChild(fill);
+        li.appendChild(head); li.appendChild(bar);
+      }
       ul.appendChild(li);
     });
     $('kategori-kosong').hidden = keys.length > 0;
@@ -1478,9 +1601,29 @@
   $('btn-target').addEventListener('click', function () {
     $('t-jumlah').value = targetNilai > 0 ? String(targetNilai) : '';
     $('btn-target-hapus').hidden = targetNilai === 0;
+    var kunci = kunciBulan(new Date());
+    var keluarBulan = transaksi.reduce(function (a, t) {
+      return t.tanggal.slice(0, 7) === kunci && t.jenis === 'keluar' ? a + t.jumlah : a;
+    }, 0);
+    var saranWrap = $('saran-dd-wrap');
+    var saranBtn = $('btn-saran-dd');
+    if (keluarBulan > 0) {
+      saranWrap.hidden = false;
+      saranBtn.textContent = 'Pakai 6\u00D7 pengeluaran bulan ini (' + fmtRupiah.format(keluarBulan * 6) + ')';
+      saranBtn.dataset.nilai = String(keluarBulan * 6);
+    } else {
+      saranWrap.hidden = true;
+    }
     syncAria($('t-jumlah'));
     $('dialog-target').showModal();
     $('t-jumlah').focus();
+  });
+  $('btn-saran-dd').addEventListener('click', function () {
+    var input = $('t-jumlah');
+    input.value = this.dataset.nilai || '';
+    input.setCustomValidity('');
+    syncAria(input);
+    input.focus();
   });
   $('btn-target-batal').addEventListener('click', function () { $('dialog-target').close(); });
   $('btn-target-hapus').addEventListener('click', function () {
@@ -1512,6 +1655,127 @@
   $('dialog-target').addEventListener('click', function (e) {
     if (e.target === this) this.close();
   });
+
+  /* ---------- Anggaran per kategori ---------- */
+  var BUDGET_KEY = 'kelola-uang-anggaran-v1';
+  var anggaran = {};
+  try { anggaran = JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; } catch (e) { anggaran = {}; }
+
+  $('btn-anggaran').addEventListener('click', function () {
+    var wrap = $('daftar-input-anggaran');
+    wrap.innerHTML = '';
+    var daftar = KATEGORI_KELUAR.slice();
+    transaksi.forEach(function (t) {
+      if (t.jenis === 'keluar' && daftar.indexOf(t.kategori) === -1) daftar.push(t.kategori);
+    });
+    daftar.forEach(function (k, i) {
+      var label = document.createElement('label');
+      label.setAttribute('for', 'ang-' + i);
+      label.textContent = k;
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'ang-' + i;
+      input.inputMode = 'decimal';
+      input.setAttribute('data-kat', k);
+      input.value = anggaran[k] ? String(anggaran[k]) : '';
+      input.placeholder = 'mis. 500.000';
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+    });
+    $('dialog-anggaran').showModal();
+  });
+  $('btn-anggaran-batal').addEventListener('click', function () { $('dialog-anggaran').close(); });
+  $('dialog-anggaran').addEventListener('click', function (e) {
+    if (e.target === this) this.close();
+  });
+  $('form-anggaran').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var baru = {};
+    $('daftar-input-anggaran').querySelectorAll('input').forEach(function (input) {
+      var n = parseJumlah(input.value);
+      if (n) baru[input.getAttribute('data-kat')] = n;
+    });
+    anggaran = baru;
+    try { localStorage.setItem(BUDGET_KEY, JSON.stringify(anggaran)); } catch (err) {
+      toast('Gagal menyimpan anggaran: penyimpanan browser diblokir');
+      return;
+    }
+    render();
+    $('dialog-anggaran').close();
+    toast('Anggaran tersimpan');
+  });
+
+  /* ---------- Tren enam bulan ---------- */
+  function kunciBulan(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function renderTren() {
+    var body = $('tren-body');
+    var kini = new Date();
+    var bulanKeys = [];
+    for (var i = 5; i >= 0; i--) {
+      var dd = new Date(kini.getFullYear(), kini.getMonth() - i, 1);
+      bulanKeys.push(kunciBulan(dd));
+    }
+    var data = bulanKeys.map(function (k) {
+      var m = 0, kk = 0;
+      transaksi.forEach(function (t) {
+        if (t.tanggal.slice(0, 7) === k) {
+          if (t.jenis === 'masuk') m += t.jumlah; else kk += t.jumlah;
+        }
+      });
+      return { k: k, masuk: m, keluar: kk };
+    });
+    var maxT = Math.max.apply(null, data.map(function (x) { return Math.max(x.masuk, x.keluar); }).concat([1]));
+    var fmtS = new Intl.DateTimeFormat('id-ID', { month: 'short' });
+    body.innerHTML = '';
+    if (maxT === 1) {
+      body.innerHTML = '';
+      var kos = document.createElement('p');
+      kos.className = 'muted';
+      kos.textContent = 'Belum ada data enam bulan terakhir untuk dibandingkan.';
+      body.appendChild(kos);
+      return;
+    }
+    data.forEach(function (b, i) {
+      var grup = document.createElement('div');
+      grup.className = 'tren-grup' + (i === 5 ? ' kini' : '');
+      grup.setAttribute('role', 'img');
+      grup.setAttribute('aria-label', fmtBulan.format(new Date(b.k + '-01T00:00:00')) +
+        ': masuk ' + fmtRupiah.format(b.masuk) + ', keluar ' + fmtRupiah.format(b.keluar));
+      grup.title = 'Masuk ' + fmtRupiah.format(b.masuk) + ', keluar ' + fmtRupiah.format(b.keluar);
+      var pasang = document.createElement('div');
+      pasang.className = 'tren-pasang';
+      var bm = document.createElement('div');
+      bm.className = 'tren-batang masuk';
+      var bk = document.createElement('div');
+      bk.className = 'tren-batang keluar';
+      pasang.appendChild(bm);
+      pasang.appendChild(bk);
+      var lab = document.createElement('span');
+      lab.className = 'tren-label' + (i === 5 ? ' kini' : '');
+      lab.textContent = fmtS.format(new Date(b.k + '-01T00:00:00'));
+      grup.appendChild(pasang);
+      grup.appendChild(lab);
+      body.appendChild(grup);
+      var hM = Math.round(b.masuk / maxT * 100);
+      var hK = Math.round(b.keluar / maxT * 100);
+      if (reducedMotion) {
+        bm.style.blockSize = hM + '%';
+        bk.style.blockSize = hK + '%';
+      } else {
+        (function (elM, elK, hhM, hhK, tunda) {
+          requestAnimationFrame(function () {
+            setTimeout(function () {
+              elM.style.blockSize = hhM + '%';
+              elK.style.blockSize = hhK + '%';
+            }, tunda);
+          });
+        })(bm, bk, hM, hK, i * 70);
+      }
+    });
+  }
 
   /* ---------- Unduh CSV ---------- */
   function csvEscape(v) {
@@ -1590,6 +1854,13 @@
   var jam = new Date().getHours();
   $('hero-salam').textContent = 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
