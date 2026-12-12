@@ -166,7 +166,18 @@
   }
 
   /* ---------- Hero: poster saldo ---------- */
-  .hero { padding-block: 2rem 2.5rem; }
+  .hero { padding-block: 2rem 2.5rem; display: grid; gap: 2rem; }
+  @media (min-width: 940px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 3rem;
+    }
+    .hero-kanan {
+      border-inline-start: 2px dashed var(--line-strong);
+      padding-inline-start: 2.25rem;
+    }
+  }
   .hero-label {
     margin: 0 0 0.4rem;
     font-size: 0.85rem; font-weight: 700;
@@ -211,6 +222,7 @@
   .entry {
     display: flex; align-items: baseline; gap: 0.6rem;
     font-weight: 600; font-size: 1.02rem;
+    margin: 0;
   }
   .entry .dots {
     flex: 1;
@@ -221,13 +233,13 @@
   .entry .num { font-variant-numeric: tabular-nums; font-weight: 800; }
   .entry.masuk .num { color: var(--green); }
   .entry.keluar .num { color: var(--red); }
-  .hero-note {
-    margin: 1.4rem 0 0;
+  .hero-tagline {
+    margin: 1.1rem 0 0;
     color: var(--muted);
-    max-inline-size: 34rem;
-    font-size: 1.05rem;
+    font-size: 1rem;
+    max-inline-size: 26rem;
   }
-  .hero-note strong { color: var(--ink); }
+  .hero-tagline strong { color: var(--ink); }
 
   /* Target tabungan: catatan ketiga dengan garis titik */
   #blok-target { margin-block-start: 0.55rem; max-inline-size: 30rem; }
@@ -318,6 +330,46 @@
   .filter-bar .field + .field { margin-block-start: 0; }
   .filter-bar button { align-self: end; }
 
+  .hero-salam {
+    margin: 0 0 1.1rem;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .hero-ket {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .entry.banding {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    border-block-start: 1px dashed var(--line-strong);
+    padding-block-start: 0.55rem;
+    margin-block-start: 0.2rem;
+  }
+  .entry.banding .baik { color: var(--green); font-weight: 800; }
+  .entry.banding .memburuk { color: var(--red); font-weight: 800; }
+
+  /* Baris tanggal dalam buku besar */
+  tr.hari th {
+    position: static;
+    background: var(--bg-soft);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--ink);
+    min-inline-size: 0;
+  }
+  tr.hari th .neto { font-weight: 800; }
+  tr.hari th .neto.masuk { color: var(--green); }
+  tr.hari th .neto.keluar { color: var(--red); }
+  tbody tr:not(.hari):hover th,
+  tbody tr:not(.hari):hover td { background: color-mix(in srgb, var(--bg-soft) 55%, transparent); }
+
   /* ---------- Tabel buku besar ---------- */
   .table-wrapper {
     overflow: auto;
@@ -393,7 +445,6 @@
     table, tbody, tr, tbody th, td { display: block; }
     thead { display: none; }
     caption { display: none; }
-    .table-wrapper { max-block-size: none; overflow: visible; }
     table {
       --label-tanggal: "Tanggal";
       --label-kategori: "Kategori";
@@ -406,6 +457,17 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       background: var(--card);
+    }
+    tr.hari {
+      margin: 1.1rem 0.75rem 0.15rem;
+      border: 0;
+      background: transparent;
+    }
+    tr.hari th {
+      position: static;
+      background: transparent;
+      padding: 0 0.25rem;
+      font-size: 0.8rem;
     }
     tbody th {
       position: sticky;
@@ -422,6 +484,12 @@
     td:nth-child(6)::before { content: var(--label-aksi) ": "; color: var(--muted); font-weight: 700; font-size: 0.8rem; }
     td.amount { text-align: start; }
     .row-actions { justify-content: flex-start; }
+  }
+
+  /* Wadah tabel tidak bisa ditata lewat container query miliknya sendiri:
+     lepas batas tinggi lewat media query yang sejalan (wrapper = lebar viewport - 82px). */
+  @media (max-width: 721px) {
+    .table-wrapper { max-block-size: none; overflow: visible; }
   }
 
   .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
@@ -531,24 +599,26 @@
 
 <main id="konten-utama" class="wrap">
   <section class="hero" aria-labelledby="hero-judul">
-    <h2 id="hero-judul" class="hero-label">Saldo Anda</h2>
-    <p class="hero-balance" id="hero-saldo"><span class="rp" aria-hidden="true">Rp</span></p>
-
-    <div class="hero-entries">
+    <div class="hero-kiri">
+      <p class="hero-salam" id="hero-salam">Selamat siang</p>
+      <h2 id="hero-judul" class="hero-label">Saldo Anda</h2>
+      <p class="hero-balance" id="hero-saldo"><span class="rp" aria-hidden="true">Rp</span></p>
+      <p class="hero-ket" id="hero-ket">total sepanjang waktu</p>
+      <p class="hero-tagline">Cukup catat, biarkan <strong>angkanya yang bikin senyum</strong>.</p>
+    </div>
+    <div class="hero-kanan">
+      <div class="hero-entries">
       <p class="entry masuk">
-        <span>Masuk bulan ini</span>
+        <span id="label-masuk">Masuk bulan ini</span>
         <span class="dots" aria-hidden="true"></span>
         <span class="num" id="stat-masuk">Rp0</span>
       </p>
       <p class="entry keluar">
-        <span>Keluar bulan ini</span>
+        <span id="label-keluar">Keluar bulan ini</span>
         <span class="dots" aria-hidden="true"></span>
         <span class="num" id="stat-keluar">Rp0</span>
       </p>
-    </div>
-
-    <p class="hero-note">Cukup catat, biarkan <strong>angkanya yang bikin senyum</strong>. Semua data tinggal di browser Anda sendiri.</p>
-
+      <p class="entry banding" id="entri-banding" hidden></p>
     <div id="blok-target" hidden>
       <p class="entry">
         <span id="label-target">Menuju target</span>
@@ -558,6 +628,7 @@
       <div class="bar-track" aria-hidden="true"><span id="bar-target" style="--w:0%"></span></div>
     </div>
     <button type="button" id="btn-target" class="btn-line">Pasang target tabungan</button>
+    </div>
   </section>
 
   <section class="panel" aria-labelledby="riwayat-judul">
@@ -655,7 +726,8 @@
     <div class="form-grid">
       <div class="field">
         <label for="f-kategori">Kategori</label>
-        <select id="f-kategori" name="kategori"></select>
+        <input type="text" id="f-kategori" name="kategori" list="opsi-kategori" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="pilih atau tulis sendiri">
+        <datalist id="opsi-kategori"></datalist>
       </div>
       <div class="field">
         <label for="f-tanggal">Tanggal</label>
@@ -716,6 +788,7 @@
   var fmtRupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
   var fmtBulat = new Intl.NumberFormat('id-ID');
   var fmtTanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  var fmtTanggalHarian = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
   var fmtBulan = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' });
 
   var transaksi = [];
@@ -767,6 +840,7 @@
         }
       }
       cols = next;
+      while (el.childNodes.length > 1) el.removeChild(el.lastChild);
       el.appendChild(frag);
     }
     return { render: render };
@@ -861,6 +935,7 @@
   }
 
   function renderStat() {
+    var f = bacaFilter();
     var terpilih = terapkanFilter(transaksi);
     var masuk = 0, keluar = 0;
     terpilih.forEach(function (t) {
@@ -870,52 +945,130 @@
       return acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
     }, 0);
     saldoEl.render(fmtBulat.format(saldo));
+    var namaBulan = f.bulan === 'semua' ? '' : ' ' + fmtBulan.format(new Date(f.bulan + '-01T00:00:00'));
+    $('label-masuk').textContent = (f.bulan === 'semua' ? 'Total masuk' : 'Masuk') + namaBulan;
+    $('label-keluar').textContent = (f.bulan === 'semua' ? 'Total keluar' : 'Keluar') + namaBulan;
     $('stat-masuk').textContent = '+' + fmtRupiah.format(masuk);
     $('stat-keluar').textContent = '\u2212' + fmtRupiah.format(keluar);
+
+    $('hero-ket').textContent = f.bulan === 'semua'
+      ? 'total sepanjang waktu'
+      : 'total sepanjang waktu · tabel menampilkan ' + fmtBulan.format(new Date(f.bulan + '-01T00:00:00'));
+    renderBanding(f, masuk, keluar);
+  }
+
+  function renderBanding(f, masuk, keluar) {
+    var el = $('entri-banding');
+    if (f.bulan === 'semua') { el.hidden = true; return; }
+    var d = new Date(f.bulan + '-01T00:00:00');
+    d.setMonth(d.getMonth() - 1);
+    var kunciLalu = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    var masukLalu = 0, keluarLalu = 0;
+    transaksi.forEach(function (t) {
+      if (t.tanggal.slice(0, 7) === kunciLalu) {
+        if (t.jenis === 'masuk') masukLalu += t.jumlah; else keluarLalu += t.jumlah;
+      }
+    });
+    if (masukLalu === 0 && keluarLalu === 0) { el.hidden = true; return; }
+    var namaLalu = fmtBulan.format(new Date(kunciLalu + '-01T00:00:00'));
+    var bagian = [];
+    if (masuk > 0 && masukLalu > 0) {
+      var pm = Math.round((masuk - masukLalu) / masukLalu * 100);
+      bagian.push('masuk ' + selisih(pm, pm >= 0));
+    }
+    if (keluar > 0 && keluarLalu > 0) {
+      var pk = Math.round((keluar - keluarLalu) / keluarLalu * 100);
+      bagian.push('keluar ' + selisih(pk, pk < 0));
+    }
+    if (!bagian.length) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode('Dibanding ' + namaLalu + ': '));
+    bagian.forEach(function (b, i) {
+      if (i) el.appendChild(document.createTextNode(', '));
+      var span = document.createElement('span');
+      span.innerHTML = b;
+      el.appendChild(span);
+    });
+  }
+
+  function selisih(pct, membaik) {
+    var kelas = membaik ? 'baik' : 'memburuk';
+    if (pct === 0) return '<span class="baik">tetap sama</span>';
+    return '<span class="' + kelas + '">' + Math.abs(pct) + '% ' + (pct > 0 ? 'naik' : 'turun') + '</span>';
   }
 
   function renderTabel() {
     var tbody = $('tabel-body');
     var list = terapkanFilter(transaksi).sort(urutTerbaru);
     tbody.innerHTML = '';
+
+    var grup = {};
+    var urutan = [];
     list.forEach(function (t) {
-      var tr = document.createElement('tr');
-      if (t.id === barisBaruId) tr.className = 'is-new';
+      if (!grup[t.tanggal]) { grup[t.tanggal] = []; urutan.push(t.tanggal); }
+      grup[t.tanggal].push(t);
+    });
+    urutan.sort(function (a, b) { return b.localeCompare(a); });
 
-      var th = document.createElement('th');
-      th.scope = 'row';
-      th.textContent = t.keterangan;
-      tr.appendChild(th);
+    urutan.forEach(function (tanggal) {
+      var neto = 0;
+      grup[tanggal].forEach(function (t) {
+        neto += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
+      });
 
-      var tdTanggal = document.createElement('td');
-      tdTanggal.textContent = fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'));
-      tr.appendChild(tdTanggal);
+      var trHari = document.createElement('tr');
+      trHari.className = 'hari';
+      var thHari = document.createElement('th');
+      thHari.colSpan = 6;
+      thHari.scope = 'rowgroup';
+      thHari.appendChild(document.createTextNode(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' \u00B7 neto hari ini: '));
+      var netoSpan = document.createElement('span');
+      netoSpan.className = 'neto ' + (neto >= 0 ? 'masuk' : 'keluar');
+      netoSpan.textContent = (neto >= 0 ? '+' : '\u2212') + fmtRupiah.format(Math.abs(neto));
+      thHari.appendChild(netoSpan);
+      trHari.appendChild(thHari);
+      tbody.appendChild(trHari);
 
-      var tdKat = document.createElement('td');
-      var badge = document.createElement('span');
-      badge.className = 'badge ' + t.jenis;
-      badge.textContent = t.kategori;
-      tdKat.appendChild(badge);
-      tr.appendChild(tdKat);
+      grup[tanggal].forEach(function (t) {
+        var tr = document.createElement('tr');
+        if (t.id === barisBaruId) tr.className = 'is-new';
 
-      var tdJenis = document.createElement('td');
-      tdJenis.textContent = t.jenis === 'masuk' ? 'Masuk' : 'Keluar';
-      tr.appendChild(tdJenis);
+        var th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = t.keterangan;
+        tr.appendChild(th);
 
-      var tdJumlah = document.createElement('td');
-      tdJumlah.className = 'amount ' + t.jenis;
-      tdJumlah.textContent = (t.jenis === 'masuk' ? '+' : '\u2212') + fmtRupiah.format(t.jumlah);
-      tr.appendChild(tdJumlah);
+        var tdTanggal = document.createElement('td');
+        tdTanggal.textContent = fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'));
+        tr.appendChild(tdTanggal);
 
-      var tdAksi = document.createElement('td');
-      var aksi = document.createElement('div');
-      aksi.className = 'row-actions';
-      aksi.appendChild(tombolAksi('Ubah', '\u270E', t, 'ubah'));
-      aksi.appendChild(tombolAksi('Hapus', '\u2715', t, 'hapus'));
-      tdAksi.appendChild(aksi);
-      tr.appendChild(tdAksi);
+        var tdKat = document.createElement('td');
+        var badge = document.createElement('span');
+        badge.className = 'badge ' + t.jenis;
+        badge.textContent = t.kategori;
+        tdKat.appendChild(badge);
+        tr.appendChild(tdKat);
 
-      tbody.appendChild(tr);
+        var tdJenis = document.createElement('td');
+        tdJenis.textContent = t.jenis === 'masuk' ? 'Masuk' : 'Keluar';
+        tr.appendChild(tdJenis);
+
+        var tdJumlah = document.createElement('td');
+        tdJumlah.className = 'amount ' + t.jenis;
+        tdJumlah.textContent = (t.jenis === 'masuk' ? '+' : '\u2212') + fmtRupiah.format(t.jumlah);
+        tr.appendChild(tdJumlah);
+
+        var tdAksi = document.createElement('td');
+        var aksi = document.createElement('div');
+        aksi.className = 'row-actions';
+        aksi.appendChild(tombolAksi('Ubah', '\u270E', t, 'ubah'));
+        aksi.appendChild(tombolAksi('Hapus', '\u2715', t, 'hapus'));
+        tdAksi.appendChild(aksi);
+        tr.appendChild(tdAksi);
+
+        tbody.appendChild(tr);
+      });
     });
     barisBaruId = null;
     var kosong = $('tabel-kosong');
@@ -993,15 +1146,18 @@
     return jenis === 'masuk' ? KATEGORI_MASUK : KATEGORI_KELUAR;
   }
   function isiKategori(jenis, terpilih) {
-    var sel = $('f-kategori');
-    sel.innerHTML = '';
-    kategoriUntuk(jenis).forEach(function (k) {
+    var datalist = $('opsi-kategori');
+    datalist.innerHTML = '';
+    var daftar = kategoriUntuk(jenis).slice();
+    transaksi.forEach(function (t) {
+      if (t.jenis === jenis && daftar.indexOf(t.kategori) === -1) daftar.push(t.kategori);
+    });
+    daftar.forEach(function (k) {
       var opt = document.createElement('option');
       opt.value = k;
-      opt.textContent = k;
-      sel.appendChild(opt);
+      datalist.appendChild(opt);
     });
-    if (terpilih) sel.value = terpilih;
+    if (terpilih) $('f-kategori').value = terpilih;
   }
 
   /* ---------- Dialog tambah/ubah ---------- */
@@ -1044,7 +1200,7 @@
       jenis: jenis,
       jumlah: n,
       keterangan: $('f-keterangan').value.trim(),
-      kategori: $('f-kategori').value,
+      kategori: $('f-kategori').value.trim() || 'Lainnya',
       tanggal: $('f-tanggal').value
     };
     if (editId) {
@@ -1223,6 +1379,9 @@
   load();
   render();
   renderTarget();
+
+  var jam = new Date().getHours();
+  $('hero-salam').textContent = 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
 })();
 </script>
 </body>
