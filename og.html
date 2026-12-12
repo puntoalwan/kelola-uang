@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  body {
+    margin: 0; width: 1200px; height: 630px; overflow: hidden;
+    background:
+      radial-gradient(900px 420px at 90% -20%, rgb(217 119 6 / 0.14), transparent 60%),
+      #FBF4E4;
+    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    color: #33261A;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 56px 64px; box-sizing: border-box;
+  }
+  .brand { display: flex; align-items: center; gap: 18px; font-weight: 800; font-size: 34px; letter-spacing: -0.02em; }
+  .coin {
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(150deg, #FBBF24, #B45309);
+    color: #FFF3D6; font-size: 20px; font-weight: 800;
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
+  }
+  .middle { }
+  .label { font-size: 20px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #75593F; margin: 0 0 10px; }
+  .balance {
+    margin: 0; font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+    font-size: 148px; font-weight: 800; line-height: 1; letter-spacing: -0.03em;
+  }
+  .balance .rp { font-size: 54px; color: #B45309; font-weight: 700; margin-right: 14px; }
+  .entries { margin-top: 34px; display: grid; gap: 12px; max-width: 560px; }
+  .entry { display: flex; align-items: baseline; gap: 12px; font-size: 26px; font-weight: 600; }
+  .dots { flex: 1; border-bottom: 3px dotted #C9AD7E; translate: 0 -5px; }
+  .in { color: #157F4A; font-weight: 800; }
+  .out { color: #B3402A; font-weight: 800; }
+  .tag { font-size: 26px; color: #75593F; }
+  .tag strong { color: #33261A; }
+</style>
+</head>
+<body>
+  <div class="brand"><span class="coin">Rp</span> Kelola&nbsp;Uang</div>
+  <div class="middle">
+    <p class="label">Saldo Anda</p>
+    <p class="balance"><span class="rp">Rp</span>4.220.000</p>
+    <div class="entries">
+      <div class="entry"><span>Masuk bulan ini</span><span class="dots"></span><span class="in">+Rp 5.000.000</span></div>
+      <div class="entry"><span>Keluar bulan ini</span><span class="dots"></span><span class="out">−Rp 780.000</span></div>
+    </div>
+  </div>
+  <p class="tag">Cukup catat, biarkan <strong>angkanya yang bikin senyum</strong>.</p>
+</body>
+</html>
