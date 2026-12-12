@@ -2,7 +2,13 @@
 
 Website pengelola keuangan pribadi yang hangat dan menyenangkan — catat pemasukan & pengeluaran, lihat saldo, dan pantau kebiasaan belanja Anda.
 
-## Fitur
+## Struktur
+- `/` (index.html): halaman landing perkenalan produk
+- `/aplikasi.html`: aplikasi buku tabungan digitalnya
+- `og.html` + `og.png`: gambar berbagi (Open Graph)
+- `DESIGN.md`: arah desain (konsep buku tabungan)
+
+## Fitur aplikasi
 - Catat, ubah, dan hapus transaksi (pemasukan / pengeluaran)
 - Saldo besar yang bergulir per-digit di halaman depan
 - Target tabungan dengan progres persen dan bar hijau
