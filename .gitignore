@@ -1,0 +1,4 @@
+shots/
+.vercel/
+*.log
+.DS_Store
