@@ -177,7 +177,7 @@
   }
 
   /* ---------- Hero: poster saldo ---------- */
-  .hero { padding-block: 2rem 2.5rem; display: grid; gap: 2rem; }
+  .hero { padding-block: 1.75rem 1.5rem; display: grid; gap: 2rem; }
   @media (min-width: 940px) {
     .hero {
       grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -196,20 +196,20 @@
     color: var(--muted);
   }
   .hero-balance {
-    display: flex; align-items: flex-end; gap: 0.08em;
+    display: flex; align-items: baseline; gap: 0.1em;
     margin: 0;
     font-family: var(--f-disp);
     font-weight: 800;
     font-size: clamp(2.4rem, 0.9rem + 8vw, 6.4rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
     color: var(--ink);
-    margin-left: -0.04em;
+    margin-left: -0.05em;
   }
   .hero-balance .rp {
-    font-size: 0.36em; font-weight: 700; letter-spacing: 0;
+    font-size: 0.4em; font-weight: 700; letter-spacing: -0.01em;
     color: var(--accent);
-    padding-block-end: 0.18em;
+    line-height: 1;
   }
   .digit {
     display: inline-block;
@@ -226,9 +226,16 @@
   .sep { display: inline-block; block-size: 1em; line-height: 1; }
 
   .hero-entries {
-    margin-block-start: 1.6rem;
     max-inline-size: 30rem;
-    display: grid; gap: 0.55rem;
+    display: grid; gap: 0.6rem;
+  }
+
+  /* Pita ringkasan: dua panel sejajar, bukan tumpukan kartu identik */
+  .dash { display: grid; gap: 1rem; margin-block-end: 1.75rem; }
+  .dash > .panel { margin-block-end: 0; display: flex; flex-direction: column; }
+  .dash > .panel #grafik-body { flex: 1; }
+  @media (min-width: 1000px) {
+    .dash { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); align-items: stretch; }
   }
   .entry {
     display: flex; align-items: baseline; gap: 0.6rem;
@@ -557,13 +564,20 @@
   .anggaran-grid label { font-weight: 600; font-size: 0.92rem; }
 
   /* ---------- Tren enam bulan ---------- */
-  .tren { display: flex; gap: 0.9rem; align-items: end; overflow-x: auto; padding-block-end: 0.4rem; }
+  .dash .tren { flex: 1; }
+  .tren {
+    display: flex; gap: 0.45rem; align-items: end;
+    overflow-x: auto; padding-block-end: 0.4rem;
+    min-block-size: 150px;
+  }
   .tren-grup {
-    flex: 1 0 3.6rem; display: grid; gap: 0.4rem; justify-items: center;
+    flex: 1 1 0; min-inline-size: 2.1rem;
+    display: grid; gap: 0.4rem; justify-items: center;
+    grid-template-rows: 1fr auto;
   }
   .tren-pasang {
-    display: flex; gap: 4px; align-items: end;
-    block-size: 110px; inline-size: 100%; justify-content: center;
+    display: flex; gap: 3px; align-items: end;
+    block-size: 100%; min-block-size: 110px; inline-size: 100%; justify-content: center;
   }
   .tren-batang {
     inline-size: clamp(10px, 1.2vw, 16px);
@@ -606,6 +620,18 @@
     fill: none; stroke-linejoin: round; stroke-linecap: round;
   }
   .grafik-wrap .titik { fill: var(--accent); }
+  .grafik-wrap .garis-nol {
+    stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 4;
+  }
+  .grafik-wrap .garis-x {
+    stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3;
+    opacity: 0; transition: opacity 0.12s;
+  }
+  .grafik-wrap .garis-x.show { opacity: 1; }
+  .grafik-wrap .label-akhir {
+    fill: var(--accent); font-family: var(--f-disp);
+    font-weight: 700; font-size: 12px;
+  }
   .grafik-tip {
     position: absolute;
     pointer-events: none;
@@ -733,6 +759,7 @@
     </div>
   </section>
 
+  <div class="dash">
   <section class="panel" aria-labelledby="grafik-judul">
     <h2 id="grafik-judul">Aliran Saldo</h2>
     <p class="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
@@ -749,6 +776,7 @@
       <span class="k-keluar"><i></i>Keluar</span>
     </div>
   </section>
+  </div>
 
   <section class="panel" aria-labelledby="riwayat-judul">
     <h2 id="riwayat-judul">Buku Transaksi</h2>
@@ -1169,6 +1197,14 @@
       svg.appendChild(t);
     });
 
+    if (min < 0 && max > 0) {
+      var nol = document.createElementNS(NS, 'line');
+      nol.setAttribute('x1', PL); nol.setAttribute('x2', W - PR);
+      nol.setAttribute('y1', Y(0)); nol.setAttribute('y2', Y(0));
+      nol.setAttribute('class', 'garis-nol');
+      svg.appendChild(nol);
+    }
+
     var dLine = poin.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(' ');
     var dArea = dLine + ' L' + X(poin.length - 1).toFixed(1) + ' ' + Y(min).toFixed(1) +
       ' L' + X(0).toFixed(1) + ' ' + Y(min).toFixed(1) + ' Z';
@@ -1195,6 +1231,20 @@
       }
       svg.appendChild(c);
     });
+
+    var akhir = poin[poin.length - 1];
+    var labelAkhir = document.createElementNS(NS, 'text');
+    labelAkhir.setAttribute('x', X(poin.length - 1));
+    labelAkhir.setAttribute('y', Math.max(Y(akhir.v) - 12, PT + 10));
+    labelAkhir.setAttribute('text-anchor', 'end');
+    labelAkhir.setAttribute('class', 'label-akhir');
+    labelAkhir.textContent = fmtKompak.format(akhir.v);
+    svg.appendChild(labelAkhir);
+
+    var xLine = document.createElementNS(NS, 'line');
+    xLine.setAttribute('y1', PT); xLine.setAttribute('y2', H - PB);
+    xLine.setAttribute('class', 'garis-x');
+    svg.appendChild(xLine);
 
     body.appendChild(svg);
 
@@ -1233,8 +1283,14 @@
       tip.style.left = (X(terdekat) / W * 100) + '%';
       tip.style.top = (Y(poin[terdekat].v) / H * 100) + '%';
       tip.classList.add('show');
+      xLine.setAttribute('x1', X(terdekat));
+      xLine.setAttribute('x2', X(terdekat));
+      xLine.classList.add('show');
     });
-    svg.addEventListener('pointerleave', function () { tip.classList.remove('show'); });
+    svg.addEventListener('pointerleave', function () {
+      tip.classList.remove('show');
+      xLine.classList.remove('show');
+    });
   }
 
   function render() {

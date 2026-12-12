@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Halaman tidak ditemukan | Kelola Uang</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A7A50'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #F4F7FA; --bg-soft: #E9EEF4; --card: #FFFFFF;
+    --ink: #0F1B2D; --muted: #51607A; --line: #DEE5ED; --line-strong: #B9C4D2;
+    --accent: #0A7A50; --accent-bright: #0F9960; --btn-ink: #FFFFFF; --focus: #1E40AF;
+    --f-text: "Source Sans 3", system-ui, sans-serif;
+    --f-disp: "Lexend", "Source Sans 3", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0F172A; --bg-soft: #1B2436; --card: #192134;
+      --ink: #EDF2F9; --muted: #94A3B8; --line: #2A3548; --line-strong: #43506A;
+      --accent: #34D399; --accent-bright: #6EE7B7; --btn-ink: #07271A; --focus: #93C5FD;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center;
+    background: var(--ground); color: var(--ink);
+    font-family: var(--f-text); line-height: 1.55; padding: 1.5rem;
+  }
+  .kartu {
+    width: min(34rem, 100%); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    box-shadow: 0 1px 2px rgb(15 27 45 / 0.05), 0 4px 16px rgb(15 27 45 / 0.06);
+  }
+  .baris {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-block-end: 1px solid var(--line); padding-block: 0.55rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .baris span:first-child { color: var(--muted); font-weight: 600; }
+  .baris strong { font-weight: 800; }
+  .baris .kosong { color: var(--muted); font-weight: 600; }
+  h1 {
+    font-family: var(--f-disp); font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem);
+    line-height: 1.15; letter-spacing: -0.03em; margin: 1.2rem 0 0.4rem;
+  }
+  p { margin: 0 0 1.4rem; color: var(--muted); }
+  a.tombol {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 48px; padding: 0.65rem 1.2rem; border-radius: 8px;
+    background: linear-gradient(150deg, var(--accent-bright), var(--accent));
+    color: var(--btn-ink); text-decoration: none; font-weight: 700;
+  }
+  a.tombol:hover { filter: brightness(1.06); }
+  a.kedua { color: var(--ink); font-weight: 600; margin-inline-start: 1rem; }
+  a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 0.6rem;
+  }
+</style>
+</head>
+<body>
+<main class="kartu">
+  <p class="label">Buku Besar</p>
+  <div class="baris"><span>Halaman diminta</span><strong>404</strong></div>
+  <div class="baris"><span>Catatan di buku ini</span><span class="kosong">tidak ada</span></div>
+  <div class="baris"><span>Saldo Anda</span><span class="kosong">tetap aman</span></div>
+
+  <h1>Baris ini tidak ada di buku</h1>
+  <p>Alamat yang Anda buka tidak tercatat. Mungkin salah ketik, atau halamannya sudah dipindahkan.</p>
+  <a class="tombol" href="/aplikasi.html">Kembali ke buku</a>
+  <a class="kedua" href="/">Halaman depan</a>
+</main>
+</body>
+</html>
