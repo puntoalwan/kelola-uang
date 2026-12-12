@@ -527,7 +527,37 @@
     border-radius: 999px;
     background: linear-gradient(90deg, var(--accent-bright), var(--accent));
     inline-size: var(--w, 0%);
+    transition: inline-size 0.6s var(--ease);
   }
+
+  /* ---------- Grafik aliran saldo ---------- */
+  .grafik-wrap { position: relative; }
+  .grafik-wrap svg { display: block; inline-size: 100%; block-size: auto; }
+  .grafik-wrap .garis-grid { stroke: var(--line); stroke-width: 1; }
+  .grafik-wrap .teks-grid {
+    fill: var(--muted); font-size: 11px;
+    font-family: var(--f-text); font-variant-numeric: tabular-nums;
+  }
+  .grafik-wrap .garis-saldo {
+    stroke: var(--accent); stroke-width: 2.5;
+    fill: none; stroke-linejoin: round; stroke-linecap: round;
+  }
+  .grafik-wrap .titik { fill: var(--accent); }
+  .grafik-tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink); color: var(--ground);
+    font-size: 0.82rem; font-weight: 700;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% -130%;
+    transition: opacity 0.15s;
+    z-index: 2;
+    font-variant-numeric: tabular-nums;
+  }
+  .grafik-tip.show { opacity: 1; }
 
   /* ---------- Dialog ---------- */
   dialog {
@@ -638,6 +668,13 @@
     </div>
     <button type="button" id="btn-target" class="btn-line">Pasang target tabungan</button>
     </div>
+  </section>
+
+  <section class="panel" aria-labelledby="grafik-judul">
+    <h2 id="grafik-judul">Aliran Saldo</h2>
+    <p class="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
+    <div class="grafik-wrap" id="grafik-body"></div>
+    <p id="grafik-kosong" class="muted" hidden>Belum cukup data untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.</p>
   </section>
 
   <section class="panel" aria-labelledby="riwayat-judul">
@@ -936,9 +973,170 @@
   }
 
   /* ---------- Render ---------- */
+  function animasiAngka(el, target, format) {
+    var awal = el._nilai || 0;
+    el._nilai = target;
+    if (reducedMotion || awal === target) { el.textContent = format(target); return; }
+    var t0 = performance.now();
+    var dur = 500;
+    function langkah(now) {
+      var p = Math.min((now - t0) / dur, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = format(Math.round(awal + (target - awal) * e));
+      if (p < 1) requestAnimationFrame(langkah);
+    }
+    requestAnimationFrame(langkah);
+  }
+
+  /* ---------- Grafik aliran saldo ---------- */
+  var fmtKompak = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
+
+  function renderGrafik() {
+    var f = bacaFilter();
+    var body = $('grafik-body');
+    var kosong = $('grafik-kosong');
+    var sumber = transaksi.filter(function (t) {
+      return f.bulan === 'semua' || t.tanggal.slice(0, 7) === f.bulan;
+    });
+    if (sumber.length === 0) { body.innerHTML = ''; kosong.hidden = false; return; }
+
+    var perHari = {};
+    sumber.forEach(function (t) {
+      perHari[t.tanggal] = (perHari[t.tanggal] || 0) + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
+    });
+    var tanggal = Object.keys(perHari).sort();
+    var berjalan = 0;
+    if (f.bulan !== 'semua') {
+      berjalan = transaksi.reduce(function (acc, t) {
+        return t.tanggal.slice(0, 7) < f.bulan ? acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah) : acc;
+      }, 0);
+    }
+    var poin = tanggal.map(function (k) {
+      berjalan += perHari[k];
+      return { t: k, v: berjalan };
+    });
+    if (poin.length < 2) {
+      body.innerHTML = '';
+      kosong.hidden = false;
+      kosong.textContent = 'Belum cukup titik untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.';
+      return;
+    }
+    kosong.hidden = true;
+
+    var W = 640, H = 220, PL = 52, PR = 14, PT = 16, PB = 28;
+    var nilai = poin.map(function (p) { return p.v; });
+    var min = Math.min.apply(null, nilai.concat([0]));
+    var max = Math.max.apply(null, nilai.concat([0]));
+    var rentang = (max - min) || Math.abs(max) || 1;
+    if (max > 0) max += rentang * 0.1;
+    if (min < 0) min -= rentang * 0.1;
+    var X = function (i) { return PL + (W - PL - PR) * (i / (poin.length - 1)); };
+    var Y = function (v) { return PT + (H - PT - PB) * (1 - (v - min) / (max - min)); };
+
+    var NS = 'http://www.w3.org/2000/svg';
+    body.innerHTML = '';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label',
+      'Grafik aliran saldo: dari ' + fmtRupiah.format(poin[0].v) + ' menjadi ' +
+      fmtRupiah.format(poin[poin.length - 1].v) + ' dalam ' + poin.length + ' hari tercatat.');
+
+    var defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML = '<linearGradient id="gradArea" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="var(--accent)" stop-opacity="0.35"/>' +
+      '<stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>';
+    svg.appendChild(defs);
+
+    var gridN = 4;
+    for (var g = 0; g <= gridN; g++) {
+      var v = min + (max - min) * (g / gridN);
+      var y = Y(v);
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', PL); line.setAttribute('x2', W - PR);
+      line.setAttribute('y1', y); line.setAttribute('y2', y);
+      line.setAttribute('class', 'garis-grid');
+      svg.appendChild(line);
+      var label = document.createElementNS(NS, 'text');
+      label.setAttribute('x', PL - 8); label.setAttribute('y', y + 4);
+      label.setAttribute('text-anchor', 'end');
+      label.setAttribute('class', 'teks-grid');
+      label.textContent = fmtKompak.format(v);
+      svg.appendChild(label);
+    }
+
+    var dLine = poin.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(' ');
+    var dArea = dLine + ' L' + X(poin.length - 1).toFixed(1) + ' ' + Y(min).toFixed(1) +
+      ' L' + X(0).toFixed(1) + ' ' + Y(min).toFixed(1) + ' Z';
+
+    var area = document.createElementNS(NS, 'path');
+    area.setAttribute('d', dArea);
+    area.setAttribute('fill', 'url(#gradArea)');
+    area.setAttribute('class', 'area-saldo');
+    svg.appendChild(area);
+
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', dLine);
+    path.setAttribute('class', 'garis-saldo');
+    svg.appendChild(path);
+
+    poin.forEach(function (p, i) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', X(i)); c.setAttribute('cy', Y(p.v));
+      c.setAttribute('r', 3.5);
+      c.setAttribute('class', 'titik');
+      if (!reducedMotion) {
+        c.style.opacity = '0';
+        c.style.transition = 'opacity 0.3s ' + Math.min(i * 30, 500) + 'ms';
+      }
+      svg.appendChild(c);
+    });
+
+    body.appendChild(svg);
+
+    if (!reducedMotion) {
+      var len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      area.style.opacity = '0';
+      area.style.transition = 'opacity 0.6s 0.4s';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          path.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+          path.style.strokeDashoffset = '0';
+          area.style.opacity = '1';
+          poin.forEach(function (p, i) {
+            svg.querySelectorAll('.titik')[i].style.opacity = '1';
+          });
+        });
+      });
+    }
+
+    var tip = document.createElement('div');
+    tip.className = 'grafik-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    body.appendChild(tip);
+
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect();
+      var px = (e.clientX - r.left) * (W / r.width);
+      var terdekat = 0, jarak = Infinity;
+      poin.forEach(function (p, i) {
+        var d = Math.abs(X(i) - px);
+        if (d < jarak) { jarak = d; terdekat = i; }
+      });
+      tip.textContent = fmtTanggal.format(new Date(poin[terdekat].t + 'T00:00:00')) + ' \u00B7 ' + fmtRupiah.format(poin[terdekat].v);
+      tip.style.left = (X(terdekat) / W * 100) + '%';
+      tip.style.top = (Y(poin[terdekat].v) / H * 100) + '%';
+      tip.classList.add('show');
+    });
+    svg.addEventListener('pointerleave', function () { tip.classList.remove('show'); });
+  }
+
   function render() {
     isiPilihanBulan();
     renderStat();
+    renderGrafik();
     renderTabel();
     renderKategori();
   }
@@ -957,8 +1155,8 @@
     var namaBulan = f.bulan === 'semua' ? '' : ' ' + fmtBulan.format(new Date(f.bulan + '-01T00:00:00'));
     $('label-masuk').textContent = (f.bulan === 'semua' ? 'Total masuk' : 'Masuk') + namaBulan;
     $('label-keluar').textContent = (f.bulan === 'semua' ? 'Total keluar' : 'Keluar') + namaBulan;
-    $('stat-masuk').textContent = '+' + fmtRupiah.format(masuk);
-    $('stat-keluar').textContent = '\u2212' + fmtRupiah.format(keluar);
+    animasiAngka($('stat-masuk'), masuk, function (v) { return '+' + fmtRupiah.format(v); });
+    animasiAngka($('stat-keluar'), keluar, function (v) { return '\u2212' + fmtRupiah.format(v); });
 
     $('hero-ket').textContent = f.bulan === 'semua'
       ? 'total sepanjang waktu'

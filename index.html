@@ -307,7 +307,7 @@
           <h3>Saldo yang bergulir</h3>
           <p>Angka besar di halaman depan menggulir per digit seperti odometer buku tabungan setiap kali Anda mencatat. Detail kecil yang bikin menunggu gaji terasa lebih dekat.</p>
         </div>
-        <p class="angka-demo" aria-hidden="true"><span class="rp">Rp</span>4.220.000</p>
+        <p class="angka-demo" aria-hidden="true"><span class="rp">Rp</span><span id="demo-angka">4.220.000</span></p>
       </article>
       <article class="fitur">
         <span class="nomor">02</span>
@@ -388,5 +388,34 @@
     <p>Huruf: Lexend &amp; Source Sans 3. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
   </div>
 </footer>
+</body>
+<script>
+(function () {
+  var el = document.getElementById('demo-angka');
+  if (!el) return;
+  var target = 4220000;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = new Intl.NumberFormat('id-ID').format(target);
+    return;
+  }
+  el.textContent = '0';
+  var io = new IntersectionObserver(function (entri) {
+    entri.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      var t0 = performance.now();
+      var fmt = new Intl.NumberFormat('id-ID');
+      function langkah(now) {
+        var p = Math.min((now - t0) / 1200, 1);
+        var ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt.format(Math.round(target * ease));
+        if (p < 1) requestAnimationFrame(langkah);
+      }
+      requestAnimationFrame(langkah);
+    });
+  }, { threshold: 0.4 });
+  io.observe(el);
+})();
+</script>
 </body>
 </html>
