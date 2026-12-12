@@ -11,48 +11,56 @@
 <meta property="og:image" content="https://kelola-uang-eta.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://kelola-uang-eta.vercel.app/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23D97706'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFF3D6' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFF3D6' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A7A50'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Kelola Uang, Buku Tabungan Digital yang Ramah</title>
 <style>
   :root {
-    --ground: #FBF4E4;
-    --bg-soft: #F5E9CF;
-    --card: #FFFDF5;
-    --ink: #33261A;
-    --muted: #75593F;
-    --line: #E9D7B4;
-    --line-strong: #C9AD7E;
-    --accent: #B45309;
-    --accent-bright: #D97706;
-    --accent-soft: #FCE8C3;
-    --green: #157F4A;
-    --red: #B3402A;
-    --focus: #6B3E06;
-    --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
-    --f-disp: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+    --ground: #F4F7FA;
+    --bg-soft: #E9EEF4;
+    --card: #FFFFFF;
+    --ink: #0F1B2D;
+    --muted: #51607A;
+    --line: #DEE5ED;
+    --line-strong: #B9C4D2;
+    --accent: #0A7A50;
+    --accent-bright: #0F9960;
+    --accent-soft: #DFF2E9;
+    --green: #0A7A50;
+    --red: #C03A2B;
+    --primary: #1E40AF;
+    --primary-soft: #E3EAFB;
+    --focus: #1E40AF;
+    --btn-ink: #FFFFFF;
+    --coin-ink: #FFFFFF;
+    --f-text: "Source Sans 3", system-ui, sans-serif;
+    --f-disp: "Lexend", "Source Sans 3", sans-serif;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --r-card: 16px;
-    --r-btn: 10px;
+    --r-card: 10px;
+    --r-btn: 8px;
     --r-stamp: 4px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #221A10;
-      --bg-soft: #2C2315;
-      --card: #2E2517;
-      --ink: #F3E9D7;
-      --muted: #C4AA87;
-      --line: #453723;
-      --line-strong: #6E5938;
-      --accent: #D97706;
-      --accent-bright: #FBBF24;
-      --accent-soft: #3D2F12;
-      --green: #55C77E;
-      --red: #F08A7A;
-      --focus: #FDE68A;
+      --ground: #0F172A;
+      --bg-soft: #1B2436;
+      --card: #192134;
+      --ink: #EDF2F9;
+      --muted: #94A3B8;
+      --line: #2A3548;
+      --line-strong: #43506A;
+      --accent: #34D399;
+      --accent-bright: #6EE7B7;
+      --accent-soft: #14342A;
+      --green: #34D399;
+      --red: #F87171;
+      --primary: #3B82F6;
+      --primary-soft: #1E2B4A;
+      --focus: #93C5FD;
+      --btn-ink: #07271A;
+      --coin-ink: #07271A;
     }
   }
 
@@ -72,7 +80,7 @@
   }
   .skip-link {
     position: absolute; inset-inline-start: 1rem; inset-block-start: -3rem; z-index: 50;
-    background: var(--accent); color: #FFF8E7; padding: 0.6rem 1rem;
+    background: var(--accent); color: var(--btn-ink); padding: 0.6rem 1rem;
     border-radius: 0 0 10px 10px; text-decoration: none; font-weight: 700;
     transition: inset-block-start 0.2s var(--ease);
   }
@@ -87,12 +95,12 @@
   .brand .coin {
     inline-size: 2.5rem; block-size: 2.5rem; display: grid; place-items: center;
     border-radius: 50%; background: linear-gradient(150deg, var(--accent-bright), var(--accent));
-    color: #FFF3D6; font-size: 0.95rem; font-weight: 800;
+    color: var(--coin-ink); font-size: 0.95rem; font-weight: 800;
     box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
   }
   .site-inner .spacer { flex: 1; }
   a.btn-stamp {
-    text-decoration: none; font-weight: 700; color: #FFF8E7;
+    text-decoration: none; font-weight: 700; color: var(--btn-ink);
     background:
       linear-gradient(var(--ink) 0 0) left center / 0% 100% no-repeat,
       linear-gradient(150deg, var(--accent-bright), var(--accent));
@@ -271,7 +279,7 @@
       </div>
     </div>
     <figure class="hero-img">
-      <img src="images/hero-landing-864dac.jpg" alt="Ilustrasi perempuan muda tersenyum melihat ponsel dengan koin emas dan buku tabungan melayang di sekitarnya" width="1200" height="800" fetchpriority="high" decoding="async">
+      <img src="images/hero-finance2-f3bc4a.jpg" alt="Ilustrasi pria muda menatap ponsel dengan grafik batang hijau yang naik, ditemani koin biru navy" width="1200" height="800" fetchpriority="high" decoding="async">
     </figure>
   </section>
 
@@ -377,7 +385,7 @@
 <footer class="site">
   <div class="wrap">
     <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di browser dan tidak dikirim ke mana pun.</p>
-    <p>Huruf: Plus Jakarta Sans &amp; Bricolage Grotesque. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
+    <p>Huruf: Lexend &amp; Source Sans 3. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
   </div>
 </footer>
 </body>

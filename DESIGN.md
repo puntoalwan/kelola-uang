@@ -1,60 +1,59 @@
 # DESIGN.md — Kelola Uang
 
 ## Brief
-- Subjek: Kelola Uang, aplikasi catat keuangan pribadi (satu file HTML, data di localStorage).
-- Audiens: orang Indonesia yang ingin mencatat uang tanpa merasa dihakimi aplikasinya.
-- Tugas: mencatat pemasukan/pengeluaran harian dengan senang, saldo selalu terlihat.
-- Bahasa: Indonesia. Aset: tidak ada; semua UI prosedural/typografis.
-- Fungsi existing (form, dialog, validasi, filter, tabel responsif) dipertahankan.
+- Subjek: Kelola Uang, aplikasi catat keuangan pribadi (HTML statis, data di localStorage).
+- Audiens: orang Indonesia yang ingin mencatat uang dengan rasa percaya, bukan rasa seni.
+- Arah dari pemilik (revisi): tampilan kerajinan hangat (krem/amber) "kurang cocok
+  kalo soal keuangan". Yang diminta: rasa keuangan sungguhan, presisi dan tepercaya.
+- Fungsi existing dipertahankan penuh.
 
-## Design Read
-Personal finance tool untuk pengguna Indonesia, bahasa visual "cetakan buku tabungan",
-dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+## Sumber sistem (ui-ux-pro-max, --design-system, tersimpan di design-system/kelola-uang/)
+- Pattern: Product Demo + Features. Style hasil pencarian: Glassmorphism (DITOLAK
+  sebagai gaya utama; dipakai hanya pada header sticky sebagai satu-satunya aksen blur,
+  alas R-10 antislop).
+- Warna dasar DB: trust blue #1E40AF + profit green #059669, hindari putih murni.
+- Tipografi DB: Lexend (display, dirancang untuk kecepatan membaca) + Source Sans 3
+  (teks). Keduanya Google Fonts.
 
-## Concept Card
-- Idea: Kelola Uang adalah buku tabungan digital; setiap transaksi tercetak ke baris
-  buku, dan saldo Anda adalah satu angka besar hasil cetakan di atas halaman.
-- Metaphor: buku tabungan bank, mesin cetak dot-matrix, stempel kantor pos.
-- Signature: saldo raksasa yang bergulir per-digit seperti odometer kertas saat
-  berubah, dan baris transaksi baru yang "tercetak" masuk ke riwayat.
-- Emotion: puas dan lega, seperti melihat buku tabungan terisi.
-- Motion verb: "tercetak" (settle like print): cepat masuk, menetap tanpa memantul.
-- Screenshot: saldo besar dengan angka tabular di atas baris buku bergaris.
+## Concept Card (revisi)
+- Idea: aplikasi terasa seperti buku besar bank yang rapi; kepercayaan lahir dari
+  keteraturan: angka selalu tabular, garis selalu lurus, tidak ada hiasan tanpa data.
+- Metaphor: neraca / buku besar perbankan modern.
+- Signature: saldo raksasa tetap menggulir per-digit (odometer), kini dengan tinta
+  navy di atas kertas dingin.
+- Emotion: tenang, yakin, terkendali.
+- Motion verb: "menutup rapi" (snap tanpa memantul, expo-out pendek).
+- Screenshot: saldo navy besar di atas panel putih bersih dengan garis tipis biru.
 
-## Palette (peran, bukan dekorasi)
-- ground   #FBF4E4  kertas buku tabungan (hangat, bukan krem generik #F4F1EA)
-- card     #FFFDF5  kartu kertas lebih terang
-- ink      #33261A  tinta cetak coklat tua
-- muted    #75593F  tinta pudar untuk teks sekunder (AA di ground)
-- line     #E9D7B4  garis buku (hairline)
-- accent   #B45309  stempel amber, hanya untuk fokus (tombol utama, label kecil)
-- masuk    #157F4A  hijau buku besar (pemasukan)
-- keluar   #B3402A  merah bata hangat (pengeluaran)
-Alasan: palet diambil dari dunia konsep (kertas buku, tinta cetak, hijau buku besar,
-stempel), bukan dari tren. Gelap: kertas diganti kayu gelap #221A10, tinta jadi gading.
+## Palette (terang; gelap mengikuti DB #0F172A)
+- ground    #F4F7FA  kertas dingin (bukan putih murni, sesuai catatan DB)
+- card      #FFFFFF  panel
+- ink       #0F1B2D  navy tinta
+- muted     #51607A  teks sekunder (AA di ground)
+- line      #DEE5ED  garis tabel
+- primary   #1E40AF  biru kepercayaan (fokus, tautan, label struktur)
+- accent    #0A7A50  hijau laba (CTA, koin brand, bar kategori, Rp)
+- masuk     #0A7A50  hijau
+- keluar    #C03A2B  merah bata
+- Alasan: biru = kepercayaan finansial (DB), hijau = uang/laba (DB); satu aksen
+  (hijau) untuk semua aksi uang, biru untuk struktur. Tidak ada amber/emas lagi.
 
 ## Type
-- Text/UI: Plus Jakarta Sans (Google). Alasan: rancangan Tokotype untuk Jakarta,
-  wajah huruf Indonesia untuk produk Indonesia; ramah tapi tegas.
-- Display/angka besar: Bricolage Grotesque (Google), optical size. Alasan: grotesk
-  ekspresif dengan karakter "cetakan", bukan pilihan refleks (bukan Inter/Fraunces).
-- Angka: tabular; digit penggulung diberi lebar tetap (0.62em) agar tidak goyang.
-- Skala fluid: saldo clamp(2.6rem, 1rem + 9vw, 7rem); judul seksi 1.35rem; body 1rem.
-
-## Grid & rhythm
-- Kolom tunggal max 1080px; konten tabel max 720px agar baris mudah dibaca.
-- Rhythm bervariasi: poster saldo (tanpa kartu) → panel buku bergaris → ringkasan
-  kategori; tidak ada tiga kartu identik (saldo jadi fokus, masuk/keluar jadi catatan).
+- Display & angka: Lexend 600-800. Alasan: DB merekomendasikannya untuk finance;
+  dirancang untuk keterbacaan cepat; bersih tanpa karakter "kerajinan".
+- Teks/UI: Source Sans 3 400-700.
+- Digit penggulung tetap ber-lebar-tetap (0.6em) agar odometer tidak goyang.
 
 ## Shape & motion
-- Radius: kartu 16px, tombol 10px, badge stempel 4px (sengaja bervariasi, bukan pill).
-- Verb "tercetak": ease expo-out, durasi 0.45-0.6s; dialog naik dari bawah seperti
-  lembar dimasukkan; baris baru clip-path settle; hover tombol = isi menggenang.
-- Idle: halaman TENANG saat diam (keputusan tertulis): ini app utilitas; kehidupan
-  datang dari hover, signature penggulung saldo, dan umpan balik simpan.
-- Reduced motion: semua motion nonaktif, konten utuh, angka langsung tampil.
+- Radius mengecil (presisi): kartu 10px, tombol 8px, stempel 4px.
+- Shadow jauh lebih redam (elevasi halus, bukan kartu melayang).
+- Verb "menutup rapi": hover tombol tetap flood (isi navy menggenang di atas hijau),
+  durasi 0.35s, tanpa overshoot.
+- Idle: halaman tenang saat diam (keputusan tertulis; app utilitas).
+- Reduced motion: semua motion nonaktif, konten utuh.
 
 ## Keputusan lain
-- Favicon: koin emas SVG inline (data URI).
-- OG image dirender dari halaman 1200x630.
-- Copy tanpa em dash, tanpa buzzword; sapaan membumi ("Duit masuk", "Nicenice").
+- Header sticky memakai blur (satu-satunya glass, alas: memisahkan diri dari
+  konten yang digulir di bawahnya).
+- Dark mode dari palet DB (#0F172A / #192134 / #3B82F6 / #34D399), mengikuti sistem.
+- Copy dan struktur halaman dipertahankan; hanya arah visual yang diganti.
