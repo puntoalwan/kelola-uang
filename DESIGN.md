@@ -57,3 +57,22 @@
   konten yang digulir di bawahnya).
 - Dark mode dari palet DB (#0F172A / #192134 / #3B82F6 / #34D399), mengikuti sistem.
 - Copy dan struktur halaman dipertahankan; hanya arah visual yang diganti.
+
+## Revisi: Material You (M3) + navigasi ganda
+- Arah baru dari pemilik: tampilan Material You, navigasi bottom tab bar di mobile dan floating pill di non-mobile.
+- Sumber warna: skema tonal M3 dengan seed hijau laba. Primary light #146C4B, primary-container
+  #CDE8D8, surface #F6FAF6, surface-container #EDF3ED, on-surface #191C1B, outline #717974.
+  Dark: surface #0F1512, container #1B211D, primary #8CD5AE.
+- Tipografi: Roboto (display 900 untuk saldo, label 500) menggantikan Lexend/Source Sans 3.
+- Bentuk: kartu 28px, tombol pill 999px, input outlined 12px. Elevasi lewat tonal, bukan border/shadow.
+- State layer M3: overlay currentColor 8% hover, 12% pressed.
+- Navigasi: SATU pohon <nav> (aria-label "Navigasi utama") berisi tiga tautan hash
+  (#ringkasan, #transaksi, #anggaran). >=720px menjadi pill mengambang di bawah tengah;
+  <720px menjadi bottom tab bar dengan indikator aktif. Tautan asli + history.pushState,
+  aria-current="page", fokus pindah ke judul tampilan (tabindex -1).
+- Tiga tampilan memisahkan konten (Ringkasan / Transaksi / Anggaran) alih-alih satu halaman panjang.
+- Dekorasi lama dihapus: titik-titik pemimpin, pemisah dashed, garis bergaris bawah pada
+  tombol teks (diganti text button M3).
+- Ruang aman bar tetap: main padding 7rem, footer 8rem, scroll-padding-block-end,
+  env(safe-area-inset-bottom) untuk perangkat berponi.
+- Idle: tetap tenang saat diam (keputusan tertulis); hidup dari odometer, grafik, state layer.
