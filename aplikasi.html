@@ -550,6 +550,8 @@
   .btn-kecil:hover { background: transparent; color: var(--accent-bright); }
   .cat-head .num.lewat { color: var(--red); }
   .cat-bar > span.lewat { background: var(--red); }
+  .cat-list { max-inline-size: none; }
+  @media (min-width: 960px) { .cat-list { grid-template-columns: 1fr 1fr; column-gap: 2.75rem; } }
   .cat-sisa {
     font-size: 0.82rem; font-weight: 600; color: var(--muted);
     font-variant-numeric: tabular-nums;
@@ -836,6 +838,8 @@
   .cat-bar { block-size: 9px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
   .cat-bar > span { background: var(--accent); border-radius: 999px; transition: inline-size 0.5s var(--ease); }
   .cat-bar > span.lewat { background: var(--red); }
+  .cat-list { max-inline-size: none; }
+  @media (min-width: 960px) { .cat-list { grid-template-columns: 1fr 1fr; column-gap: 2.75rem; } }
   #blok-target .bar-track { background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
   #blok-target .bar-track > span {
     background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--sun) 70%, var(--accent)));
