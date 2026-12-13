@@ -76,3 +76,18 @@
 - Ruang aman bar tetap: main padding 7rem, footer 8rem, scroll-padding-block-end,
   env(safe-area-inset-bottom) untuk perangkat berponi.
 - Idle: tetap tenang saat diam (keputusan tertulis); hidup dari odometer, grafik, state layer.
+
+## Revisi: tema "Hangat" (arahan pemilik, fintech ramah + krem + animasi)
+Pemilik menolak versi Material You karena terasa dingin/umum, lalu memilih: fintech ramah,
+warna cerah krem, sederhana dan hangat, dengan animasi agar tidak membosankan.
+
+- Palet: krem #FDEFD9, kartu putih, tinta cokelat hangat #241C14, sage #2F6B4F untuk uang masuk
+  dan aksi utama, terakota #B4522F hanya untuk pengeluaran/lewat anggaran, kuning mentari #EFAF3C
+  sebagai aksen target. Mode gelap hangat: #191310 / #211913 / #8FD7AE.
+- Huruf: Nunito (judul, angka saldo, bobot 900) + Plus Jakarta Sans (teks). Sudut kartu 24px,
+  tombol pill, bayangan hangat lembut alih-alih garis.
+- Animasi yang dipakai: angka bergulir, garis grafik tergambar, bilah anggaran tumbuh, kartu masuk
+  bertahap, indikator nav bergeser, tombol mengecil saat ditekan, koin mengapung halus,
+  transisi antar tampilan lewat View Transitions API bila tersedia.
+- Semua animasi mati total saat prefers-reduced-motion, isi tetap tampil.
+- Skor kontras teks kecil: muted 6,11:1 di krem, 6,5:1 di kartu, hijau 5,92:1, terakota 5,01:1 (AA).

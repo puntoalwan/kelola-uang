@@ -10,14 +10,14 @@
 <meta property="og:url" content="https://kelola-uang-eta.vercel.app/">
 <meta property="og:image" content="https://kelola-uang-eta.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#146C4B">
+<meta name="theme-color" content="#FDEFD9">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://kelola-uang-eta.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A7A50'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Kelola Uang, Buku Tabungan Digital yang Ramah</title>
 <style>
   :root {
@@ -259,78 +259,120 @@
     }
   }
 </style>
-<style id="m3">
+<style id="hangat">
+  /* ===== Tema Hangat untuk halaman depan ===== */
   :root {
-    --ground: #F6FAF6; --bg-soft: #EDF3ED; --card: #F2F7F2;
-    --ink: #191C1B; --muted: #414944; --line: #C6CEC7; --line-strong: #717974;
-    --accent: #146C4B; --accent-bright: #2E8B63; --accent-soft: #CDE8D8;
-    --green: #146C4B; --red: #BA1A1A;
-    --primary: #146C4B; --focus: #146C4B; --btn-ink: #FFFFFF; --coin-ink: #FFFFFF;
-    --f-text: "Roboto", system-ui, sans-serif;
-    --f-disp: "Roboto", system-ui, sans-serif;
-    --r-card: 28px; --r-btn: 999px;
+    --ground: #FDEFD9; --bg-soft: #F7E7CB; --card: #FFFFFF;
+    --ink: #241C14; --muted: #6C5B4A; --line: #EEDAC2; --line-strong: #C9AF91;
+    --accent: #2F6B4F; --accent-bright: #3C845F; --accent-soft: #E4F0E5;
+    --green: #2F6B4F; --red: #B4522F;
+    --sun: #EFAF3C; --sun-soft: #FDF0D6;
+    --focus: #2F6B4F; --btn-ink: #FFFFFF; --coin-ink: #FFFFFF;
+    --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
+    --f-disp: "Nunito", system-ui, sans-serif;
+    --r-card: 24px; --r-btn: 999px; --r-stamp: 999px;
+    --shadow: 0 1px 2px rgb(92 62 30 / 0.05), 0 16px 34px -24px rgb(92 62 30 / 0.5);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #0F1512; --bg-soft: #171D19; --card: #1B211D;
-      --ink: #E1E3DE; --muted: #C1C9C2; --line: #414944; --line-strong: #8B938C;
-      --accent: #8CD5AE; --accent-bright: #A8F2CB; --accent-soft: #0B3B26;
-      --green: #8CD5AE; --red: #FFB4AB;
-      --primary: #8CD5AE; --focus: #A8F2CB; --btn-ink: #00391A; --coin-ink: #00391A;
+      --ground: #191310; --bg-soft: #241B15; --card: #211913;
+      --ink: #F6EBDC; --muted: #C6B3A1; --line: #3B2E24; --line-strong: #6B5644;
+      --accent: #8FD7AE; --accent-bright: #A8EDC4; --accent-soft: #1E3A2A;
+      --green: #8FD7AE; --red: #F0A184;
+      --sun: #F4C06A; --sun-soft: #3A2C16;
+      --focus: #A8EDC4; --btn-ink: #12241A; --coin-ink: #12241A;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -26px rgb(0 0 0 / 0.85);
     }
   }
 
-  h1, h2, h3 { font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--f-disp); font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
   p, li { text-wrap: pretty; }
-  :where(a, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :where(a, summary, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 
-  header.site { position: sticky; inset-block-start: 0; z-index: 30;
-    background: color-mix(in srgb, var(--ground) 86%, transparent);
-    backdrop-filter: blur(14px); }
-  .brand .coin { background: var(--accent); color: var(--coin-ink); box-shadow: none; font-weight: 700; }
-  a.btn-stamp { background: var(--accent); color: var(--btn-ink); border-radius: 999px; font-weight: 500; }
-  a.btn-stamp:hover { background: var(--accent); filter: brightness(1.04); }
+  header.site {
+    position: sticky; inset-block-start: 0; z-index: 30;
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .brand { font-family: var(--f-disp); font-weight: 800; }
+  .brand .coin { background: var(--accent); color: var(--coin-ink); box-shadow: none; font-weight: 800;
+    animation: apung 7s cubic-bezier(0.22,1,0.36,1) infinite alternate; }
+  @keyframes apung { to { transform: translateY(-3px) rotate(-4deg); } }
 
-  .hero-img { border: 0; border-radius: var(--r-card); box-shadow: none; background: var(--bg-soft); }
-  .hero h1 { font-weight: 900; letter-spacing: -0.045em; }
-  .stamp { border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font-weight: 500; background: transparent; letter-spacing: 0.02em; text-transform: none; font-size: 0.82rem; }
-  section h2 { font-weight: 700; }
+  a.btn-stamp {
+    background: var(--accent); color: var(--btn-ink); border-radius: 999px; font-weight: 700;
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--accent) 85%, transparent);
+    transition: transform 0.14s var(--ease, cubic-bezier(0.22,1,0.36,1)), background-color 0.18s linear;
+  }
+  a.btn-stamp:hover { background: var(--accent-bright); }
+  a.btn-stamp:active { transform: scale(0.965); }
+
+  .hero h1 { font-weight: 900; letter-spacing: -0.04em; }
+  .hero-img { background: #FBF1DE; border: 0; border-radius: var(--r-card); box-shadow: var(--shadow); background: var(--bg-soft); }
+  .stamp {
+    border: 1px solid var(--line-strong); border-radius: 999px; background: transparent;
+    color: var(--ink); font-weight: 600; letter-spacing: 0.01em; text-transform: none; font-size: 0.82rem;
+  }
   .masalah { background: var(--bg-soft); border: 0; border-radius: var(--r-card); }
   .fitur { border-block-start: 1px solid var(--line); }
-  .fitur .nomor { color: var(--accent); font-weight: 500; }
-  .fitur .angka-demo { color: var(--ink); font-weight: 900; }
-  .langkah .n { color: var(--accent); font-weight: 700; }
-  details { border: 0; background: var(--bg-soft); border-radius: 20px; }
-  .cta-akhir { border: 0; background: var(--accent-soft); border-radius: var(--r-card); }
+  .fitur .nomor { color: var(--accent); font-family: var(--f-disp); font-weight: 800; }
+  .fitur .angka-demo { color: var(--ink); font-family: var(--f-disp); font-weight: 900; }
+  .langkah .n { color: var(--accent); font-family: var(--f-disp); font-weight: 800; }
+  details { border: 0; background: var(--bg-soft); border-radius: 18px; }
+  details[open] summary { font-weight: 700; }
+  .cta-akhir { border: 0; background: color-mix(in srgb, var(--sun-soft) 70%, var(--bg-soft)); border-radius: var(--r-card); }
   footer.site { border-block-start: 1px solid var(--line); }
 
   .nav-main { position: fixed; z-index: 40; }
-  .nav-main ul { list-style: none; margin: 0; padding: 0; display: flex; }
-  .nav-main a { position: relative; display: inline-flex; align-items: center; justify-content: center;
-    gap: 0.5rem; text-decoration: none; color: var(--muted); font-weight: 500;
-    min-block-size: 48px; min-inline-size: 48px; }
-  .nav-main a[aria-current="true"], .nav-main a.aktif { color: var(--ink); font-weight: 700; }
+  .nav-main ul { list-style: none; margin: 0; padding: 0; display: flex; position: relative; }
+  .nav-main li { display: contents; }
+  .nav-main a { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    text-decoration: none; color: var(--muted); font-weight: 600;
+    min-block-size: 48px; min-inline-size: 48px;
+    transition: color 0.2s linear, transform 0.14s var(--ease, cubic-bezier(0.22,1,0.36,1)); }
+  .nav-main a svg { inline-size: 21px; block-size: 21px; fill: currentColor; flex: none; }
+  .nav-main a:active { transform: scale(0.965); }
+  .nav-indikator {
+    position: absolute; z-index: 0; inset-block: 0; inset-inline-start: 0;
+    border-radius: 999px; background: var(--accent-soft);
+    transition: transform 0.34s var(--ease, cubic-bezier(0.22,1,0.36,1)), inline-size 0.34s var(--ease, cubic-bezier(0.22,1,0.36,1));
+    pointer-events: none;
+  }
   @media (min-width: 720px) {
     .nav-main { inset-inline: 0; inset-block-end: 1.5rem; display: flex; justify-content: center; pointer-events: none; }
-    .nav-main ul { pointer-events: auto; gap: 0.25rem; padding: 0.45rem; background: var(--card);
-      border-radius: 999px; box-shadow: 0 4px 8px 3px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.14); }
-    .nav-main a { padding: 0.7rem 1.15rem; border-radius: 999px; font-size: 0.95rem; }
-    .nav-main a[href="/aplikasi.html"] { background: var(--accent); color: var(--btn-ink); }
+    .nav-main ul { pointer-events: auto; gap: 0.2rem; padding: 0.4rem; background: var(--card);
+      border: 1px solid var(--line); border-radius: 999px;
+      box-shadow: 0 2px 4px rgb(92 62 30 / 0.08), 0 16px 36px -20px rgb(92 62 30 / 0.55); }
+    .nav-main a { padding: 0.68rem 1.1rem; border-radius: 999px; font-size: 0.93rem; }
+    .nav-indikator { inset-block: 0.4rem; }
+    .nav-main a[href="/aplikasi.html"] { background: var(--accent); color: var(--btn-ink); font-weight: 700; }
   }
   @media (max-width: 719px) {
     .nav-main { inset-inline: 0; inset-block-end: 0; }
     .nav-main ul { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card);
-      border-radius: 24px 24px 0 0; box-shadow: 0 -2px 6px rgb(0 0 0 / 0.10);
+      border-block-start: 1px solid var(--line); border-radius: 22px 22px 0 0;
+      box-shadow: 0 -8px 28px -18px rgb(92 62 30 / 0.55);
       padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom, 0px)); }
-    .nav-main a { flex-direction: column; gap: 0.1rem; min-block-size: 60px; font-size: 0.7rem;
-      padding: 0.35rem 0.15rem; border-radius: 16px; }
-    .nav-main a svg { inline-size: 22px; block-size: 22px; padding: 4px 10px; box-sizing: content-box; border-radius: 999px; fill: currentColor; }
-    .nav-main a[href="/aplikasi.html"] { color: var(--accent); }
+    .nav-main a { flex-direction: column; gap: 0.08rem; min-block-size: 60px; font-size: 0.68rem;
+      padding: 0.35rem 0.1rem; border-radius: 14px; }
+    .nav-main a svg { inline-size: 22px; block-size: 22px; padding: 5px 11px; box-sizing: content-box; border-radius: 999px; }
+    .nav-main a[href="/aplikasi.html"] { color: var(--accent); font-weight: 700; }
     .nav-main a[href="/aplikasi.html"] svg { background: var(--accent-soft); }
+    .nav-indikator { display: none; }
   }
+
   html { scroll-padding-block-start: 6rem; }
   footer.site { padding-block-end: 8rem; }
-  body { padding-block-end: 0; }
+
+  @keyframes naik {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  .naik { animation: naik 0.55s cubic-bezier(0.22,1,0.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    .naik { animation: none; opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -355,7 +397,7 @@
       </div>
     </div>
     <figure class="hero-img">
-      <img src="images/hero-finance2-f3bc4a.jpg" alt="Ilustrasi pria muda menatap ponsel dengan grafik batang hijau yang naik, ditemani koin biru navy" width="1200" height="800" fetchpriority="high" decoding="async">
+      <img src="images/hero-hangat-9a3974.jpg" alt="Ilustrasi pria muda menulis catatan keuangan di buku, didampingi ponsel dan kartu grafik batang hijau yang menanjak" width="1248" height="832" fetchpriority="high" decoding="async">
     </figure>
   </section>
 
@@ -459,6 +501,7 @@
 </main>
   <nav class="nav-main" aria-label="Navigasi utama">
     <ul>
+      <span class="nav-indikator" aria-hidden="true"></span>
       <li><a href="#fitur"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg><span>Fitur</span></a></li>
       <li><a href="#langkah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8Z"/></svg><span>Cara pakai</span></a></li>
       <li><a href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2Zm1.8-6.2-.9.9c-.6.6-.9 1.1-.9 2.3h-2v-.5c0-.9.4-1.7 1-2.3l1.1-1.1a1.9 1.9 0 1 0-3.3-1.3H8a4 4 0 1 1 6.8 2.8Z"/></svg><span>Tanya</span></a></li>
@@ -470,7 +513,7 @@
 <footer class="site">
   <div class="wrap">
     <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di browser dan tidak dikirim ke mana pun.</p>
-    <p>Huruf: Roboto. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
+    <p>Huruf: Nunito &amp; Plus Jakarta Sans. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
   </div>
 </footer>
 <script>
@@ -479,6 +522,35 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
   });
 }
+</script>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-main a[href^="#"]'));
+  var ind = document.querySelector('.nav-indikator');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!links.length || !ind) return;
+  function pindah(a) {
+    if (!a || reduce.matches || innerWidth < 720) { if (ind) ind.style.opacity = '0'; return; }
+    var ul = a.closest('ul'), pad = parseFloat(getComputedStyle(ul).paddingInlineStart) || 0;
+    ind.style.opacity = '1';
+    ind.style.inlineSize = a.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + (a.offsetLeft - pad) + 'px)';
+  }
+  var pengamat = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        var id = '#' + en.target.id;
+        var aktif = links.find(function (l) { return l.getAttribute('href') === id; });
+        if (!aktif) return;
+        links.forEach(function (l) { if (l === aktif) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' }) : null;
+  if (pengamat) document.querySelectorAll('section[id]').forEach(function (s) { pengamat.observe(s); });
+  links.forEach(function (l) { l.addEventListener('click', function () { pindah(l); }); });
+  window.addEventListener('resize', function () { pindah(document.querySelector('.nav-main a[aria-current]')); }, { passive: true });
+  window.addEventListener('load', function () { pindah(links[0]); });
+})();
 </script>
 </body>
 <script>
