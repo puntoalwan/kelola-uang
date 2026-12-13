@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://kelola-uang-eta.vercel.app/">
 <meta property="og:image" content="https://kelola-uang-eta.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FDEFD9">
+<meta name="theme-color" content="#FFF9D2">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="canonical" href="https://kelola-uang-eta.vercel.app/">
@@ -150,7 +150,8 @@
     box-shadow: 0 1px 2px rgb(51 38 26 / 0.06), 0 10px 30px rgb(51 38 26 / 0.08);
     background: var(--card);
   }
-  .hero-img img { display: block; inline-size: 100%; block-size: auto; }
+  .hero-img svg { display: block; inline-size: 100%; block-size: auto; }
+  .hero-img { background: #FFF9D2; }
 
   /* ---------- Strip kepercayaan: stempel ---------- */
   .stamp-strip {
@@ -262,12 +263,12 @@
 <style id="hangat">
   /* ===== Tema Hangat untuk halaman depan ===== */
   :root {
-    --ground: #FDEFD9; --bg-soft: #F7E7CB; --card: #FFFFFF;
-    --ink: #241C14; --muted: #6C5B4A; --line: #EEDAC2; --line-strong: #C9AF91;
-    --accent: #2F6B4F; --accent-bright: #3C845F; --accent-soft: #E4F0E5;
-    --green: #2F6B4F; --red: #B4522F;
-    --sun: #EFAF3C; --sun-soft: #FDF0D6;
-    --focus: #2F6B4F; --btn-ink: #FFFFFF; --coin-ink: #FFFFFF;
+    --ground: #FFF9D2; --bg-soft: #FFEBCC; --card: #FFFCF0;
+    --ink: #2B2A25; --muted: #5E5A4F; --line: #E9DFBE; --line-strong: #8F8871;
+    --accent: #2C6C9E; --accent-bright: #3F86BE; --accent-soft: #DCEBF7;
+    --green: #2C6C9E; --red: #B4553A;
+    --sun: #8CC0EB; --sun-soft: #E4F1FB;
+    --focus: #2C6C9E; --btn-ink: #FFFFFF; --coin-ink: #FFFFFF;
     --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
     --f-disp: "Nunito", system-ui, sans-serif;
     --r-card: 24px; --r-btn: 999px; --r-stamp: 999px;
@@ -275,12 +276,12 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #191310; --bg-soft: #241B15; --card: #211913;
-      --ink: #F6EBDC; --muted: #C6B3A1; --line: #3B2E24; --line-strong: #6B5644;
-      --accent: #8FD7AE; --accent-bright: #A8EDC4; --accent-soft: #1E3A2A;
-      --green: #8FD7AE; --red: #F0A184;
-      --sun: #F4C06A; --sun-soft: #3A2C16;
-      --focus: #A8EDC4; --btn-ink: #12241A; --coin-ink: #12241A;
+      --ground: #131A20; --bg-soft: #1B242C; --card: #182129;
+      --ink: #ECF2F7; --muted: #A9B8C6; --line: #2C3946; --line-strong: #55697A;
+      --accent: #8CC0EB; --accent-bright: #A9D5F3; --accent-soft: #1E3547;
+      --green: #8CC0EB; --red: #E8A88C;
+      --sun: #BFDDF0; --sun-soft: #223344;
+      --focus: #A9D5F3; --btn-ink: #0E1C26; --coin-ink: #0E1C26;
       --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -26px rgb(0 0 0 / 0.85);
     }
   }
@@ -308,7 +309,7 @@
   a.btn-stamp:active { transform: scale(0.965); }
 
   .hero h1 { font-weight: 900; letter-spacing: -0.04em; }
-  .hero-img { background: #FBF1DE; border: 0; border-radius: var(--r-card); box-shadow: var(--shadow); background: var(--bg-soft); }
+  .hero-img { background: #FFF9D2; border: 0; border-radius: var(--r-card); box-shadow: var(--shadow); background: var(--bg-soft); }
   .stamp {
     border: 1px solid var(--line-strong); border-radius: 999px; background: transparent;
     color: var(--ink); font-weight: 600; letter-spacing: 0.01em; text-transform: none; font-size: 0.82rem;
@@ -397,7 +398,80 @@
       </div>
     </div>
     <figure class="hero-img">
-      <img src="images/hero-hangat-9a3974.jpg" alt="Ilustrasi pria muda menulis catatan keuangan di buku, didampingi ponsel dan kartu grafik batang hijau yang menanjak" width="1248" height="832" fetchpriority="high" decoding="async">
+<svg class="hero-ilustrasi" viewBox="0 0 1200 820" role="img" aria-label="Ilustrasi meja kerja: kartu grafik batang yang menanjak, tumpukan koin, buku catatan, dan ponsel berisi ringkasan saldo" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <style>
+          .hi-garis { stroke: #2B2A25; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+          .hi-kartu { fill: #FFFCF0; }
+          .hi-batang { fill: #8CC0EB; stroke: #2B2A25; stroke-width: 4; transform-box: fill-box; transform-origin: center bottom; animation: hi-tumbuh 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+          .hi-batang:nth-of-type(2) { animation-delay: 0.08s; }
+          .hi-batang:nth-of-type(3) { animation-delay: 0.16s; }
+          .hi-batang:nth-of-type(4) { animation-delay: 0.24s; }
+          .hi-batang:nth-of-type(5) { animation-delay: 0.32s; }
+          .hi-apung { animation: hi-apung 7s cubic-bezier(0.22,1,0.36,1) infinite alternate; }
+          .hi-apung-2 { animation: hi-apung 9s cubic-bezier(0.22,1,0.36,1) infinite alternate-reverse; }
+          @keyframes hi-tumbuh { from { transform: scaleY(0.04); } to { transform: scaleY(1); } }
+          @keyframes hi-apung { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+          @media (prefers-reduced-motion: reduce) {
+            .hi-batang, .hi-apung, .hi-apung-2 { animation: none; }
+          }
+        </style>
+      </defs>
+
+      <rect width="1200" height="820" fill="#FFF9D2"/>
+      <circle cx="735" cy="390" r="300" fill="#BFDDF0" opacity="0.75"/>
+      <ellipse cx="620" cy="712" rx="360" ry="26" fill="#FFEBCC"/>
+
+      <!-- kartu grafik -->
+      <g class="hi-apung">
+        <rect x="470" y="176" width="410" height="286" rx="30" class="hi-kartu" stroke="#2B2A25" stroke-width="5"/>
+        <rect x="508" y="212" width="132" height="14" rx="7" fill="#BFDDF0"/>
+        <rect x="508" y="240" width="78" height="11" rx="5.5" fill="#FFEBCC"/>
+        <g>
+          <rect class="hi-batang" x="512" y="378" width="46" height="52" rx="9"/>
+          <rect class="hi-batang" x="580" y="342" width="46" height="88" rx="9"/>
+          <rect class="hi-batang" x="648" y="300" width="46" height="130" rx="9"/>
+          <rect class="hi-batang" x="716" y="264" width="46" height="166" rx="9"/>
+          <rect class="hi-batang" x="784" y="228" width="46" height="202" rx="9"/>
+          <rect class="hi-batang" x="852" y="196" width="46" height="234" rx="9" style="transform-origin: 875px 430px"/>
+        </g>
+        <line class="hi-garis" x1="500" y1="430" x2="860" y2="430"/>
+        <circle cx="838" cy="196" r="17" fill="#8CC0EB" stroke="#2B2A25" stroke-width="4"/>
+      </g>
+
+      <!-- ponsel -->
+      <g class="hi-apung-2">
+        <rect x="918" y="330" width="164" height="300" rx="32" class="hi-kartu" stroke="#2B2A25" stroke-width="5"/>
+        <rect x="942" y="358" width="116" height="66" rx="16" fill="#8CC0EB" stroke="#2B2A25" stroke-width="4"/>
+        <rect x="942" y="442" width="94" height="12" rx="6" fill="#BFDDF0"/>
+        <rect x="942" y="466" width="64" height="12" rx="6" fill="#FFEBCC"/>
+        <rect x="942" y="502" width="116" height="34" rx="17" fill="#FFEBCC" stroke="#2B2A25" stroke-width="4"/>
+        <rect x="958" y="514" width="84" height="10" rx="5" fill="#2C6C9E" opacity="0.35"/>
+        <circle cx="1000" cy="592" r="14" fill="#FFF9D2" stroke="#2B2A25" stroke-width="4"/>
+      </g>
+
+      <!-- buku catatan -->
+      <g transform="rotate(-7 700 640)">
+        <rect x="548" y="596" width="286" height="128" rx="16" class="hi-kartu" stroke="#2B2A25" stroke-width="5"/>
+        <line x1="616" y1="596" x2="616" y2="724" stroke="#2B2A25" stroke-width="4" opacity="0.5"/>
+        <rect x="646" y="626" width="150" height="11" rx="5.5" fill="#BFDDF0"/>
+        <rect x="646" y="650" width="118" height="11" rx="5.5" fill="#FFEBCC"/>
+        <rect x="646" y="674" width="134" height="11" rx="5.5" fill="#BFDDF0"/>
+        <rect x="646" y="698" width="86" height="11" rx="5.5" fill="#FFEBCC"/>
+      </g>
+
+      <!-- koin -->
+      <g class="hi-apung">
+        <ellipse cx="330" cy="646" rx="86" ry="26" fill="#FFEBCC" stroke="#2B2A25" stroke-width="5"/>
+        <ellipse cx="330" cy="618" rx="86" ry="26" fill="#FFFCF0" stroke="#2B2A25" stroke-width="5"/>
+        <ellipse cx="330" cy="590" rx="86" ry="26" fill="#FFEBCC" stroke="#2B2A25" stroke-width="5"/>
+        <rect x="300" y="578" width="60" height="10" rx="5" fill="#2C6C9E" opacity="0.3"/>
+      </g>
+
+      <circle cx="172" cy="286" r="15" fill="#8CC0EB"/>
+      <circle cx="246" cy="212" r="9" fill="#BFDDF0"/>
+      <circle cx="128" cy="470" r="11" fill="#FFEBCC" stroke="#2B2A25" stroke-width="4"/>
+    </svg>
     </figure>
   </section>
 
