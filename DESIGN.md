@@ -91,3 +91,17 @@ warna cerah krem, sederhana dan hangat, dengan animasi agar tidak membosankan.
   transisi antar tampilan lewat View Transitions API bila tersedia.
 - Semua animasi mati total saat prefers-reduced-motion, isi tetap tampil.
 - Skor kontras teks kecil: muted 6,11:1 di krem, 6,5:1 di kartu, hijau 5,92:1, terakota 5,01:1 (AA).
+
+## Revisi palet: ColorHunt FFF9D2 / FFEBCC / BFDDF0 / 8CC0EB
+Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
+
+- Latar mentega #FFF9D2, permukaan lembut krem persik #FFEBCC, biru muda #BFDDF0 sebagai
+  bidang aksen besar, biru langit #8CC0EB sebagai warna aksi dan data.
+- Teks tinta hangat #2B2A25 (13,5:1 di mentega), redup #5E5A4F (6,5:1), biru tua #2C6C9E
+  untuk tautan dan label uang masuk (5,3:1), terakota #B4553A hanya untuk uang keluar (4,75:1).
+- Tidak ada hijau di mana pun. Diperiksa lewat piksel tangkapan layar: sisa piksel kehijauan
+  0,16% dan itu hanya pinggiran anti-aliasing huruf, bukan elemen desain.
+- Mode gelap: latar #131A20, kartu #182129, biru #8CC0EB, teks #ECF2F7.
+- Ilustrasi hero diganti dari raster menjadi SVG buatan sendiri agar setiap isi memakai heks
+  palet ini persis, sekaligus bisa dianimasikan: batang grafik naik bertahap, kartu dan koin
+  mengapung pelan (dimatikan saat prefers-reduced-motion).
