@@ -3,78 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Kelola Uang adalah buku tabungan digital: catat pemasukan dan pengeluaran, lihat saldo bergulir, dan pantau ke mana uang pergi. Data tersimpan di perangkat Anda.">
-<meta property="og:title" content="Kelola Uang, Buku Tabungan Digital Anda">
-<meta property="og:description" content="Catat pemasukan dan pengeluaran, lihat saldo bergulir, dan pantau ke mana uang pergi bulan ini.">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Kelola Uang adalah buku tabungan digital: catat pemasukan dan pengeluaran, lihat saldo bergulir, atur anggaran, dan pantau ke mana uang pergi. Data tersimpan di perangkat Anda.">
+<meta property="og:title" content="Kelola Uang, buku tabungan digital tanpa akun">
+<meta property="og:description" content="Catat pemasukan dan pengeluaran, atur anggaran, dan lihat sisa uang bulan ini. Data tersimpan di perangkat Anda.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://kelola-uang-eta.vercel.app/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Kelola Uang">
+<meta property="og:url" content="https://kelola-uang-eta.vercel.app/aplikasi.html">
 <meta property="og:image" content="https://kelola-uang-eta.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFF9D2">
+<meta name="theme-color" content="#FBFBF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="canonical" href="https://kelola-uang-eta.vercel.app/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A7A50'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kelola-uang-eta.vercel.app/aplikasi.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230C0C0B'/%3E%3Ctext x='16' y='22' font-size='15' font-family='sans-serif' font-weight='700' fill='%23C9F24D' text-anchor='middle'%3ERp%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/plus-jakarta-sans-400-700-latin.153fc85b.woff2" as="font" type="font/woff2" crossorigin>
 <title>Kelola Uang, Buku Tabungan Digital Anda</title>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Kelola Uang","url":"https://kelola-uang-eta.vercel.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"id","description":"Buku tabungan digital untuk mencatat pemasukan dan pengeluaran harian."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Kelola Uang","url":"https://kelola-uang-eta.vercel.app/aplikasi.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"id","description":"Buku tabungan digital untuk mencatat pemasukan dan pengeluaran harian, mengatur anggaran, dan memantau tujuan tabungan."}
 </script>
 <style>
-  :root {
-    --ground: #F4F7FA;
-    --bg-soft: #E9EEF4;
-    --card: #FFFFFF;
-    --ink: #0F1B2D;
-    --muted: #51607A;
-    --line: #DEE5ED;
-    --line-strong: #B9C4D2;
-    --accent: #0A7A50;
-    --accent-bright: #0F9960;
-    --accent-soft: #DFF2E9;
-    --green: #0A7A50;
-    --green-soft: #DFF2E9;
-    --red: #C03A2B;
-    --red-soft: #FBE7E4;
-    --primary: #1E40AF;
-    --primary-soft: #E3EAFB;
-    --focus: #1E40AF;
-    --btn-ink: #FFFFFF;
-    --coin-ink: #FFFFFF;
-    --f-text: "Source Sans 3", system-ui, sans-serif;
-    --f-disp: "Lexend", "Source Sans 3", sans-serif;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --r-card: 10px;
-    --r-btn: 8px;
-    --r-stamp: 4px;
-    --shadow: 0 1px 2px rgb(15 27 45 / 0.05), 0 4px 16px rgb(15 27 45 / 0.06);
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/fonts/plus-jakarta-sans-400-700-latin.153fc85b.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #0F172A;
-      --bg-soft: #1B2436;
-      --card: #192134;
-      --ink: #EDF2F9;
-      --muted: #94A3B8;
-      --line: #2A3548;
-      --line-strong: #43506A;
-      --accent: #34D399;
-      --accent-bright: #6EE7B7;
-      --accent-soft: #14342A;
-      --green: #34D399;
-      --green-soft: #14342A;
-      --red: #F87171;
-      --red-soft: #3B1D1D;
-      --primary: #3B82F6;
-      --primary-soft: #1E2B4A;
-      --focus: #93C5FD;
-      --btn-ink: #07271A;
-      --coin-ink: #07271A;
-      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
-    }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/ibm-plex-mono-400-latin.7ced5342.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/ibm-plex-mono-500-latin.6e618344.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/ibm-plex-mono-600-latin.cecb8f0b.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -474,7 +457,7 @@
     tr {
       margin: 0.75rem;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 3px;
       background: var(--card);
     }
     tr.hari {
@@ -704,7 +687,7 @@
   .footer-inner { border-block-start: 3px double var(--line-strong); padding-block-start: 1.25rem; }
   .footer-inner p { margin: 0 0 0.35rem; color: var(--muted); font-size: 0.92rem; }
   .footer-inner a { color: var(--ink); font-weight: 600; }
-  .footer-inner a:hover { color: var(--accent); }
+  .footer-inner a:hover { color: var(--muted); }
 
   /* ---------- Motion ---------- */
   @media (prefers-reduced-motion: reduce) {
@@ -715,230 +698,515 @@
     .digit .strip { transition: none; }
   }
 </style>
-<style id="hangat">
-  /* ===== Tema Hangat: krem cerah, sederhana, beranimasi ===== */
+<style id="bersih">
+  /* =========================================================================
+     Lapis "Bersih": hitam-putih, satu aksen lime, garis 1px, angka monospace.
+     Tujuan tiap keputusan:
+     - Garis 1px menggantikan bayangan: struktur terlihat tanpa elevasi palsu.
+     - Angka monospace: kolom uang sejajar di buku besar, odometer tidak goyang.
+     - Lime hanya untuk aksi utama, penanda aktif, dan cincin fokus. Di atas
+       kertas putih lime tidak terbaca sebagai isian tipis, jadi isian grafik
+       memakai tinta, bukan lime.
+     - Sudut 4px/3px: presisi buku besar, bukan kartu konsumen yang membulat.
+     ========================================================================= */
   :root {
-    --ground: #FFF9D2; --bg-soft: #FFEBCC; --card: #FFFCF0;
-    --ink: #2B2A25; --muted: #5E5A4F; --line: #E9DFBE; --line-strong: #8F8871;
-    --accent: #2C6C9E; --accent-bright: #3F86BE; --accent-soft: #DCEBF7;
-    --green: #2C6C9E; --green-soft: #DCEBF7;
-    --red: #B4553A; --red-soft: #F6DFD4;
-    --sun: #8CC0EB; --sun-soft: #E4F1FB;
-    --focus: #2C6C9E; --btn-ink: #FFFFFF; --coin-ink: #FFFFFF;
+    --ground: #FBFBF8;
+    --bg-soft: #F1F1EA;
+    --card: #FFFFFF;
+    --ink: #0C0C0B;
+    --muted: #6B6B63;
+    --line: #E3E3DA;
+    --line-strong: #C7C7BC;
+
+    --accent: #C9F24D;          /* lime: aksi utama */
+    --accent-bright: #D8FA6E;
+    --accent-soft: #F0FBCB;
+    --accent-ink: #0C0C0B;      /* teks di atas lime */
+
+    --green: #0C0C0B;           /* uang masuk = tinta, bukan hijau */
+    --green-soft: #F1F1EA;
+    --red: #B8391F;             /* hanya pengeluaran / lewat anggaran */
+    --red-soft: #FBEDE9;
+
+    --primary: #0C0C0B;
+    --primary-soft: #F1F1EA;
+    --focus: #0C0C0B;
+    --btn-ink: #0C0C0B;
+    --coin-ink: #C9F24D;
+
     --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
-    --f-disp: "Nunito", system-ui, sans-serif;
-    --r-card: 24px; --r-btn: 999px; --r-stamp: 999px;
-    --shadow: 0 1px 2px rgb(92 62 30 / 0.05), 0 14px 32px -22px rgb(92 62 30 / 0.45);
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --f-disp: "Plus Jakarta Sans", system-ui, sans-serif;
+    --f-num: "IBM Plex Mono", ui-monospace, monospace;
+
+    --r-card: 4px;
+    --r-btn: 3px;
+    --r-stamp: 2px;
+    --shadow: none;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #131A20; --bg-soft: #1B242C; --card: #182129;
-      --ink: #ECF2F7; --muted: #A9B8C6; --line: #2C3946; --line-strong: #55697A;
-      --accent: #8CC0EB; --accent-bright: #A9D5F3; --accent-soft: #1E3547;
-      --green: #8CC0EB; --green-soft: #1E3547;
-      --red: #E8A88C; --red-soft: #3E241C;
-      --sun: #BFDDF0; --sun-soft: #223344;
-      --focus: #A9D5F3; --btn-ink: #0E1C26; --coin-ink: #0E1C26;
-      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 36px -24px rgb(0 0 0 / 0.8);
+      --ground: #0A0A0A;
+      --bg-soft: #171715;
+      --card: #121211;
+      --ink: #F5F5EF;
+      --muted: #9A9A90;
+      --line: #262624;
+      --line-strong: #3C3C39;
+
+      --accent: #D0F45E;
+      --accent-bright: #DFFF80;
+      --accent-soft: #222B10;
+      --accent-ink: #0A0A0A;
+
+      --green: #F5F5EF;
+      --green-soft: #1B1B18;
+      --red: #FF7A5E;
+      --red-soft: #2A1512;
+
+      --primary: #F5F5EF;
+      --primary-soft: #1B1B18;
+      --focus: #D0F45E;
+      --btn-ink: #0A0A0A;
+      --coin-ink: #0A0A0A;
     }
   }
 
-  body { letter-spacing: 0.005em; }
-  h1, h2, h3 { font-family: var(--f-disp); font-weight: 800; letter-spacing: -0.02em; }
-  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px;
+  body { letter-spacing: -0.005em; }
+  h1, h2, h3 {
+    font-family: var(--f-disp); font-weight: 700;
+    letter-spacing: -0.022em; text-wrap: balance;
   }
+  p, li { text-wrap: pretty; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
+  }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
 
-  /* ---- Kepala halaman ---- */
+  /* ---- Kepala halaman: garis 1px, tanpa blur ---- */
   header.site {
     position: sticky; inset-block-start: 0; z-index: 30;
-    background: color-mix(in srgb, var(--ground) 88%, transparent);
-    backdrop-filter: blur(12px);
-    padding-block: 0.7rem;
+    background: var(--ground);
+    border-block-end: 1px solid var(--line);
+    padding-block: 0.55rem;
   }
-  h1.brand { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+  h1.brand { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; gap: 0.55rem; }
   .brand .coin {
-    background: var(--accent); color: var(--coin-ink); box-shadow: none;
-    font-family: var(--f-disp); font-weight: 800;
-    animation: apung 7s var(--ease) infinite alternate;
+    inline-size: 1.75rem; block-size: 1.75rem;
+    border-radius: 2px;
+    background: var(--ink); color: var(--coin-ink);
+    font-family: var(--f-num); font-size: 0.72rem; font-weight: 600;
+    box-shadow: none; animation: none;
   }
-  @keyframes apung { to { transform: translateY(-3px) rotate(-4deg); } }
+  @media (prefers-color-scheme: dark) { .brand .coin { background: var(--accent); color: var(--accent-ink); } }
 
-  /* ---- Saldo ---- */
-  .hero-balance .rp { font-family: var(--f-text); font-weight: 600; font-size: 0.32em; letter-spacing: 0.01em; }
-  .hero-balance { font-family: var(--f-disp); font-weight: 900; letter-spacing: -0.045em; }
-  .hero-label { font-weight: 600; letter-spacing: 0.11em; color: var(--muted); }
-  .hero-salam { font-weight: 500; }
-  .hero-balance { color: var(--ink); }
+  /* ---- Saldo: satu titik fokus, angka monospace ---- */
+  .hero { border-block-end: 1px solid var(--line); padding-block: 1.5rem 1.75rem; }
+  .hero::before { content: none; }
+  .hero-salam { font-weight: 500; font-size: 0.9rem; color: var(--muted); margin-block-end: 1.4rem; }
+  .hero-label {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-family: var(--f-num); font-size: 0.7rem; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .hero-label::before {
+    content: ""; inline-size: 0.5rem; block-size: 0.5rem;
+    background: var(--accent); flex: none;
+  }
+  .hero-balance {
+    font-family: var(--f-num); font-weight: 600;
+    font-size: clamp(2.1rem, 0.5rem + 7vw, 5.2rem);
+    letter-spacing: -0.02em; line-height: 1;
+    color: var(--ink); margin-block-start: 0.55rem;
+  }
+  .hero-balance .rp {
+    font-family: var(--f-num); font-weight: 500; font-size: 0.26em;
+    letter-spacing: 0.04em; color: var(--muted);
+    align-self: center; translate: 0 -0.55em;
+  }
+  .digit { inline-size: 0.6em; }
+  .hero-ket { font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-block-start: 0.7rem; }
+  .hero-tagline { font-size: 0.92rem; color: var(--muted); }
+  .hero-tagline strong { color: var(--ink); font-weight: 600; }
 
-  /* ---- Panel: kartu putih di atas krem, sudut lembut, bayangan hangat ---- */
+  /* ---- Panel: dibatasi garis, bukan bayangan ---- */
   .panel {
-    background: var(--card); border: 0; border-radius: var(--r-card);
-    box-shadow: var(--shadow); padding: clamp(1.05rem, 3vw, 1.6rem);
-    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    box-shadow: none;
+    padding: clamp(1rem, 3vw, 1.4rem);
   }
-  .hero { position: relative; overflow: clip; }
-  .panel > h2 { font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.45rem); }
-  .dash > .panel { background: var(--card); }
+  .panel > h2 {
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.12rem);
+    font-weight: 700; letter-spacing: -0.015em;
+  }
+  .panel > .muted { font-size: 0.85rem; margin-block: 0.25rem 1.1rem; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
 
-  .hero::before {
-    content: ""; position: absolute; inset-block-start: -30%; inset-inline-end: -10%;
-    inline-size: 60%; aspect-ratio: 1; border-radius: 50%; z-index: 0;
-    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--sun) 34%, transparent), transparent 68%);
-    animation: denyut 9s var(--ease) infinite alternate;
-    pointer-events: none;
+  /* ---- Baris keterangan: garis rambut sebagai penuntun, bukan titik-titik ---- */
+  .entry, .cat-head { justify-content: space-between; gap: 0.75rem; font-size: 0.94rem; }
+  .entry .dots, .cat-head .dots {
+    display: block; flex: 1;
+    border-block-end: 1px solid var(--line-strong);
+    block-size: 0; translate: 0 -4px; min-inline-size: 1.25rem;
   }
-  @keyframes denyut { from { opacity: 0.55; transform: scale(0.92); } to { opacity: 0.95; transform: scale(1.06); } }
-  .hero > * { position: relative; z-index: 1; }
-  .hero-kanan { border-inline-start: 1px solid var(--line) !important; padding-inline-start: clamp(1rem, 3vw, 1.6rem) !important; }
-  .entry .dots, .cat-head .dots { display: none; }
-  .entry, .cat-head { justify-content: space-between; gap: 1rem; }
-  .entry .num { text-align: end; }
+  .entry .num, .cat-head .num {
+    font-family: var(--f-num); font-weight: 600; font-size: 0.9em;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  }
+  .entry.masuk .num { color: var(--ink); }
+  .entry.keluar .num { color: var(--red); }
+  .entry.banding { border-block-start: 1px solid var(--line); }
+  .hero-kanan {
+    border-inline-start: 1px solid var(--line) !important;
+    padding-inline-start: clamp(1rem, 3vw, 1.6rem) !important;
+  }
 
   /* ---- Tombol ---- */
   button, a.btn-stamp {
-    font-family: var(--f-text); font-weight: 600; border-radius: var(--r-btn);
-    transition: transform 0.14s var(--ease), background-color 0.18s linear, box-shadow 0.18s linear;
+    font-family: var(--f-text); font-weight: 600;
+    border-radius: var(--r-btn);
+    transition: background-color 0.16s linear, border-color 0.16s linear, color 0.16s linear;
   }
-  button { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
-  button:active, a.btn-stamp:active, .nav-main a:active { transform: scale(0.965); }
-  .btn-stamp { background: var(--accent); color: var(--btn-ink); border: 0; box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
+  button {
+    border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  }
+  button:hover { background: var(--bg-soft); border-color: var(--ink); }
+  button:active, a.btn-stamp:active, .nav-main a:active { transform: translateY(1px); }
+  .btn-stamp {
+    background: var(--accent); color: var(--accent-ink);
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+    box-shadow: none; font-weight: 700;
+  }
   .btn-stamp:hover { background: var(--accent-bright); }
   .btn-ghost, .btn-line, .btn-kecil { border: 0; background: transparent; }
-  .btn-line, .btn-kecil { color: var(--accent); padding: 0.5rem 0.85rem; min-block-size: 44px; display: inline-flex; align-items: center; }
-  .btn-line:hover, .btn-kecil:hover { background: var(--accent-soft); }
+  .btn-line, .btn-kecil {
+    color: var(--ink); font-weight: 600; font-size: 0.85rem;
+    padding: 0.4rem 0.6rem; min-block-size: 44px;
+    display: inline-flex; align-items: center;
+    border-block-end: 1px solid var(--line-strong); border-radius: 2px;
+  }
+  .btn-line:hover, .btn-kecil:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .btn-ghost { color: var(--muted); }
   .btn-ghost:hover { background: var(--bg-soft); color: var(--ink); }
   .btn-danger { color: var(--red); }
-  .btn-danger:hover { background: var(--red-soft); }
+  .btn-danger:hover { background: var(--red-soft); border-color: var(--red); }
   .icon-btn { border: 0; background: transparent; }
 
   /* ---- Formulir ---- */
+  label { font-weight: 600; font-size: 0.82rem; letter-spacing: 0.01em; }
   input, select, textarea {
-    background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px;
-    color: var(--ink); transition: border-color 0.15s linear, box-shadow 0.15s linear;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    color: var(--ink);
+    font-family: var(--f-text);
+    transition: border-color 0.14s linear, box-shadow 0.14s linear;
   }
   input:hover, select:hover, textarea:hover { border-color: var(--muted); }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: none; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  :is(input, select, textarea):user-invalid,
+  :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--red); background: var(--red-soft); }
+  :is(input, select, textarea):user-invalid + .error-msg,
+  :is(input, select, textarea)[aria-invalid="true"] + .error-msg { display: block; }
+  .type-choice label {
+    border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+    font-size: 0.86rem;
   }
-  :is(input, select, textarea):user-invalid { border-color: var(--red); background: var(--red-soft); }
-  .type-choice label { border: 1px solid var(--line-strong); border-radius: 999px; transition: background-color 0.15s linear; }
-  .type-choice label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
-  .type-choice input { accent-color: var(--accent); }
+  .type-choice label:has(input:checked) {
+    background: var(--accent); border-color: transparent;
+    color: var(--accent-ink); font-weight: 600;
+  }
+  .type-choice input { accent-color: var(--ink); }
 
-  /* ---- Tabel ---- */
-  .table-wrapper { border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: none; }
-  thead th { background: var(--bg-soft); font-weight: 600; letter-spacing: 0.05em; color: var(--muted); }
-  tbody th { background: var(--card); }
+  /* ---- Tabel buku besar ---- */
+  .table-wrapper {
+    border: 1px solid var(--line); border-radius: 3px;
+    background: var(--card); box-shadow: none;
+  }
+  thead th {
+    background: var(--bg-soft);
+    font-family: var(--f-num); font-size: 0.67rem; font-weight: 500;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  tbody th { background: var(--card); font-weight: 600; }
   td, th { border-block-end: 1px solid var(--line); }
-  tr.hari th { background: var(--bg-soft); border-block-end: 0; font-family: var(--f-disp); font-weight: 800; }
-  .badge { border-radius: 999px; font-weight: 600; letter-spacing: 0.01em; text-transform: none; }
-  .cat-bar { block-size: 9px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
-  .cat-bar > span { background: var(--accent); border-radius: 999px; transition: inline-size 0.5s var(--ease); }
+  tbody tr:not(.hari):hover th,
+  tbody tr:not(.hari):hover td { background: color-mix(in srgb, var(--bg-soft) 70%, transparent); }
+  tr.hari th {
+    background: var(--bg-soft); border-block-end: 1px solid var(--line);
+    font-family: var(--f-text); font-weight: 700; font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+  td.amount, .neto, .cat-head .num, .kekayaan-list .num, .tujuan-atas .num {
+    font-family: var(--f-num); font-variant-numeric: tabular-nums;
+  }
+  td.amount { font-weight: 600; font-size: 0.9rem; }
+  td.amount.in { color: var(--ink); }
+  td.amount.out { color: var(--red); }
+  .badge {
+    border: 1px solid currentColor; border-radius: var(--r-stamp);
+    font-family: var(--f-num); font-size: 0.66rem; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.1rem 0.35rem;
+  }
+  .badge.in { color: var(--ink); }
+  .badge.out { color: var(--red); }
+
+  /* ---- Isian grafik: tinta, karena lime tidak terbaca tipis di atas putih ---- */
+  .cat-bar { block-size: 6px; border-radius: 0; background: var(--bg-soft); overflow: hidden; }
+  .cat-bar > span { background: var(--ink); border-radius: 0; transition: inline-size 0.45s var(--ease); }
   .cat-bar > span.lewat { background: var(--red); }
+  .cat-sisa { font-family: var(--f-num); font-size: 0.76rem; }
+  #blok-target .bar-track { block-size: 6px; border-radius: 0; background: var(--bg-soft); }
+  #blok-target .bar-track > span { background: var(--ink); border-radius: 0; }
   .cat-list { max-inline-size: none; }
   @media (min-width: 960px) { .cat-list { grid-template-columns: 1fr 1fr; column-gap: 2.75rem; } }
-  #blok-target .bar-track { background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
-  #blok-target .bar-track > span {
-    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--sun) 70%, var(--accent)));
-    border-radius: 999px; transition: inline-size 0.6s var(--ease);
+
+  .tren-batang { border-radius: 2px 2px 0 0; }
+  .tren-batang.masuk { background: var(--ink); }
+  .tren-batang.keluar { background: var(--line-strong); }
+  .tren-grup.kini { background: var(--bg-soft); border-radius: 2px; }
+  .tren-label { font-family: var(--f-num); font-size: 0.68rem; font-weight: 500; }
+  .tren-ket { font-family: var(--f-num); font-size: 0.72rem; }
+  .tren-ket .k-masuk i { background: var(--ink); }
+  .tren-ket .k-keluar i { background: var(--line-strong); }
+
+  .grafik-wrap .garis-saldo { stroke: var(--ink); stroke-width: 2; }
+  .grafik-wrap .titik { fill: var(--ink); }
+  .grafik-wrap .garis-nol { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
+  .grafik-wrap .garis-x { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+  .grafik-wrap .teks-grid { font-family: var(--f-num); font-size: 11px; font-weight: 400; }
+  .grafik-wrap .label-akhir { fill: var(--ink); font-family: var(--f-num); font-weight: 600; }
+  .grafik-tip {
+    background: var(--ink); color: var(--card);
+    border-radius: 2px; font-family: var(--f-num);
+    font-size: 0.74rem; font-weight: 500; box-shadow: none;
   }
 
-  .grafik-tip { background: var(--ink); color: var(--ground); border-radius: 10px; font-weight: 600; box-shadow: var(--shadow); }
+  /* ---- Dialog & toast ---- */
   dialog {
-    border: 0; border-radius: var(--r-card); background: var(--card);
-    box-shadow: 0 24px 60px -24px rgb(60 40 20 / 0.55);
+    border: 1px solid var(--line-strong); border-radius: var(--r-card);
+    background: var(--card);
+    box-shadow: 0 32px 80px -32px rgb(0 0 0 / 0.45);
   }
-  dialog::backdrop { background: rgb(48 32 18 / 0.42); backdrop-filter: blur(2px); }
+  dialog::backdrop { background: rgb(12 12 11 / 0.55); backdrop-filter: none; }
+  dialog h2 { font-size: 1.15rem; font-weight: 700; }
   .toast {
-    border-radius: 999px; background: var(--ink); color: var(--ground);
-    font-weight: 600; inset-block-end: calc(7rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 3px; background: var(--ink); color: var(--card);
+    font-weight: 600; font-size: 0.86rem; box-shadow: none;
+    border: 1px solid var(--ink);
+    inset-block-end: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
-  @media (prefers-color-scheme: dark) { .grafik-tip, .toast { background: var(--ink); color: #1C1410; } }
+  @media (prefers-color-scheme: dark) { .grafik-tip, .toast { background: var(--ink); color: #0A0A0A; } }
 
   .lihat[hidden] { display: none; }
 
-  /* ---- Navigasi: satu pohon, dua wujud, indikator bergeser ---- */
+  /* ---- Navigasi: satu pohon, dua wujud ---- */
   .nav-main { position: fixed; z-index: 40; }
   .nav-main ul { list-style: none; margin: 0; padding: 0; display: flex; position: relative; }
   .nav-main li { display: contents; }
+  .nav-main li.nav-indikator { display: block; }
   .nav-main a {
     position: relative; z-index: 1;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    text-decoration: none; color: var(--muted); font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.84rem;
     min-block-size: 48px; min-inline-size: 48px;
-    transition: color 0.2s linear, transform 0.14s var(--ease);
+    transition: color 0.16s linear;
   }
-  .nav-main a svg { inline-size: 22px; block-size: 22px; fill: currentColor; flex: none; }
-  .nav-main a[aria-current="page"] { color: var(--ink); font-weight: 800; }
+  .nav-main a svg { inline-size: 17px; block-size: 17px; fill: currentColor; flex: none; }
   .nav-indikator {
     position: absolute; z-index: 0; inset-block: 0; inset-inline-start: 0;
-    border-radius: 999px; background: var(--accent-soft);
-    transition: transform 0.34s var(--ease), inline-size 0.34s var(--ease), opacity 0.2s linear;
+    border-radius: 2px; background: var(--ink);
+    transition: transform 0.28s var(--ease), inline-size 0.28s var(--ease), opacity 0.18s linear;
     pointer-events: none;
   }
 
   @media (min-width: 720px) {
-    .nav-main { inset-inline: 0; inset-block-end: 1.5rem; display: flex; justify-content: center; pointer-events: none; }
+    .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
     .nav-main ul {
-      pointer-events: auto; gap: 0.2rem; padding: 0.4rem;
-      background: var(--card); border-radius: 999px;
-      box-shadow: 0 2px 4px rgb(92 62 30 / 0.08), 0 16px 36px -20px rgb(92 62 30 / 0.55);
-      border: 1px solid var(--line);
+      pointer-events: auto; gap: 2px; padding: 3px;
+      background: var(--card); border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
     }
-    .nav-main a { padding: 0.68rem 1.1rem; border-radius: 999px; font-size: 0.94rem; }
-    .nav-indikator { inset-block: 0.4rem; }
+    .nav-main a { padding: 0.55rem 0.95rem; border-radius: 2px; }
+    .nav-main a[aria-current="page"] { color: var(--accent); }
+    @media (prefers-color-scheme: dark) {
+      .nav-main a[aria-current="page"] { color: var(--accent-ink); }
+    }
+    .nav-indikator { inset-block: 3px; }
   }
 
   @media (max-width: 719px) {
     .nav-main { inset-inline: 0; inset-block-end: 0; }
     .nav-main ul {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      background: var(--card); border-radius: 22px 22px 0 0;
-      box-shadow: 0 -8px 28px -18px rgb(92 62 30 / 0.55);
-      border-block-start: 1px solid var(--line);
-      padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--card);
+      border-block-start: 1px solid var(--line-strong);
+      border-radius: 0;
+      box-shadow: 0 -6px 20px -16px rgb(0 0 0 / 0.5);
+      padding: 0.3rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom, 0px));
     }
     .nav-main a {
-      flex-direction: column; gap: 0.12rem; min-block-size: 62px;
-      padding: 0.4rem 0.2rem; border-radius: 16px; font-size: 0.71rem; letter-spacing: 0.01em;
+      flex-direction: column; gap: 0.1rem; min-block-size: 56px;
+      padding: 0.35rem 0.05rem; border-radius: 2px;
+      font-size: 0.68rem; letter-spacing: 0;
     }
-    .nav-main a svg { inline-size: 24px; block-size: 24px; padding: 5px 13px; box-sizing: content-box; border-radius: 999px; transition: background-color 0.22s linear; }
-    .nav-main a[aria-current="page"] { color: var(--accent); }
-    .nav-main a[aria-current="page"] svg { background: var(--accent-soft); color: var(--accent); }
-    .nav-main a[aria-current="page"] { transform: translateY(-1px); }
+    .nav-main a svg {
+      inline-size: 19px; block-size: 19px;
+      box-sizing: content-box; padding: 4px 10px;
+      border-radius: 2px;
+    }
+    .nav-main a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+    .nav-main a[aria-current="page"] svg { background: var(--ink); color: var(--accent); }
+    @media (prefers-color-scheme: dark) {
+      .nav-main a[aria-current="page"] svg { background: var(--accent); color: var(--accent-ink); }
+    }
     .nav-indikator { display: none; }
   }
 
-  /* ---- Ruang aman di bawah bar ---- */
+  /* ---- Ruang aman di bawah bilah ---- */
   html { scroll-padding-block-end: calc(7rem + env(safe-area-inset-bottom, 0px)); }
   main#konten-utama { padding-block-end: 6.5rem; }
   footer.site { padding-block-end: 8rem; border-block-start: 1px solid var(--line); margin-block-start: 0; }
+  .footer-inner { border-block-start: 0; padding-block-start: 0; }
+  .footer-inner p { font-size: 0.82rem; }
+  .footer-inner a { text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+  .footer-inner a:hover { text-decoration-color: var(--ink); }
   @media (min-width: 720px) {
     html { scroll-padding-block-end: 8rem; }
     main#konten-utama { padding-block-end: 7rem; }
     footer.site { padding-block-end: 8.5rem; }
   }
 
-  /* ---- Animasi masuk (dimatikan saat reduced motion) ---- */
+  /* ---- Motion: hanya isyarat masuk yang tipis, tanpa memantul ---- */
   @keyframes masuk {
-    from { opacity: 0; transform: translateY(14px) scale(0.985); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
   }
-  .masuk { animation: masuk 0.5s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .masuk { animation: masuk 0.28s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important; scroll-behavior: auto !important;
     }
-    .masuk { animation: none; opacity: 1; transform: none; }
+    .masuk { animation: none; opacity: 1; translate: 0 0; }
   }
 
-  h1, h2, h3 { text-wrap: balance; }
-  p, li { text-wrap: pretty; }
+  /* ---- Tujuan, kekayaan, kesehatan ---- */
+  .panel-kepala {
+    display: flex; flex-wrap: nowrap; align-items: flex-start;
+    justify-content: space-between; gap: 0.75rem; margin-block-end: 0.5rem;
+  }
+  .panel-kepala > div { min-inline-size: 0; }
+  .panel-kepala > button { flex: none; }
+  @media (max-width: 420px) { .panel-kepala { flex-wrap: wrap; } }
+  #lihat-kekayaan .dash > .panel { display: flex; flex-direction: column; }
+  #lihat-kekayaan .kekayaan-total { margin-block-start: auto; }
+  #lihat-kekayaan .empty-state { margin-block: 0.6rem; }
+  .panel-kepala h2 { margin-block-end: 0.15rem; }
+  .panel-kepala p { margin: 0; max-inline-size: 42ch; }
+
+  .tujuan-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+  .tujuan-kartu {
+    background: transparent; border: 1px solid var(--line);
+    border-radius: 3px; padding: 0.85rem 0.95rem;
+  }
+  .tujuan-atas { display: flex; align-items: baseline; gap: 0.75rem; }
+  .tujuan-atas h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+  .tujuan-atas .num { margin-inline-start: auto; font-weight: 600; font-size: 0.88rem; }
+  .tujuan-kartu .bar-track {
+    block-size: 6px; border-radius: 0; background: var(--bg-soft);
+    overflow: hidden; margin-block: 0.55rem 0.45rem;
+  }
+  .tujuan-kartu .bar-track > span {
+    display: block; block-size: 100%; inline-size: var(--w, 0%);
+    background: var(--ink); border-radius: 0;
+    transition: inline-size 0.45s var(--ease);
+  }
+  .tujuan-meta { margin: 0; font-family: var(--f-num); font-size: 0.76rem; color: var(--muted); }
+  .tujuan-saran { margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--ink); font-weight: 500; }
+  .tujuan-aksi { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block-start: 0.65rem; }
+  .tujuan-aksi button { font-size: 0.78rem; min-block-size: 44px; padding: 0.3rem 0.7rem; }
+
+  .networth { background: var(--card); border: 1px solid var(--line-strong); }
+  .networth-angka {
+    font-family: var(--f-num); font-weight: 600; line-height: 1;
+    font-size: clamp(1.9rem, 1.2rem + 3vw, 2.9rem);
+    letter-spacing: -0.02em; margin: 0.3rem 0 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .networth-rasio { margin-block-start: 0.85rem; }
+  .networth-rasio .bar-track { block-size: 6px; border-radius: 0; background: var(--bg-soft); overflow: hidden; }
+  .networth-rasio .bar-track > span {
+    display: block; block-size: 100%; inline-size: var(--w, 0%);
+    background: var(--red); border-radius: 0; transition: inline-size 0.45s var(--ease);
+  }
+  .networth-rasio p { margin: 0.45rem 0 0; font-size: 0.82rem; }
+
+  .kekayaan-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+  .kekayaan-list li {
+    display: flex; align-items: baseline; gap: 0.6rem;
+    padding-block: 0.5rem; border-block-end: 1px solid var(--line);
+  }
+  .kekayaan-list li:last-child { border-block-end: 0; }
+  .kekayaan-list .nama { font-weight: 600; font-size: 0.9rem; }
+  .kekayaan-list .jenis { font-family: var(--f-num); font-size: 0.7rem; color: var(--muted); }
+  .kekayaan-list .num { margin-inline-start: auto; font-weight: 600; font-size: 0.88rem; white-space: nowrap; }
+  .kekayaan-list .ubah { border: 0; background: transparent; color: var(--muted); font-size: 0.76rem; padding: 0.25rem 0.4rem; min-block-size: 44px; min-inline-size: 44px; }
+  .kekayaan-list .ubah:hover { color: var(--ink); background: var(--bg-soft); }
+  .kekayaan-total {
+    display: flex; justify-content: space-between; gap: 1rem;
+    margin: 0.8rem 0 0; padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--ink);
+    font-weight: 600; font-size: 0.9rem;
+  }
+  .kekayaan-total strong { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+  .kesehatan { margin-block-start: 1.15rem; }
+  .sehat-utama { display: flex; align-items: center; gap: 1.1rem; margin-block: 0.5rem 0.35rem; }
+  .sehat-skor {
+    font-family: var(--f-num); font-weight: 600; font-size: 2.6rem; line-height: 1;
+    margin: 0; letter-spacing: -0.02em; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .sehat-label { margin: 0 0 0.4rem; font-weight: 600; font-size: 0.9rem; }
+  .sehat-bar { block-size: 6px; border-radius: 0; background: var(--bg-soft); overflow: hidden; max-inline-size: 22rem; }
+  .sehat-bar > span { display: block; block-size: 100%; inline-size: var(--w, 0%); background: var(--ink); border-radius: 0; transition: inline-size 0.45s var(--ease); }
+  .sehat-rincian { list-style: none; margin: 0.85rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+  .sehat-rincian li { display: flex; align-items: baseline; gap: 0.55rem; font-size: 0.84rem; }
+  .sehat-rincian .titik { inline-size: 6px; block-size: 6px; border-radius: 0; background: var(--line-strong); flex: none; }
+  .sehat-rincian .titik.baik { background: var(--ink); }
+  .sehat-rincian .titik.sedang { background: var(--muted); }
+  .sehat-rincian .titik.buruk { background: var(--red); }
+  .sehat-rincian .nilai { margin-inline-start: auto; font-family: var(--f-num); font-weight: 600; font-size: 0.8rem; }
+  .sehat-saran {
+    margin: 0.85rem 0 0; padding: 0.7rem 0.85rem;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 2px;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 719px) {
+    .tujuan-aksi button { flex: 1 1 auto; }
+    .networth-angka { font-size: 1.9rem; }
+    .hero-balance { font-size: clamp(2rem, 11vw, 3.2rem); }
+  }
+
+  .empty-state { font-size: 0.9rem; }
+  .empty-state .empty-aksi { margin-block-start: 0.6rem; }
+  .tabel-info { margin: 0.6rem 0 0; font-family: var(--f-num); font-size: 0.76rem; }
+  .tabel-info[hidden] { display: none; }
+  .tabel-more { display: flex; justify-content: center; padding-block-start: 0.6rem; }
+  .tabel-more[hidden] { display: none; }
+  .row-actions { gap: 0.4rem; }
+  .btn-aksi { font-size: 0.78rem; min-block-size: 44px; padding: 0.25rem 0.55rem; }
 </style>
 </head>
 <body>
@@ -958,9 +1226,10 @@
     <div class="hero-kiri">
       <p class="hero-salam" id="hero-salam">Selamat siang</p>
       <h2 id="hero-judul" class="hero-label">Saldo Anda</h2>
-      <p class="hero-balance" id="hero-saldo"><span class="rp" aria-hidden="true">Rp</span></p>
+      <p class="hero-balance" id="hero-saldo" aria-hidden="true"><span class="rp" aria-hidden="true">Rp</span></p>
+      <span class="visually-hidden" id="saldo-sr">Rp0</span>
       <p class="hero-ket" id="hero-ket">total sepanjang waktu</p>
-      <p class="hero-tagline">Cukup catat, biarkan <strong>angkanya yang bikin senyum</strong>.</p>
+      <p class="hero-tagline">Saldo, anggaran, dan tujuan tabungan <strong>dihitung ulang setiap ada catatan baru</strong>.</p>
     </div>
     <div class="hero-kanan">
       <div class="hero-entries">
@@ -1005,6 +1274,21 @@
     </div>
   </section>
   </div>
+
+  <section class="panel kesehatan" aria-labelledby="sehat-judul">
+    <h2 id="sehat-judul">Kesehatan Finansial</h2>
+    <p class="muted">Dihitung dari data Anda sendiri: dana darurat, cicilan, sisa uang, dan disiplin anggaran.</p>
+    <div class="sehat-utama">
+      <p class="sehat-skor" id="sehat-skor">0</p>
+      <div>
+        <p class="sehat-label" id="sehat-label">Belum cukup data</p>
+        <div class="sehat-bar" aria-hidden="true"><span id="sehat-bar" style="--w:0%"></span></div>
+        <p class="muted" id="sehat-ket">Isi aset, utang, dan catat transaksi agar skornya akurat.</p>
+      </div>
+    </div>
+    <ul class="sehat-rincian" id="sehat-rincian"></ul>
+    <p class="sehat-saran"></p>
+  </section>
   </div>
 
   <div class="lihat" id="lihat-transaksi" role="region" aria-label="Transaksi" hidden>
@@ -1054,6 +1338,10 @@
         <tbody id="tabel-body"></tbody>
       </table>
     </div>
+    <p id="tabel-info" class="muted tabel-info" aria-live="polite" hidden></p>
+    <div id="tabel-more" class="tabel-more" hidden>
+      <button type="button" id="btn-muat-lagi">Tampilkan baris berikutnya</button>
+    </div>
     <p id="tabel-kosong" class="empty-state" hidden></p>
   </section>
   </div>
@@ -1063,9 +1351,64 @@
     <h2 id="kategori-judul">Ke Mana Uang Pergi</h2>
     <p class="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
     <ul class="cat-list" id="daftar-kategori"></ul>
-    <p id="kategori-kosong" class="muted" hidden>Belum ada pengeluaran bulan ini. Dompet sedang beristirahat, nicenice.</p>
+    <p id="kategori-kosong" class="muted" hidden>Belum ada pengeluaran bulan ini. Dompet sedang beristirahat.</p>
     <button type="button" id="btn-anggaran" class="btn-kecil">Atur anggaran per kategori</button>
   </section>
+  </div>
+
+  <div class="lihat" id="lihat-tujuan" role="region" aria-label="Tujuan keuangan" hidden>
+  <section class="panel" aria-labelledby="tujuan-judul">
+    <div class="panel-kepala">
+      <div>
+        <h2 id="tujuan-judul">Tujuan Keuangan</h2>
+        <p class="muted">Dana darurat, pendidikan, rumah. Satu tujuan satu baris, isi setorannya kapan pun sempat.</p>
+      </div>
+      <button type="button" id="btn-tujuan-baru" class="btn-stamp">+ Tujuan Baru</button>
+    </div>
+    <ul class="tujuan-list" id="daftar-tujuan"></ul>
+    <p id="tujuan-kosong" class="empty-state" hidden>Belum ada tujuan. Mulai dari dana darurat: enam kali pengeluaran bulanan Anda.</p>
+  </section>
+  </div>
+
+  <div class="lihat" id="lihat-kekayaan" role="region" aria-label="Kekayaan bersih" hidden>
+  <section class="panel networth" aria-labelledby="kekayaan-judul">
+    <p class="hero-label" id="kekayaan-judul">Kekayaan bersih</p>
+    <p class="networth-angka" id="networth-angka">Rp0</p>
+    <p class="muted" id="networth-ket">Total aset dikurangi total utang.</p>
+    <div class="networth-rasio">
+      <div class="bar-track" aria-hidden="true"><span id="networth-bar" style="--w:0%"></span></div>
+      <p class="muted" id="networth-rasio-ket">Belum ada data aset atau utang.</p>
+    </div>
+  </section>
+
+  <div class="dash">
+  <section class="panel" aria-labelledby="aset-judul">
+    <div class="panel-kepala">
+      <div>
+        <h2 id="aset-judul">Aset</h2>
+        <p class="muted">Yang Anda miliki: tabungan, investasi, kendaraan.</p>
+      </div>
+      <button type="button" id="btn-aset-baru" class="btn-kecil">+ Aset</button>
+    </div>
+    <ul class="kekayaan-list" id="daftar-aset"></ul>
+    <p id="aset-kosong" class="empty-state" hidden>Belum ada aset tercatat.</p>
+    <p class="kekayaan-total">Total aset <strong id="total-aset">Rp0</strong></p>
+  </section>
+
+  <section class="panel" aria-labelledby="utang-judul">
+    <div class="panel-kepala">
+      <div>
+        <h2 id="utang-judul">Utang</h2>
+        <p class="muted">Yang masih harus dibayar dan cicilannya tiap bulan.</p>
+      </div>
+      <button type="button" id="btn-utang-baru" class="btn-kecil">+ Utang</button>
+    </div>
+    <ul class="kekayaan-list" id="daftar-utang"></ul>
+    <p id="utang-kosong" class="empty-state" hidden>Belum ada utang tercatat. Pertahankan.</p>
+    <p class="kekayaan-total">Total utang <strong id="total-utang">Rp0</strong></p>
+    <p class="muted" id="cicilan-ket">Cicilan per bulan Rp0.</p>
+  </section>
+  </div>
   </div>
 
 </main>
@@ -1085,6 +1428,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
         <span>Anggaran</span>
       </a></li>
+      <li><a href="#tujuan">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+        <span>Tujuan</span>
+      </a></li>
+      <li><a href="#kekayaan">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18v2H3Zm2-2h3V9H5Zm5 0h3V5h-3Zm5 0h3v-7h-3Z"/></svg>
+        <span>Aset</span>
+      </a></li>
     </ul>
   </nav>
 
@@ -1092,7 +1443,8 @@
 <footer class="site">
   <div class="wrap footer-inner">
     <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di browser ini dan tidak dikirim ke mana pun.</p>
-    <p>Huruf: Nunito &amp; Plus Jakarta Sans. <a href="https://github.com/puntoalwan/kelola-uang">Lihat kode di GitHub</a>.</p>
+    <p>Huruf: Plus Jakarta Sans untuk teks, IBM Plex Mono untuk angka.</p>
+    <p><a href="/privasi.html">Kebijakan Privasi</a> · <a href="/syarat.html">Ketentuan Layanan</a> · <a href="https://github.com/puntoalwan/kelola-uang">Kode di GitHub</a></p>
   </div>
 </footer>
 
@@ -1114,14 +1466,14 @@
       <span id="f-jumlah-hint" class="hint">Contoh: 250.000</span>
       <input type="text" id="f-jumlah" name="jumlah" inputmode="decimal" autocomplete="off"
              aria-describedby="f-jumlah-hint" data-error="f-jumlah-error" required>
-      <div id="f-jumlah-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Masukkan angka jumlah yang valid, lebih besar dari nol.</div>
+      <div id="f-jumlah-error" class="error-msg">Masukkan angka jumlah yang valid, lebih besar dari nol.</div>
     </div>
 
     <div class="field">
       <label for="f-keterangan">Keterangan <span aria-hidden="true">*</span></label>
       <input type="text" id="f-keterangan" name="keterangan" maxlength="80" autocomplete="off"
              data-error="f-keterangan-error" required>
-      <div id="f-keterangan-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Tulis keterangan singkat, misalnya &ldquo;belanja mingguan&rdquo;.</div>
+      <div id="f-keterangan-error" class="error-msg">Tulis keterangan singkat, misalnya &ldquo;belanja mingguan&rdquo;.</div>
     </div>
 
     <div class="form-grid">
@@ -1133,7 +1485,7 @@
       <div class="field">
         <label for="f-tanggal">Tanggal</label>
         <input type="date" id="f-tanggal" name="tanggal" data-error="f-tanggal-error" required>
-        <div id="f-tanggal-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Pilih tanggal transaksi.</div>
+        <div id="f-tanggal-error" class="error-msg">Pilih tanggal transaksi.</div>
       </div>
     </div>
 
@@ -1153,29 +1505,6 @@
   </div>
 </dialog>
 
-<dialog id="dialog-target" aria-labelledby="judul-target">
-  <form id="form-target" novalidate>
-    <h2 id="judul-target">Target Tabungan</h2>
-    <p class="muted" id="desk-target">Tentukan jumlah yang ingin Anda kejar. Progresnya tampil di halaman depan.</p>
-
-    <div class="field">
-      <label for="t-jumlah">Target (Rp) <span aria-hidden="true">*</span></label>
-      <span id="t-jumlah-hint" class="hint">Contoh: 10.000.000</span>
-      <input type="text" id="t-jumlah" name="target" inputmode="decimal" autocomplete="off"
-             aria-describedby="t-jumlah-hint" data-error="t-jumlah-error" required>
-      <div id="t-jumlah-error" class="error-msg"><span role="img" aria-label="Error">&#10060;</span> Masukkan angka target yang valid, lebih besar dari nol.</div>
-    </div>
-
-    <p class="hint" id="saran-dd-wrap" hidden>Saran dana darurat: <button type="button" id="btn-saran-dd" class="btn-kecil"></button></p>
-
-    <div class="dialog-actions">
-      <button type="button" id="btn-target-hapus" class="btn-ghost btn-danger" hidden>Hapus Target</button>
-      <button type="button" id="btn-target-batal" class="btn-ghost">Batal</button>
-      <button type="submit" id="btn-target-simpan" class="btn-stamp">Simpan Target</button>
-    </div>
-  </form>
-</dialog>
-
 <dialog id="dialog-anggaran" aria-labelledby="judul-anggaran">
   <form id="form-anggaran" novalidate>
     <h2 id="judul-anggaran">Atur Anggaran Bulanan</h2>
@@ -1184,6 +1513,118 @@
     <div class="dialog-actions">
       <button type="button" id="btn-anggaran-batal" class="btn-ghost">Batal</button>
       <button type="submit" id="btn-anggaran-simpan" class="btn-stamp">Simpan Anggaran</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialog-tujuan" aria-labelledby="judul-dialog-tujuan">
+  <form id="form-tujuan" novalidate>
+    <h2 id="judul-dialog-tujuan">Tujuan Baru</h2>
+    <p class="muted" id="ket-dialog-tujuan">Tentukan jumlah yang ingin dicapai dan berapa yang sudah terkumpul.</p>
+    <div class="field">
+      <label for="g-nama">Nama tujuan</label>
+      <input type="text" id="g-nama" name="nama" maxlength="40" autocomplete="off" placeholder="mis. Dana darurat" data-error="g-nama-error" required>
+      <div class="error-msg" id="g-nama-error">Tulis nama tujuannya, misalnya Dana darurat.</div>
+    </div>
+    <div class="field">
+      <label for="g-target">Jumlah target (Rp)</label>
+      <input type="text" id="g-target" name="target" inputmode="decimal" autocomplete="off" placeholder="mis. 10000000" data-error="g-target-error" required>
+      <div class="error-msg" id="g-target-error">Masukkan angka target lebih besar dari nol.</div>
+    </div>
+    <div class="field">
+      <label for="g-terkumpul">Sudah terkumpul (Rp)</label>
+      <input type="text" id="g-terkumpul" name="terkumpul" inputmode="decimal" autocomplete="off" placeholder="0" data-error="g-terkumpul-error">
+      <div class="error-msg" id="g-terkumpul-error">Angka terkumpul tidak boleh negatif.</div>
+    </div>
+    <div class="field">
+      <label for="g-tenggat">Target selesai (opsional)</label>
+      <input type="date" id="g-tenggat" name="tenggat" data-error="g-tenggat-error">
+      <div class="error-msg" id="g-tenggat-error">Tanggal tidak valid.</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="btn-tujuan-hapus" class="btn-ghost btn-danger" hidden>Hapus</button>
+      <span class="spacer"></span>
+      <button type="button" id="btn-tujuan-batal" class="btn-ghost">Batal</button>
+      <button type="submit" class="btn-stamp">Simpan Tujuan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialog-setor" aria-labelledby="judul-dialog-setor">
+  <form id="form-setor" novalidate>
+    <h2 id="judul-dialog-setor">Setor ke Tujuan</h2>
+    <p class="muted" id="ket-dialog-setor">Masukkan jumlah yang Anda sisihkan sekarang.</p>
+    <div class="field">
+      <label for="s-jumlah">Jumlah setoran (Rp)</label>
+      <input type="text" id="s-jumlah" name="jumlah" inputmode="decimal" autocomplete="off" placeholder="mis. 500000" data-error="s-jumlah-error" required>
+      <div class="error-msg" id="s-jumlah-error">Masukkan angka lebih besar dari nol.</div>
+    </div>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button type="button" id="btn-setor-batal" class="btn-ghost">Batal</button>
+      <button type="submit" class="btn-stamp">Setor</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialog-aset" aria-labelledby="judul-dialog-aset">
+  <form id="form-aset" novalidate>
+    <h2 id="judul-dialog-aset">Aset Baru</h2>
+    <p class="muted">Hanya nama dan nilainya. Tidak ada nomor rekening yang diminta.</p>
+    <div class="field">
+      <label for="a-nama">Nama aset</label>
+      <input type="text" id="a-nama" name="nama" maxlength="40" autocomplete="off" placeholder="mis. Tabungan BCA" data-error="a-nama-error" required>
+      <div class="error-msg" id="a-nama-error">Tulis nama asetnya.</div>
+    </div>
+    <div class="field">
+      <label for="a-jenis">Jenis</label>
+      <select id="a-jenis" name="jenis">
+        <option>Kas &amp; tabungan</option>
+        <option>Investasi</option>
+        <option>Properti</option>
+        <option>Kendaraan</option>
+        <option>Piutang</option>
+        <option>Lainnya</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="a-nilai">Nilai sekarang (Rp)</label>
+      <input type="text" id="a-nilai" name="nilai" inputmode="decimal" autocomplete="off" placeholder="mis. 5000000" data-error="a-nilai-error" required>
+      <div class="error-msg" id="a-nilai-error">Masukkan nilai aset lebih besar dari nol.</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="btn-aset-hapus" class="btn-ghost btn-danger" hidden>Hapus</button>
+      <span class="spacer"></span>
+      <button type="button" id="btn-aset-batal" class="btn-ghost">Batal</button>
+      <button type="submit" class="btn-stamp">Simpan Aset</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialog-utang" aria-labelledby="judul-dialog-utang">
+  <form id="form-utang" novalidate>
+    <h2 id="judul-dialog-utang">Utang Baru</h2>
+    <p class="muted">Cicilan per bulan dipakai untuk menghitung skor kesehatan finansial.</p>
+    <div class="field">
+      <label for="h-nama">Nama utang</label>
+      <input type="text" id="h-nama" name="nama" maxlength="40" autocomplete="off" placeholder="mis. Cicilan motor" data-error="h-nama-error" required>
+      <div class="error-msg" id="h-nama-error">Tulis nama utangnya.</div>
+    </div>
+    <div class="field">
+      <label for="h-sisa">Sisa utang (Rp)</label>
+      <input type="text" id="h-sisa" name="sisa" inputmode="decimal" autocomplete="off" placeholder="mis. 8000000" data-error="h-sisa-error" required>
+      <div class="error-msg" id="h-sisa-error">Masukkan sisa utang lebih besar dari nol.</div>
+    </div>
+    <div class="field">
+      <label for="h-cicilan">Cicilan per bulan (Rp)</label>
+      <input type="text" id="h-cicilan" name="cicilan" inputmode="decimal" autocomplete="off" placeholder="mis. 700000" data-error="h-cicilan-error">
+      <div class="error-msg" id="h-cicilan-error">Angka cicilan tidak valid.</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="btn-utang-hapus" class="btn-ghost btn-danger" hidden>Hapus</button>
+      <span class="spacer"></span>
+      <button type="button" id="btn-utang-batal" class="btn-ghost">Batal</button>
+      <button type="submit" class="btn-stamp">Simpan Utang</button>
     </div>
   </form>
 </dialog>
@@ -1210,11 +1651,16 @@
   var editId = null;
   var hapusId = null;
   var barisBaruId = null;
+  var BATAS_BARIS = 25;
+  var barisTampil = BATAS_BARIS;
+  var timerCari = null;
 
   /* ---------- Penggulung saldo: setiap digit bergulir seperti odometer ---------- */
   function makeBalance(el) {
     var cols = [];
     function render(value) {
+      var sr = $('saldo-sr');
+      if (sr) sr.textContent = 'Rp' + value;
       if (reducedMotion) { el.textContent = 'Rp' + value; return; }
       var chars = value.split('').reverse();
       var next = [];
@@ -1471,6 +1917,7 @@
     var path = document.createElementNS(NS, 'path');
     path.setAttribute('d', dLine);
     path.setAttribute('class', 'garis-saldo');
+    path.setAttribute('pathLength', '1');
     svg.appendChild(path);
 
     poin.forEach(function (p, i) {
@@ -1502,9 +1949,8 @@
     body.appendChild(svg);
 
     if (!reducedMotion) {
-      var len = path.getTotalLength();
-      path.style.strokeDasharray = len;
-      path.style.strokeDashoffset = len;
+      path.style.strokeDasharray = '1';
+      path.style.strokeDashoffset = '1';
       area.style.opacity = '0';
       area.style.transition = 'opacity 0.6s 0.4s';
       requestAnimationFrame(function () {
@@ -1546,13 +1992,33 @@
     });
   }
 
+  function tampilanAktif() {
+    var el = document.querySelector('.lihat:not([hidden])');
+    return el ? el.id.replace('lihat-', '') : 'ringkasan';
+  }
+
+  function renderTampilan(nama) {
+    nama = nama || tampilanAktif();
+    if (nama === 'ringkasan') {
+      renderStat();
+      renderGrafik();
+      renderTren();
+      renderKesehatan();
+      renderRingkasanTujuan();
+    } else if (nama === 'transaksi') {
+      renderTabel();
+    } else if (nama === 'anggaran') {
+      renderKategori();
+    } else if (nama === 'tujuan') {
+      renderTujuan();
+    } else if (nama === 'kekayaan') {
+      renderKekayaan();
+    }
+  }
+
   function render() {
     isiPilihanBulan();
-    renderStat();
-    renderGrafik();
-    renderTabel();
-    renderKategori();
-    renderTren();
+    renderTampilan();
   }
 
   function renderStat() {
@@ -1619,10 +2085,15 @@
     return '<span class="' + kelas + '">' + Math.abs(pct) + '% ' + (pct > 0 ? 'naik' : 'turun') + '</span>';
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+    });
+  }
+
   function renderTabel() {
     var tbody = $('tabel-body');
     var list = terapkanFilter(transaksi).sort(urutTerbaru);
-    tbody.innerHTML = '';
 
     var grup = {};
     var urutan = [];
@@ -1632,96 +2103,92 @@
     });
     urutan.sort(function (a, b) { return b.localeCompare(a); });
 
+    var batas = Math.min(barisTampil, list.length);
+    var ditampilkan = 0;
+    var html = [];
+
     urutan.forEach(function (tanggal) {
+      if (ditampilkan >= batas) return;
       var neto = 0;
       grup[tanggal].forEach(function (t) {
         neto += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
       });
 
-      var trHari = document.createElement('tr');
-      trHari.className = 'hari';
-      var thHari = document.createElement('th');
-      thHari.colSpan = 6;
-      thHari.scope = 'rowgroup';
-      thHari.appendChild(document.createTextNode(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' \u00B7 neto hari ini: '));
-      var netoSpan = document.createElement('span');
-      netoSpan.className = 'neto ' + (neto >= 0 ? 'masuk' : 'keluar');
-      netoSpan.textContent = (neto >= 0 ? '+' : '\u2212') + fmtRupiah.format(Math.abs(neto));
-      thHari.appendChild(netoSpan);
-      trHari.appendChild(thHari);
-      tbody.appendChild(trHari);
+      html.push(
+        '<tr class="hari"><th colspan="6" scope="rowgroup">' +
+        esc(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' \u00B7 neto hari ini: ') +
+        '<span class="neto ' + (neto >= 0 ? 'masuk' : 'keluar') + '">' +
+        esc((neto >= 0 ? '+' : '\u2212') + fmtRupiah.format(Math.abs(neto))) +
+        '</span></th></tr>'
+      );
 
       grup[tanggal].forEach(function (t) {
-        var tr = document.createElement('tr');
-        if (t.id === barisBaruId) tr.className = 'is-new';
+        if (ditampilkan >= batas) return;
+        ditampilkan++;
+        var masuk = t.jenis === 'masuk';
+        var ket = esc(t.keterangan);
+        var id = esc(t.id);
 
-        var th = document.createElement('th');
-        th.scope = 'row';
-        th.textContent = t.keterangan;
-        tr.appendChild(th);
-
-        var tdTanggal = document.createElement('td');
-        tdTanggal.textContent = fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'));
-        tr.appendChild(tdTanggal);
-
-        var tdKat = document.createElement('td');
-        var badge = document.createElement('span');
-        badge.className = 'badge ' + t.jenis;
-        badge.textContent = t.kategori;
-        tdKat.appendChild(badge);
-        tr.appendChild(tdKat);
-
-        var tdJenis = document.createElement('td');
-        tdJenis.textContent = t.jenis === 'masuk' ? 'Masuk' : 'Keluar';
-        tr.appendChild(tdJenis);
-
-        var tdJumlah = document.createElement('td');
-        tdJumlah.className = 'amount ' + t.jenis;
-        tdJumlah.textContent = (t.jenis === 'masuk' ? '+' : '\u2212') + fmtRupiah.format(t.jumlah);
-        tr.appendChild(tdJumlah);
-
-        var tdAksi = document.createElement('td');
-        var aksi = document.createElement('div');
-        aksi.className = 'row-actions';
-        aksi.appendChild(tombolAksi('Ubah', '\u270E', t, 'ubah'));
-        aksi.appendChild(tombolAksi('Hapus', '\u2715', t, 'hapus'));
-        tdAksi.appendChild(aksi);
-        tr.appendChild(tdAksi);
-
-        tbody.appendChild(tr);
+        html.push(
+          '<tr' + (t.id === barisBaruId ? ' class="is-new"' : '') + '>' +
+          '<th scope="row">' + ket + '</th>' +
+          '<td>' + esc(fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'))) + '</td>' +
+          '<td><span class="badge ' + (masuk ? 'masuk' : 'keluar') + '">' + esc(t.kategori) + '</span></td>' +
+          '<td>' + (masuk ? 'Masuk' : 'Keluar') + '</td>' +
+          '<td class="amount ' + (masuk ? 'masuk' : 'keluar') + '">' + esc((masuk ? '+' : '\u2212') + fmtRupiah.format(t.jumlah)) + '</td>' +
+          '<td><div class="row-actions">' +
+          '<button type="button" class="btn-ghost btn-aksi" data-aksi="ubah" data-id="' + id + '" aria-label="Ubah transaksi: ' + ket + '">Ubah</button>' +
+          '<button type="button" class="btn-ghost btn-aksi btn-danger" data-aksi="hapus" data-id="' + id + '" aria-label="Hapus transaksi: ' + ket + '">Hapus</button>' +
+          '</div></td>' +
+          '</tr>'
+        );
       });
     });
+    tbody.innerHTML = html.join('');
     barisBaruId = null;
+
+    var info = $('tabel-info');
+    var more = $('tabel-more');
+    if (list.length > 0) {
+      info.hidden = false;
+      info.textContent = 'Menampilkan ' + fmtBulat.format(ditampilkan) + ' dari ' + fmtBulat.format(list.length) + ' transaksi';
+      more.hidden = list.length <= ditampilkan;
+      $('btn-muat-lagi').textContent = 'Tampilkan ' + fmtBulat.format(Math.min(BATAS_BARIS, list.length - ditampilkan)) + ' baris lagi';
+    } else {
+      info.hidden = true;
+      more.hidden = true;
+    }
+
     var kosong = $('tabel-kosong');
     kosong.hidden = list.length > 0;
     kosong.textContent = '';
-    var span = document.createElement('span');
-    span.className = 'big';
-    span.setAttribute('aria-hidden', 'true');
-    span.textContent = '\uD83D\uDDC2\uFE0F';
-    kosong.appendChild(span);
-    kosong.appendChild(document.createTextNode(
-      list.length === 0 && transaksi.length > 0
-        ? 'Tidak ada catatan yang cocok dengan filter ini.'
-        : 'Bukunya masih kosong. Tekan "Catat Transaksi" di atas untuk menulis baris pertama.'
-    ));
+    if (list.length === 0) {
+      kosong.appendChild(document.createTextNode(
+        transaksi.length > 0
+          ? 'Tidak ada catatan yang cocok dengan filter ini.'
+          : 'Bukunya masih kosong. Mulai dari satu catatan hari ini.'
+      ));
+      if (transaksi.length === 0) {
+        var tombol = buat('button', 'btn-stamp empty-aksi', 'Catat Transaksi Pertama');
+        tombol.type = 'button';
+        tombol.addEventListener('click', function () { bukaForm(null); });
+        kosong.appendChild(tombol);
+      }
+    }
   }
 
-  function tombolAksi(label, ikon, t, aksi) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'icon-btn btn-ghost' + (aksi === 'hapus' ? ' btn-danger' : '');
-    b.setAttribute('aria-label', label + ' transaksi: ' + t.keterangan);
-    var s = document.createElement('span');
-    s.setAttribute('aria-hidden', 'true');
-    s.textContent = ikon;
-    b.appendChild(s);
-    b.addEventListener('click', function () {
-      if (aksi === 'ubah') bukaForm(t);
-      else bukaHapus(t);
-    });
-    return b;
-  }
+  $('tabel-body').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-aksi]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var t = null;
+    for (var i = 0; i < transaksi.length; i++) {
+      if (transaksi[i].id === id) { t = transaksi[i]; break; }
+    }
+    if (!t) return;
+    if (btn.getAttribute('data-aksi') === 'ubah') bukaForm(t);
+    else bukaHapus(t);
+  });
 
   function renderKategori() {
     var ul = $('daftar-kategori');
@@ -1884,85 +2351,511 @@
 
   /* ---------- Toast ---------- */
   /* ---------- Target tabungan ---------- */
-  var TARGET_KEY = 'kelola-uang-target-v1';
-  var targetNilai = 0;
-  try { targetNilai = Number(localStorage.getItem(TARGET_KEY)) || 0; } catch (e) { /* abaikan */ }
+  /* ============ Tujuan keuangan, kekayaan, skor kesehatan ============ */
+  var KUNCI_TUJUAN = 'kelola-uang-tujuan-v1';
+  var KUNCI_ASET = 'kelola-uang-aset-v1';
+  var KUNCI_UTANG = 'kelola-uang-utang-v1';
 
-  function renderTarget() {
-    var blok = $('blok-target');
-    var btn = $('btn-target');
-    if (targetNilai > 0) {
-      var saldo = transaksi.reduce(function (acc, t) {
-        return acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
-      }, 0);
-      var pct = Math.max(0, Math.min(100, Math.round(saldo / targetNilai * 100)));
-      blok.hidden = false;
-      $('label-target').textContent = 'Menuju target ' + fmtRupiah.format(targetNilai);
-      $('pct-target').textContent = pct + '%';
-      $('bar-target').style.setProperty('--w', pct + '%');
-      btn.textContent = 'Ubah atau hapus target';
-    } else {
-      blok.hidden = true;
-      btn.textContent = 'Pasang target tabungan';
+  function bacaDaftar(kunci) {
+    try { var v = JSON.parse(localStorage.getItem(kunci)); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function tulisDaftar(kunci, isi) {
+    try { localStorage.setItem(kunci, JSON.stringify(isi)); return true; }
+    catch (e) { toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir'); return false; }
+  }
+
+  var daftarTujuan = bacaDaftar(KUNCI_TUJUAN);
+  var daftarAset = bacaDaftar(KUNCI_ASET);
+  var daftarUtang = bacaDaftar(KUNCI_UTANG);
+
+  if (!daftarTujuan.length) {
+    var targetLama = 0;
+    try { targetLama = Number(localStorage.getItem('kelola-uang-target-v1')) || 0; } catch (e) { targetLama = 0; }
+    if (targetLama > 0) {
+      daftarTujuan = [{ id: uid(), nama: 'Target tabungan', target: targetLama, terkumpul: 0, tenggat: '' }];
+      tulisDaftar(KUNCI_TUJUAN, daftarTujuan);
     }
   }
 
-  $('btn-target').addEventListener('click', function () {
-    $('t-jumlah').value = targetNilai > 0 ? String(targetNilai) : '';
-    $('btn-target-hapus').hidden = targetNilai === 0;
-    var kunci = kunciBulan(new Date());
-    var keluarBulan = transaksi.reduce(function (a, t) {
-      return t.tanggal.slice(0, 7) === kunci && t.jenis === 'keluar' ? a + t.jumlah : a;
+  function buat(tag, kelas, teks) {
+    var n = document.createElement(tag);
+    if (kelas) n.className = kelas;
+    if (teks !== undefined) n.textContent = teks;
+    return n;
+  }
+  function totalAset() {
+    return daftarAset.reduce(function (a, x) { return a + (Number(x.nilai) || 0); }, 0);
+  }
+  function totalUtang() {
+    return daftarUtang.reduce(function (a, x) { return a + (Number(x.sisa) || 0); }, 0);
+  }
+  function cicilanPerBulan() {
+    return daftarUtang.reduce(function (a, x) { return a + (Number(x.cicilan) || 0); }, 0);
+  }
+  function kasTabungan() {
+    return daftarAset.reduce(function (a, x) {
+      return x.jenis === 'Kas & tabungan' ? a + (Number(x.nilai) || 0) : a;
     }, 0);
-    var saranWrap = $('saran-dd-wrap');
-    var saranBtn = $('btn-saran-dd');
-    if (keluarBulan > 0) {
-      saranWrap.hidden = false;
-      saranBtn.textContent = 'Pakai 6\u00D7 pengeluaran bulan ini (' + fmtRupiah.format(keluarBulan * 6) + ')';
-      saranBtn.dataset.nilai = String(keluarBulan * 6);
-    } else {
-      saranWrap.hidden = true;
+  }
+  function jumlahBulan(kunci, jenis) {
+    return transaksi.reduce(function (a, t) {
+      return t.tanggal.slice(0, 7) === kunci && t.jenis === jenis ? a + t.jumlah : a;
+    }, 0);
+  }
+  function rataKeluar(bulan) {
+    var kini = new Date(), total = 0;
+    for (var i = 0; i < bulan; i++) {
+      var d = new Date(kini.getFullYear(), kini.getMonth() - i, 1);
+      total += jumlahBulan(kunciBulan(d), 'keluar');
     }
-    syncAria($('t-jumlah'));
-    $('dialog-target').showModal();
-    $('t-jumlah').focus();
+    return total / bulan;
+  }
+  function sisaBulan(iso) {
+    if (!iso) return 0;
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return 0;
+    var kini = new Date();
+    var beda = (d.getFullYear() - kini.getFullYear()) * 12 + (d.getMonth() - kini.getMonth());
+    return Math.max(0, beda);
+  }
+
+  /* ---------- Tujuan ---------- */
+  var ubahTujuanId = null;
+  var setorTujuanId = null;
+
+  function renderTujuan() {
+    var ul = $('daftar-tujuan');
+    ul.innerHTML = '';
+    $('tujuan-kosong').hidden = daftarTujuan.length > 0;
+    daftarTujuan.forEach(function (g) {
+      var target = Math.max(0, Number(g.target) || 0);
+      var kumpul = Math.max(0, Number(g.terkumpul) || 0);
+      var pct = target > 0 ? Math.min(100, Math.round(kumpul / target * 100)) : 0;
+      var sisa = Math.max(0, target - kumpul);
+      var bln = sisaBulan(g.tenggat);
+
+      var li = buat('li', 'tujuan-kartu');
+      var atas = buat('div', 'tujuan-atas');
+      atas.appendChild(buat('h3', null, g.nama || 'Tanpa nama'));
+      atas.appendChild(buat('span', 'num', pct + '%'));
+      li.appendChild(atas);
+
+      var track = buat('div', 'bar-track');
+      var isi = buat('span');
+      isi.style.setProperty('--w', pct + '%');
+      track.appendChild(isi);
+      track.setAttribute('aria-hidden', 'true');
+      li.appendChild(track);
+
+      var meta = fmtRupiah.format(kumpul) + ' dari ' + fmtRupiah.format(target);
+      if (g.tenggat) meta += ' · selesai ' + fmtTanggal.format(new Date(g.tenggat + 'T00:00:00'));
+      li.appendChild(buat('p', 'tujuan-meta', meta));
+
+      if (sisa === 0) {
+        li.appendChild(buat('p', 'tujuan-saran', 'Tercapai. Waktunya memasang tujuan berikutnya.'));
+      } else if (bln > 0) {
+        li.appendChild(buat('p', 'tujuan-saran', 'Perlu ' + fmtRupiah.format(Math.ceil(sisa / bln)) + ' per bulan untuk selesai tepat waktu.'));
+      } else {
+        li.appendChild(buat('p', 'tujuan-saran', 'Sisa ' + fmtRupiah.format(sisa) + '. Pasang tanggal selesai agar tahu setoran bulanannya.'));
+      }
+
+      var aksi = buat('div', 'tujuan-aksi');
+      var bSetor = buat('button', 'btn-kecil', '+ Setor');
+      bSetor.type = 'button'; bSetor.dataset.aksi = 'setor'; bSetor.dataset.id = g.id;
+      var bUbah = buat('button', 'btn-kecil', 'Ubah');
+      bUbah.type = 'button'; bUbah.dataset.aksi = 'ubah'; bUbah.dataset.id = g.id;
+      aksi.appendChild(bSetor); aksi.appendChild(bUbah);
+      li.appendChild(aksi);
+      ul.appendChild(li);
+    });
+  }
+
+  function bukaDialogTujuan(id) {
+    ubahTujuanId = id || null;
+    var g = id ? daftarTujuan.filter(function (x) { return x.id === id; })[0] : null;
+    $('judul-dialog-tujuan').textContent = g ? 'Ubah Tujuan' : 'Tujuan Baru';
+    $('g-nama').value = g ? g.nama : '';
+    $('g-target').value = g ? String(g.target) : '';
+    $('g-terkumpul').value = g && g.terkumpul ? String(g.terkumpul) : '';
+    $('g-tenggat').value = g && g.tenggat ? g.tenggat : '';
+    $('btn-tujuan-hapus').hidden = !g;
+    ['g-nama', 'g-target', 'g-terkumpul', 'g-tenggat'].forEach(function (k) { $(k).setCustomValidity(''); syncAria($(k)); });
+    $('dialog-tujuan').showModal();
+    $('g-nama').focus();
+  }
+
+  $('btn-tujuan-baru').addEventListener('click', function () { bukaDialogTujuan(null); });
+  $('btn-tujuan-batal').addEventListener('click', function () { $('dialog-tujuan').close(); });
+  $('btn-tujuan-hapus').addEventListener('click', function () {
+    if (!ubahTujuanId) return;
+    var g = daftarTujuan.filter(function (x) { return x.id === ubahTujuanId; })[0];
+    daftarTujuan = daftarTujuan.filter(function (x) { return x.id !== ubahTujuanId; });
+    tulisDaftar(KUNCI_TUJUAN, daftarTujuan);
+    $('dialog-tujuan').close();
+    renderKeuangan();
+    toast('Tujuan dihapus: ' + (g ? g.nama : ''));
   });
-  $('btn-saran-dd').addEventListener('click', function () {
-    var input = $('t-jumlah');
-    input.value = this.dataset.nilai || '';
-    input.setCustomValidity('');
-    syncAria(input);
-    input.focus();
-  });
-  $('btn-target-batal').addEventListener('click', function () { $('dialog-target').close(); });
-  $('btn-target-hapus').addEventListener('click', function () {
-    targetNilai = 0;
-    try { localStorage.removeItem(TARGET_KEY); } catch (e) { /* abaikan */ }
-    renderTarget();
-    $('dialog-target').close();
-    toast('Target dihapus');
-  });
-  $('form-target').addEventListener('submit', function (e) {
+  $('dialog-tujuan').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+  $('form-tujuan').addEventListener('submit', function (e) {
     e.preventDefault();
-    var input = $('t-jumlah');
-    var n = parseJumlah(input.value);
-    input.setCustomValidity(n ? '' : 'Target tidak valid.');
-    if (!this.checkValidity()) {
-      this.reportValidity();
-      syncAria(input);
-      return;
+    var namaEl = $('g-nama'), targetEl = $('g-target'), kumpulEl = $('g-terkumpul'), tglEl = $('g-tenggat');
+    var nama = namaEl.value.trim();
+    var target = parseJumlah(targetEl.value);
+    var kumpul = kumpulEl.value.trim() === '' ? 0 : parseJumlah(kumpulEl.value);
+
+    namaEl.setCustomValidity(nama ? '' : 'Nama tujuan belum diisi.');
+    targetEl.setCustomValidity(target > 0 ? '' : 'Target harus lebih besar dari nol.');
+    kumpulEl.setCustomValidity(kumpul >= 0 ? '' : 'Terkumpul tidak boleh negatif.');
+    [namaEl, targetEl, kumpulEl].forEach(syncAria);
+    if (!this.checkValidity()) { this.reportValidity(); return; }
+
+    var data = { id: ubahTujuanId || uid(), nama: nama, target: target, terkumpul: kumpul, tenggat: tglEl.value || '' };
+    if (ubahTujuanId) {
+      daftarTujuan = daftarTujuan.map(function (x) { return x.id === ubahTujuanId ? data : x; });
+    } else {
+      daftarTujuan.push(data);
     }
-    targetNilai = n;
-    try { localStorage.setItem(TARGET_KEY, String(n)); } catch (e) {
-      toast('Gagal menyimpan target: penyimpanan browser diblokir');
-      return;
-    }
-    renderTarget();
-    $('dialog-target').close();
-    toast('Target terpasang: ' + fmtRupiah.format(n));
+    if (!tulisDaftar(KUNCI_TUJUAN, daftarTujuan)) return;
+    $('dialog-tujuan').close();
+    renderKeuangan();
+    toast(ubahTujuanId ? 'Tujuan diperbarui' : 'Tujuan ditambahkan');
   });
-  $('dialog-target').addEventListener('click', function (e) {
-    if (e.target === this) this.close();
+
+  function bukaDialogSetor(id) {
+    setorTujuanId = id;
+    var g = daftarTujuan.filter(function (x) { return x.id === id; })[0];
+    $('ket-dialog-setor').textContent = g
+      ? 'Menyetor ke "' + g.nama + '". Terkumpul sekarang ' + fmtRupiah.format(Number(g.terkumpul) || 0) + '.'
+      : '';
+    $('s-jumlah').value = '';
+    $('s-jumlah').setCustomValidity('');
+    syncAria($('s-jumlah'));
+    $('dialog-setor').showModal();
+    $('s-jumlah').focus();
+  }
+  $('btn-setor-batal').addEventListener('click', function () { $('dialog-setor').close(); });
+  $('dialog-setor').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('form-setor').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var el = $('s-jumlah');
+    var n = parseJumlah(el.value);
+    el.setCustomValidity(n > 0 ? '' : 'Jumlah setoran harus lebih besar dari nol.');
+    syncAria(el);
+    if (!this.checkValidity()) { this.reportValidity(); return; }
+    daftarTujuan = daftarTujuan.map(function (x) {
+      if (x.id !== setorTujuanId) return x;
+      x.terkumpul = (Number(x.terkumpul) || 0) + n;
+      return x;
+    });
+    if (!tulisDaftar(KUNCI_TUJUAN, daftarTujuan)) return;
+    $('dialog-setor').close();
+    renderKeuangan();
+    toast('Setoran tercatat: ' + fmtRupiah.format(n));
+  });
+
+  $('daftar-tujuan').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-aksi]');
+    if (!b) return;
+    var id = b.dataset.id;
+    if (b.dataset.aksi === 'setor') bukaDialogSetor(id);
+    else if (b.dataset.aksi === 'ubah') bukaDialogTujuan(id);
+    else if (b.dataset.aksi === 'hapus') {
+      daftarTujuan = daftarTujuan.filter(function (x) { return x.id !== id; });
+      tulisDaftar(KUNCI_TUJUAN, daftarTujuan);
+      renderKeuangan();
+      toast('Tujuan dihapus');
+    }
+  });
+
+  /* ---------- Kekayaan bersih ---------- */
+  var ubahAsetId = null;
+  var ubahUtangId = null;
+
+  function renderKekayaan() {
+    var aset = totalAset(), utang = totalUtang(), bersih = aset - utang;
+    $('networth-angka').textContent = fmtRupiah.format(bersih);
+    $('networth-ket').textContent = 'Aset ' + fmtRupiah.format(aset) + ' dikurangi utang ' + fmtRupiah.format(utang) + '.';
+    var rasio = aset > 0 ? Math.min(100, Math.round(utang / aset * 100)) : (utang > 0 ? 100 : 0);
+    $('networth-bar').style.setProperty('--w', rasio + '%');
+    $('networth-rasio-ket').textContent = aset > 0 || utang > 0
+      ? 'Utang sebesar ' + rasio + '% dari aset. ' + (rasio <= 30
+          ? 'Rendah, masih lapang.'
+          : rasio <= 50
+            ? 'Masih terkendali, jangan bertambah.'
+            : rasio <= 80
+              ? 'Cukup tinggi. Arahkan sisa uang ke pelunasan.'
+              : 'Tinggi. Prioritaskan melunasi sebelum menambah cicilan baru.')
+      : 'Belum ada data aset atau utang.';
+
+    var ulAset = $('daftar-aset');
+    ulAset.innerHTML = '';
+    daftarAset.forEach(function (x) {
+      var li = buat('li');
+      var info = buat('span');
+      info.appendChild(buat('span', 'nama', x.nama));
+      info.appendChild(buat('span', 'jenis', ' · ' + (x.jenis || 'Lainnya')));
+      li.appendChild(info);
+      li.appendChild(buat('span', 'num', fmtRupiah.format(Number(x.nilai) || 0)));
+      var b = buat('button', 'ubah', 'Ubah');
+      b.type = 'button'; b.dataset.aset = x.id;
+      li.appendChild(b);
+      ulAset.appendChild(li);
+    });
+    $('aset-kosong').hidden = daftarAset.length > 0;
+    $('total-aset').textContent = fmtRupiah.format(aset);
+
+    var ulUtang = $('daftar-utang');
+    ulUtang.innerHTML = '';
+    daftarUtang.forEach(function (x) {
+      var li = buat('li');
+      var info = buat('span');
+      info.appendChild(buat('span', 'nama', x.nama));
+      info.appendChild(buat('span', 'jenis', ' · cicilan ' + fmtRupiah.format(Number(x.cicilan) || 0)));
+      li.appendChild(info);
+      li.appendChild(buat('span', 'num', fmtRupiah.format(Number(x.sisa) || 0)));
+      var b = buat('button', 'ubah', 'Ubah');
+      b.type = 'button'; b.dataset.utang = x.id;
+      li.appendChild(b);
+      ulUtang.appendChild(li);
+    });
+    $('utang-kosong').hidden = daftarUtang.length > 0;
+    $('total-utang').textContent = fmtRupiah.format(utang);
+    $('cicilan-ket').textContent = 'Cicilan per bulan ' + fmtRupiah.format(cicilanPerBulan()) + '.';
+  }
+
+  function bukaDialogAset(id) {
+    ubahAsetId = id || null;
+    var x = id ? daftarAset.filter(function (a) { return a.id === id; })[0] : null;
+    $('judul-dialog-aset').textContent = x ? 'Ubah Aset' : 'Aset Baru';
+    $('a-nama').value = x ? x.nama : '';
+    $('a-jenis').value = x ? x.jenis : 'Kas & tabungan';
+    $('a-nilai').value = x ? String(x.nilai) : '';
+    $('btn-aset-hapus').hidden = !x;
+    ['a-nama', 'a-nilai'].forEach(function (k) { $(k).setCustomValidity(''); syncAria($(k)); });
+    $('dialog-aset').showModal();
+    $('a-nama').focus();
+  }
+  $('btn-aset-baru').addEventListener('click', function () { bukaDialogAset(null); });
+  $('btn-aset-batal').addEventListener('click', function () { $('dialog-aset').close(); });
+  $('dialog-aset').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('btn-aset-hapus').addEventListener('click', function () {
+    daftarAset = daftarAset.filter(function (x) { return x.id !== ubahAsetId; });
+    tulisDaftar(KUNCI_ASET, daftarAset);
+    $('dialog-aset').close();
+    renderKeuangan();
+    toast('Aset dihapus');
+  });
+  $('daftar-aset').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-aset]');
+    if (b) bukaDialogAset(b.dataset.aset);
+  });
+  $('form-aset').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var namaEl = $('a-nama'), nilaiEl = $('a-nilai');
+    var nama = namaEl.value.trim(), nilai = parseJumlah(nilaiEl.value);
+    namaEl.setCustomValidity(nama ? '' : 'Nama aset belum diisi.');
+    nilaiEl.setCustomValidity(nilai > 0 ? '' : 'Nilai harus lebih besar dari nol.');
+    [namaEl, nilaiEl].forEach(syncAria);
+    if (!this.checkValidity()) { this.reportValidity(); return; }
+
+    var data = { id: ubahAsetId || uid(), nama: nama, jenis: $('a-jenis').value, nilai: nilai };
+    if (ubahAsetId) daftarAset = daftarAset.map(function (x) { return x.id === ubahAsetId ? data : x; });
+    else daftarAset.push(data);
+    if (!tulisDaftar(KUNCI_ASET, daftarAset)) return;
+    $('dialog-aset').close();
+    renderKeuangan();
+    toast(ubahAsetId ? 'Aset diperbarui' : 'Aset ditambahkan');
+  });
+
+  function bukaDialogUtang(id) {
+    ubahUtangId = id || null;
+    var x = id ? daftarUtang.filter(function (a) { return a.id === id; })[0] : null;
+    $('judul-dialog-utang').textContent = x ? 'Ubah Utang' : 'Utang Baru';
+    $('h-nama').value = x ? x.nama : '';
+    $('h-sisa').value = x ? String(x.sisa) : '';
+    $('h-cicilan').value = x && x.cicilan ? String(x.cicilan) : '';
+    $('btn-utang-hapus').hidden = !x;
+    ['h-nama', 'h-sisa', 'h-cicilan'].forEach(function (k) { $(k).setCustomValidity(''); syncAria($(k)); });
+    $('dialog-utang').showModal();
+    $('h-nama').focus();
+  }
+  $('btn-utang-baru').addEventListener('click', function () { bukaDialogUtang(null); });
+  $('btn-utang-batal').addEventListener('click', function () { $('dialog-utang').close(); });
+  $('dialog-utang').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('btn-utang-hapus').addEventListener('click', function () {
+    daftarUtang = daftarUtang.filter(function (x) { return x.id !== ubahUtangId; });
+    tulisDaftar(KUNCI_UTANG, daftarUtang);
+    $('dialog-utang').close();
+    renderKeuangan();
+    toast('Utang dihapus');
+  });
+  $('daftar-utang').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-utang]');
+    if (b) bukaDialogUtang(b.dataset.utang);
+  });
+  $('form-utang').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var namaEl = $('h-nama'), sisaEl = $('h-sisa'), cicilEl = $('h-cicilan');
+    var nama = namaEl.value.trim(), sisa = parseJumlah(sisaEl.value);
+    var cicil = cicilEl.value.trim() === '' ? 0 : parseJumlah(cicilEl.value);
+    namaEl.setCustomValidity(nama ? '' : 'Nama utang belum diisi.');
+    sisaEl.setCustomValidity(sisa > 0 ? '' : 'Sisa utang harus lebih besar dari nol.');
+    cicilEl.setCustomValidity(cicil >= 0 ? '' : 'Cicilan tidak boleh negatif.');
+    [namaEl, sisaEl, cicilEl].forEach(syncAria);
+    if (!this.checkValidity()) { this.reportValidity(); return; }
+
+    var data = { id: ubahUtangId || uid(), nama: nama, sisa: sisa, cicilan: cicil };
+    if (ubahUtangId) daftarUtang = daftarUtang.map(function (x) { return x.id === ubahUtangId ? data : x; });
+    else daftarUtang.push(data);
+    if (!tulisDaftar(KUNCI_UTANG, daftarUtang)) return;
+    $('dialog-utang').close();
+    renderKeuangan();
+    toast(ubahUtangId ? 'Utang diperbarui' : 'Utang ditambahkan');
+  });
+
+  /* ---------- Skor kesehatan finansial ---------- */
+  function tingkatSkor(nilai, maks) {
+    var r = maks > 0 ? nilai / maks : 0;
+    return r >= 0.75 ? 'baik' : r >= 0.4 ? 'sedang' : 'buruk';
+  }
+
+  function hitungKesehatan() {
+    var keluarRata = rataKeluar(3);
+    var kas = kasTabungan();
+    var kunci = kunciBulan(new Date());
+    var masukBulan = jumlahBulan(kunci, 'masuk');
+    var keluarBulan = jumlahBulan(kunci, 'keluar');
+    var cicilan = cicilanPerBulan();
+    var bagian = [];
+
+    var bulanDarurat = keluarRata > 0 ? kas / keluarRata : 0;
+    var p1 = Math.round(25 * Math.min(1, bulanDarurat / 6));
+    bagian.push({
+      nama: 'Dana darurat',
+      nilai: p1, maks: 25,
+      ket: keluarRata > 0
+        ? (bulanDarurat >= 6 ? 'Aman: ' + bulanDarurat.toFixed(1) + ' bulan pengeluaran' : 'Baru ' + bulanDarurat.toFixed(1) + ' bulan dari 6 bulan ideal')
+        : 'Belum ada pengeluaran tercatat'
+    });
+
+    var rasioCicilan = masukBulan > 0 ? cicilan / masukBulan : 0;
+    var p2 = masukBulan > 0
+      ? (rasioCicilan <= 0.15 ? 25 : rasioCicilan <= 0.3 ? 18 : rasioCicilan <= 0.45 ? 10 : 3)
+      : (cicilan > 0 ? 0 : 12);
+    bagian.push({
+      nama: 'Beban cicilan',
+      nilai: p2, maks: 25,
+      ket: masukBulan > 0
+        ? Math.round(rasioCicilan * 100) + '% dari pemasukan bulan ini'
+        : (cicilan > 0 ? 'Cicilan ada, pemasukan bulan ini belum tercatat' : 'Belum ada cicilan')
+    });
+
+    var sisaRasio = masukBulan > 0 ? (masukBulan - keluarBulan) / masukBulan : 0;
+    var p3 = masukBulan > 0
+      ? (sisaRasio >= 0.2 ? 25 : sisaRasio >= 0.1 ? 18 : sisaRasio >= 0 ? 10 : 3)
+      : 0;
+    bagian.push({
+      nama: 'Sisa uang bulan ini',
+      nilai: p3, maks: 25,
+      ket: masukBulan > 0
+        ? fmtRupiah.format(Math.max(0, masukBulan - keluarBulan)) + ' (' + Math.round(sisaRasio * 100) + '%)'
+        : 'Pemasukan bulan ini belum tercatat'
+    });
+
+    var kategoriBeranggaran = Object.keys(anggaran).filter(function (k) { return anggaran[k] > 0; });
+    var patuh = 0;
+    if (kategoriBeranggaran.length) {
+      var total = {};
+      transaksi.forEach(function (t) {
+        if (t.jenis === 'keluar' && t.tanggal.slice(0, 7) === kunci) total[t.kategori] = (total[t.kategori] || 0) + t.jumlah;
+      });
+      kategoriBeranggaran.forEach(function (k) { if ((total[k] || 0) <= anggaran[k]) patuh++; });
+    }
+    var p4 = kategoriBeranggaran.length ? Math.round(25 * patuh / kategoriBeranggaran.length) : 12;
+    bagian.push({
+      nama: 'Disiplin anggaran',
+      nilai: p4, maks: 25,
+      ket: kategoriBeranggaran.length
+        ? patuh + ' dari ' + kategoriBeranggaran.length + ' kategori masih di dalam anggaran'
+        : 'Belum ada anggaran kategori'
+    });
+
+    var skor = bagian.reduce(function (a, b) { return a + b.nilai; }, 0);
+    return { skor: skor, bagian: bagian, keluarRata: keluarRata, kas: kas, rasioCicilan: rasioCicilan, sisaRasio: sisaRasio, patuh: patuh, totalAnggaran: kategoriBeranggaran.length };
+  }
+
+  function renderKesehatan() {
+    var h = hitungKesehatan();
+    $('sehat-skor').textContent = h.skor;
+    $('sehat-bar').style.setProperty('--w', h.skor + '%');
+    var label = h.skor >= 80 ? 'Sehat' : h.skor >= 60 ? 'Cukup sehat' : h.skor >= 40 ? 'Perlu perhatian' : 'Rapuh';
+    $('sehat-label').textContent = label + ' · ' + h.skor + ' dari 100';
+
+    var ul = $('sehat-rincian');
+    ul.innerHTML = '';
+    h.bagian.forEach(function (b) {
+      var li = buat('li');
+      li.appendChild(buat('span', 'titik ' + tingkatSkor(b.nilai, b.maks)));
+      var info = buat('span');
+      info.appendChild(buat('strong', null, b.nama));
+      info.appendChild(buat('span', 'muted', ' · ' + b.ket));
+      li.appendChild(info);
+      li.appendChild(buat('span', 'nilai', b.nilai + '/' + b.maks));
+      ul.appendChild(li);
+    });
+
+    var saran;
+    if (h.kas === 0 && h.keluarRata === 0) {
+      saran = 'Tambahkan aset "Kas & tabungan" lalu catat pengeluaran beberapa hari, skornya akan langsung terisi.';
+    } else if (h.skor >= 80) {
+      saran = 'Kondisi Anda rapi. Jaga dengan memeriksa anggaran tiap awal bulan, dan pertimbangkan menaikkan porsi tabungan.';
+    } else if (h.kas < h.keluarRata * 3) {
+      saran = 'Prioritas pertama dana darurat. Sisihkan ' + fmtRupiah.format(Math.ceil(Math.max(0, h.keluarRata * 6 - h.kas) / 12)) + ' per bulan agar enam bulan pengeluaran tercapai dalam setahun.';
+    } else if (h.rasioCicilan > 0.3) {
+      saran = 'Cicilan memakan ' + Math.round(h.rasioCicilan * 100) + '% pemasukan. Tahan di bawah 30%: kurangi cicilan baru atau tambah pemasukan tetap.';
+    } else if (h.sisaRasio < 0.1) {
+      saran = 'Uang yang tersisa bulan ini kurang dari 10%. Periksa kategori terbesar di tab Anggaran, biasanya di situ letak kebocorannya.';
+    } else if (h.totalAnggaran && h.patuh < h.totalAnggaran) {
+      saran = (h.totalAnggaran - h.patuh) + ' kategori lewat anggaran bulan ini. Kecilkan nominalnya atau turunkan pengeluaran minggu depan.';
+    } else {
+      saran = 'Tetapkan anggaran per kategori supaya sisa uang tiap bulan bisa diprediksi, bukan tebak-tebakan.';
+    }
+    var p = document.querySelector('.sehat-saran');
+    if (p) p.textContent = saran;
+  }
+
+  /* ---------- Ringkasan: tujuan terdekat ---------- */
+  function renderRingkasanTujuan() {
+    var blok = $('blok-target');
+    var btn = $('btn-target');
+    var aktif = daftarTujuan.filter(function (g) { return Number(g.terkumpul) < Number(g.target); })[0] || daftarTujuan[0];
+    if (!aktif) {
+      blok.hidden = true;
+      btn.textContent = 'Pasang tujuan keuangan';
+      return;
+    }
+    var target = Math.max(1, Number(aktif.target) || 0);
+    var pct = Math.max(0, Math.min(100, Math.round((Number(aktif.terkumpul) || 0) / target * 100)));
+    blok.hidden = false;
+    $('label-target').textContent = 'Menuju ' + aktif.nama;
+    $('pct-target').textContent = pct + '%';
+    $('bar-target').style.setProperty('--w', pct + '%');
+    btn.textContent = 'Kelola tujuan keuangan';
+  }
+
+  function renderKeuangan() {
+    renderTujuan();
+    renderKekayaan();
+    renderKesehatan();
+    renderRingkasanTujuan();
+  }
+  window.renderTampilan = renderTampilan;
+
+  $('btn-target').addEventListener('click', function () {
+    if (window.pindahLihat) window.pindahLihat('tujuan', true);
+    else location.hash = '#tujuan';
   });
 
   /* ---------- Anggaran per kategori ---------- */
@@ -2152,13 +3045,33 @@
   /* ---------- Filter & init ---------- */
   $('form-filter').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (timerCari) clearTimeout(timerCari);
+    barisTampil = BATAS_BARIS;
     render();
+  });
+  $('filter-bulan').addEventListener('change', function () {
+    barisTampil = BATAS_BARIS;
+    render();
+  });
+  $('filter-jenis').addEventListener('change', function () {
+    barisTampil = BATAS_BARIS;
+    render();
+  });
+  $('filter-cari').addEventListener('input', function () {
+    if (timerCari) clearTimeout(timerCari);
+    timerCari = setTimeout(function () {
+      barisTampil = BATAS_BARIS;
+      render();
+    }, 300);
+  });
+  $('btn-muat-lagi').addEventListener('click', function () {
+    barisTampil += BATAS_BARIS;
+    renderTabel();
   });
   $('btn-tambah').addEventListener('click', function () { bukaForm(null); });
 
   load();
   render();
-  renderTarget();
 
   var jam = new Date().getHours();
   $('hero-salam').textContent = 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
@@ -2215,7 +3128,7 @@
 </script>
 <script>
 (function () {
-  var LIHAT = ['ringkasan', 'transaksi', 'anggaran'];
+  var LIHAT = ['ringkasan', 'transaksi', 'anggaran', 'tujuan', 'kekayaan'];
   var navs = Array.prototype.slice.call(document.querySelectorAll('.nav-main a'));
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2233,6 +3146,7 @@
       if (a.getAttribute('href') === '#' + nama) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    if (window.renderTampilan) window.renderTampilan(nama);
     if (window.lihatBerubah) window.lihatBerubah();
     if (fokus) {
       var panel = document.getElementById('lihat-' + nama);
@@ -2259,6 +3173,7 @@
     });
   });
 
+  window.pindahLihat = tampilkan;
   window.addEventListener('popstate', function () { tampilkan(namaDariHash(), true); });
   tampilkan(namaDariHash(), false);
 })();

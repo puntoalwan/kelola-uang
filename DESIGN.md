@@ -1,4 +1,4 @@
-# DESIGN.md — Kelola Uang
+# DESIGN.md, Kelola Uang
 
 ## Brief
 - Subjek: Kelola Uang, aplikasi catat keuangan pribadi (HTML statis, data di localStorage).
@@ -105,3 +105,22 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Ilustrasi hero diganti dari raster menjadi SVG buatan sendiri agar setiap isi memakai heks
   palet ini persis, sekaligus bisa dianimasikan: batang grafik naik bertahap, kartu dan koin
   mengapung pelan (dimatikan saat prefers-reduced-motion).
+
+## Revisi: tema "Bersih" (berlaku untuk semua halaman)
+- Palet: latar kertas #FBFBF8, permukaan lembut #F1F1EA, kartu #FFFFFF, tinta #0C0C0B,
+  teks redup #6B6B63, garis #E3E3DA dan #C7C7BC. Satu aksen lime #C9F24D untuk aksi utama,
+  penanda aktif, dan seleksi. Merah #B8391F hanya untuk pengeluaran dan lewat anggaran;
+  uang masuk memakai tinta, bukan hijau.
+- Mode gelap: latar #0A0A0A, permukaan #171715, kartu #121211, tinta #F5F5EF, redup #9A9A90,
+  garis #262624 dan #3C3C39, lime #D0F45E, merah #FF7A5E.
+- Huruf: Plus Jakarta Sans (teks dan judul, variabel 400-700) dan IBM Plex Mono (angka,
+  label kecil, label tabel). Keduanya self-host di `fonts/` dalam format WOFF2 latin,
+  `font-display: swap`, tanpa permintaan ke Google Fonts.
+- Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Elevasi diganti garis 1px; bayangan hanya
+  pada dialog dan bilah navigasi mengambang. Tidak ada gradasi, blur, atau pola titik.
+- Kontras terukur (WCAG AA): tinta/latar 18,88:1; redup/latar 5,18:1; redup/kartu 5,37:1;
+  merah/kartu 5,76:1; tinta/lime 15,18:1; redup/latar gelap 6,98:1; merah/kartu gelap 7,32:1.
+- Gerak: odometer saldo, garis grafik tergambar, bilah tumbuh, baris baru tercetak, indikator
+  navigasi bergeser, View Transitions bila tersedia. Semua berhenti saat prefers-reduced-motion.
+- Halaman depan, aplikasi, 404, privasi, syarat, ikon, dan gambar berbagi memakai palet yang sama.
+

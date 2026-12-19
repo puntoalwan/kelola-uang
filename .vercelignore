@@ -1,0 +1,10 @@
+.tmp
+.vercel
+shots
+images
+design-system
+.env*
+og.html
+icon.html
+README.md
+DESIGN.md

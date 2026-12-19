@@ -1,12 +1,12 @@
 {
   "name": "Kelola Uang",
   "short_name": "Kelola Uang",
-  "description": "Buku tabungan digital: catat pemasukan dan pengeluaran, lihat saldo bergulir, dan kejar target tabungan.",
+  "description": "Buku tabungan digital: catat pemasukan dan pengeluaran, atur anggaran, dan pantau tujuan tabungan. Data tersimpan di browser Anda.",
   "start_url": "/aplikasi.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FFF9D2",
-  "theme_color": "#FFF9D2",
+  "background_color": "#FBFBF8",
+  "theme_color": "#FBFBF8",
   "lang": "id",
   "icons": [
     {
