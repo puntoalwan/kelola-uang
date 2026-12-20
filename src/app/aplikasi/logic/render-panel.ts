@@ -21,6 +21,7 @@ export function renderTabel(): void {
   const batas = Math.min(data.barisTampil, list.length);
   let ditampilkan = 0;
   const html: string[] = [];
+  const idTampil: string[] = [];
 
   urutan.forEach(function (tanggal) {
     if (ditampilkan >= batas) return;
@@ -51,10 +52,18 @@ export function renderTabel(): void {
       const jenisTeks = transfer ? 'Transfer' : masuk ? 'Masuk' : 'Keluar';
       const kelasJumlah = transfer ? 'pindah' : masuk ? 'masuk' : 'keluar';
       const tandaJumlah = transfer ? '' : masuk ? '+' : '−';
+      const dipilih = data.dipilih.indexOf(t.id) !== -1;
+      const kelasBaris: string[] = [];
+      if (t.id === data.barisBaruId) kelasBaris.push('is-new');
+      if (dipilih) kelasBaris.push('dipilih');
+      idTampil.push(t.id);
 
       html.push(
-        '<tr' + (t.id === data.barisBaruId ? ' class="is-new"' : '') + '>' +
-        '<th scope="row">' + ket + '</th>' +
+        '<tr' + (kelasBaris.length ? ' class="' + kelasBaris.join(' ') + '"' : '') + '>' +
+        '<th scope="row"><label class="pilih-baris">' +
+        '<input type="checkbox" class="pilih-catatan" data-pilih="' + id + '"' + (dipilih ? ' checked' : '') +
+        ' aria-label="Pilih transaksi: ' + ket + '">' +
+        '<span>' + ket + '</span></label></th>' +
         '<td>' + esc(fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'))) + '</td>' +
         '<td><span class="badge ' + (transfer ? 'transfer' : masuk ? 'masuk' : 'keluar') + '">' + esc(t.kategori) + '</span></td>' +
         '<td>' + akun + '</td>' +
@@ -71,6 +80,7 @@ export function renderTabel(): void {
   });
   tbody.innerHTML = html.join('');
   data.barisBaruId = null;
+  data.dipilih = data.dipilih.filter(function (id) { return idTampil.indexOf(id) !== -1; });
 
   const info = $('tabel-info');
   const more = $('tabel-more');
@@ -100,6 +110,35 @@ export function renderTabel(): void {
       kosong.appendChild(tombol);
     }
   }
+  perbaruiPilihBar();
+}
+
+/* Sinkronkan centang baris, status pilih, dan tombol hapus massal dengan data.dipilih. */
+export function perbaruiPilihBar(): void {
+  const semua = document.getElementById('pilih-semua') as HTMLInputElement | null;
+  const info = document.getElementById('pilih-info');
+  const hapus = document.getElementById('btn-hapus-terpilih') as HTMLButtonElement | null;
+  const batal = document.getElementById('btn-batal-pilih');
+  if (!semua || !info || !hapus || !batal) return;
+  const kotak = document.querySelectorAll<HTMLInputElement>('#tabel-body .pilih-catatan');
+  let terpilih = 0;
+  kotak.forEach(function (k) {
+    const id = k.getAttribute('data-pilih') || '';
+    const aktif = data.dipilih.indexOf(id) !== -1;
+    k.checked = aktif;
+    const baris = k.closest('tr');
+    if (baris) baris.classList.toggle('dipilih', aktif);
+    if (aktif) terpilih++;
+  });
+  const total = kotak.length;
+  semua.disabled = total === 0;
+  semua.checked = total > 0 && terpilih === total;
+  semua.indeterminate = terpilih > 0 && terpilih < total;
+  if (total === 0) info.textContent = 'Tidak ada catatan untuk dipilih';
+  else if (terpilih === 0) info.textContent = 'Belum ada catatan dipilih';
+  else info.textContent = terpilih + ' catatan dipilih';
+  hapus.disabled = terpilih === 0;
+  batal.hidden = terpilih === 0;
 }
 
 /* ---------- Ringkasan anggaran bulan terpilih ---------- */

@@ -8,7 +8,7 @@ Situs live: https://kelola-uang-eta.vercel.app
 
 ## Fitur
 
-- Catat, ubah, dan hapus transaksi pemasukan atau pengeluaran.
+- Catat, ubah, dan hapus transaksi pemasukan atau pengeluaran, satu per satu atau beberapa sekaligus lewat centang baris.
 - Saldo besar dengan digit yang bergulir, plus ringkasan masuk dan keluar bulan ini.
 - Grafik aliran saldo dan tren enam bulan terakhir.
 - Anggaran per kategori dengan penanda saat mulai lewat anggaran.

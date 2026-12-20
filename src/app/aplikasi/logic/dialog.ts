@@ -64,11 +64,34 @@ export function bukaForm(t: Transaksi | null, salin?: boolean): void {
   $('f-jumlah').focus();
 }
 
-/* ---------- Dialog hapus transaksi ---------- */
+/* ---------- Dialog hapus transaksi (satu atau beberapa catatan) ---------- */
 export function bukaHapus(t: Transaksi): void {
-  data.hapusId = t.id;
-  $('hapus-detail').textContent = '"' + t.keterangan + '" (' + fmtRupiah.format(t.jumlah) + ', ' +
-    fmtTanggal.format(new Date(t.tanggal + 'T00:00:00')) + ') akan dihapus permanen.';
+  bukaHapusBanyak([t.id]);
+}
+
+export function bukaHapusBanyak(ids: string[]): void {
+  const unik: string[] = [];
+  ids.forEach(function (id) {
+    if (unik.indexOf(id) === -1) unik.push(id);
+  });
+  const daftar = data.transaksi.filter(function (t) { return unik.indexOf(t.id) !== -1; });
+  if (!daftar.length) return;
+  data.hapusIds = daftar.map(function (t) { return t.id; });
+  const judul = $('judul-hapus');
+  const detail = $('hapus-detail');
+  if (daftar.length === 1) {
+    const t = daftar[0];
+    judul.textContent = 'Hapus transaksi ini?';
+    detail.textContent = '"' + t.keterangan + '" (' + fmtRupiah.format(t.jumlah) + ', ' +
+      fmtTanggal.format(new Date(t.tanggal + 'T00:00:00')) + ') akan dihapus permanen.';
+  } else {
+    judul.textContent = 'Hapus ' + daftar.length + ' catatan?';
+    const contoh = daftar.slice(0, 3).map(function (t) {
+      return '"' + t.keterangan + '" (' + fmtRupiah.format(t.jumlah) + ')';
+    }).join(', ');
+    const sisa = daftar.length > 3 ? ', dan ' + (daftar.length - 3) + ' catatan lain' : '';
+    detail.textContent = contoh + sisa + ' akan dihapus permanen.';
+  }
   $<HTMLDialogElement>('dialog-hapus').showModal();
 }
 

@@ -7,9 +7,9 @@ import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, DAFTAR_AKUN, ty
 import { $, parseJumlah, uid, urutTerbaru, toast, syncAria, setReducedMotion, bacaReducedMotionSekarang, bersihkanTimer, fmtRupiah } from './util';
 import { dengar, lepasSemua } from './registry';
 import { aturNama, pasangSaldo } from './render-ringkasan';
-import { render, renderTampilan, bacaFilter, terapkanFilter } from './render';
+import { render, renderTampilan, bacaFilter, terapkanFilter, perbaruiPilihBar } from './render';
 import { renderKeuangan } from './render-keuangan';
-import { bukaForm, bukaHapus, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
+import { bukaForm, bukaHapus, bukaHapusBanyak, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
 import { initNavigasi, pindahLihat } from './navigasi';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
@@ -109,16 +109,26 @@ function bindFormTransaksi(): void {
 
 /* ---------- Dialog hapus transaksi ---------- */
 function bindDialogHapus(): void {
-  dengar($('btn-hapus-batal'), 'click', function () { $<HTMLDialogElement>('dialog-hapus').close(); });
+  dengar($('btn-hapus-batal'), 'click', function () {
+    data.hapusIds = [];
+    $<HTMLDialogElement>('dialog-hapus').close();
+  });
   dengar($('btn-hapus-ya'), 'click', function () {
-    const id = data.hapusId;
-    data.transaksi = data.transaksi.filter(function (t) { return t.id !== id; });
+    const ids = data.hapusIds.slice();
+    if (!ids.length) { $<HTMLDialogElement>('dialog-hapus').close(); return; }
+    const jumlah = data.transaksi.filter(function (t) { return ids.indexOf(t.id) !== -1; }).length;
+    data.transaksi = data.transaksi.filter(function (t) { return ids.indexOf(t.id) === -1; });
+    data.dipilih = data.dipilih.filter(function (id) { return ids.indexOf(id) === -1; });
+    data.hapusIds = [];
     if (simpanTransaksi()) render();
     $<HTMLDialogElement>('dialog-hapus').close();
-    toast('Catatan dihapus dari buku');
+    toast(jumlah > 1 ? jumlah + ' catatan dihapus dari buku' : 'Catatan dihapus dari buku');
   });
   dengar($<HTMLDialogElement>('dialog-hapus'), 'click', function (e) {
-    if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-hapus').close();
+    if (e.target === e.currentTarget) {
+      data.hapusIds = [];
+      $<HTMLDialogElement>('dialog-hapus').close();
+    }
   });
 }
 
@@ -479,6 +489,7 @@ function imporJSON(file: File): void {
       tulisDaftar(KUNCI_ASET, aset);
       tulisDaftar(KUNCI_UTANG, utang);
       data.barisTampil = BATAS_BARIS;
+      data.dipilih = [];
       render();
       toast('Data dipulihkan: ' + bersih.length + ' catatan');
     } catch {
@@ -516,6 +527,39 @@ function bindFilter(): void {
     if (aksi === 'ubah') bukaForm(t);
     else if (aksi === 'salin') bukaForm(t, true);
     else bukaHapus(t);
+  });
+
+  dengar($('tabel-body'), 'change', function (e) {
+    const target = e.target as HTMLInputElement;
+    if (!target || target.type !== 'checkbox' || !target.classList.contains('pilih-catatan')) return;
+    const id = target.getAttribute('data-pilih') || '';
+    if (!id) return;
+    const posisi = data.dipilih.indexOf(id);
+    if (target.checked && posisi === -1) data.dipilih.push(id);
+    else if (!target.checked && posisi !== -1) data.dipilih.splice(posisi, 1);
+    perbaruiPilihBar();
+  });
+
+  dengar($<HTMLInputElement>('pilih-semua'), 'change', function () {
+    const semua = $<HTMLInputElement>('pilih-semua');
+    data.dipilih = [];
+    if (semua.checked) {
+      document.querySelectorAll<HTMLInputElement>('#tabel-body .pilih-catatan').forEach(function (k) {
+        const id = k.getAttribute('data-pilih') || '';
+        if (id && data.dipilih.indexOf(id) === -1) data.dipilih.push(id);
+      });
+    }
+    perbaruiPilihBar();
+  });
+
+  dengar($('btn-batal-pilih'), 'click', function () {
+    data.dipilih = [];
+    perbaruiPilihBar();
+  });
+
+  dengar($('btn-hapus-terpilih'), 'click', function () {
+    if (!data.dipilih.length) return;
+    bukaHapusBanyak(data.dipilih.slice());
   });
 
   bindCsv();

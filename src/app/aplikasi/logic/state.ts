@@ -12,7 +12,8 @@ export const data = {
   daftarAset: [] as Aset[],
   daftarUtang: [] as Utang[],
   editId: null as string | null,
-  hapusId: null as string | null,
+  hapusIds: [] as string[],
+  dipilih: [] as string[],
   barisBaruId: null as string | null,
   barisTampil: 25,
   ubahTujuanId: null as string | null,
@@ -153,7 +154,8 @@ export function muatSemua(): void {
   data.daftarAset = bacaDaftar<Aset>(KUNCI_ASET);
   data.daftarUtang = bacaDaftar<Utang>(KUNCI_UTANG);
   data.editId = null;
-  data.hapusId = null;
+  data.hapusIds = [];
+  data.dipilih = [];
   data.barisBaruId = null;
   data.barisTampil = BATAS_BARIS;
   data.ubahTujuanId = null;

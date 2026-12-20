@@ -582,6 +582,18 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               </div>
             </search>
 
+            <div className="pilih-bar" role="group" aria-label="Pilih catatan untuk dihapus">
+              <label className="pilih-semua" htmlFor="pilih-semua">
+                <input type="checkbox" id="pilih-semua" />
+                <span>Pilih semua yang tampil</span>
+              </label>
+              <span id="pilih-info" className="pilih-info" aria-live="polite">Belum ada catatan dipilih</span>
+              <div className="pilih-aksi">
+                <button type="button" id="btn-batal-pilih" className="btn-ghost" hidden>Batal pilih</button>
+                <button type="button" id="btn-hapus-terpilih" className="btn-ghost btn-danger" disabled>Hapus terpilih</button>
+              </div>
+            </div>
+
             <div className="table-wrapper" role="region" aria-labelledby="tabel-caption" tabIndex={0}>
               <table>
                 <caption id="tabel-caption">Daftar transaksi keuangan Anda</caption>

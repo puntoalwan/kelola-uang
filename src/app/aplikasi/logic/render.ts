@@ -6,7 +6,7 @@ import { renderTabel, renderKategori } from './render-panel';
 import { renderTujuan, renderKekayaan, renderKesehatan, renderRingkasanTujuan } from './render-keuangan';
 
 export { bacaFilter, terapkanFilter, isiPilihanBulan } from './render-ringkasan';
-export { renderTabel } from './render-panel';
+export { renderTabel, perbaruiPilihBar } from './render-panel';
 
 function tampilanAktif(): string {
   const el = document.querySelector<HTMLElement>('.lihat:not([hidden])');

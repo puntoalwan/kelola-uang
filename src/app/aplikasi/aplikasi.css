@@ -1374,6 +1374,40 @@
   .row-actions { gap: 0.4rem; }
   .btn-aksi { font-size: 0.78rem; min-block-size: 44px; padding: 0.25rem 0.55rem; }
 
+  /* ---- Pilih banyak catatan (hapus massal) ---- */
+  .pilih-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem;
+    margin-block-end: 0.85rem; padding-block-end: 0.55rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .pilih-semua, .pilih-baris {
+    display: inline-flex; align-items: flex-start; gap: 0.55rem;
+    font-family: var(--f-text); font-size: 0.82rem; font-weight: 600;
+    letter-spacing: 0; line-height: 1.35;
+    cursor: pointer; min-block-size: 44px;
+  }
+  .pilih-semua { align-items: center; }
+  .pilih-baris { padding-block: 0.3rem; }
+  .pilih-baris span { overflow-wrap: anywhere; }
+  .pilih-semua input[type="checkbox"], .pilih-baris input[type="checkbox"] {
+    accent-color: var(--ink);
+    inline-size: 1.15rem; block-size: 1.15rem;
+    min-inline-size: 1.15rem; min-block-size: 0;
+    margin: 0.1rem 0 0; padding: 0; flex: none; cursor: pointer;
+  }
+  .pilih-semua input[type="checkbox"] { margin: 0; }
+  .pilih-info {
+    flex: 1 1 9rem; min-inline-size: 0;
+    font-family: var(--f-text); font-size: 0.76rem; color: var(--muted);
+  }
+  .pilih-aksi { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-inline-start: auto; }
+  .pilih-aksi button { min-block-size: 44px; padding-inline: 0.6rem; font-size: 0.8rem; }
+  .pilih-aksi .btn-danger { color: var(--red); }
+  tbody tr.dipilih th, tbody tr.dipilih td,
+  tbody tr.dipilih:not(.hari):hover th, tbody tr.dipilih:not(.hari):hover td {
+    background: color-mix(in srgb, var(--accent-soft) 75%, transparent);
+  }
+
   /* ---- Atribut hidden selalu menang atas display layout ---- */
   [hidden] { display: none !important; }
 
