@@ -1,6 +1,6 @@
 # Kelola Uang
 
-Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan — semuanya tersimpan di browser Anda sendiri, tanpa akun dan tanpa server aplikasi.
+Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan — tersimpan di akun Anda dan sinkron antar perangkat.
 
 Situs live: https://kelola-uang-eta.vercel.app
 
@@ -16,21 +16,36 @@ Situs live: https://kelola-uang-eta.vercel.app
 - Aset, utang, kekayaan bersih, dan skor kesehatan finansial.
 - Unduh transaksi terfilter sebagai CSV ber-BOM (pemisah titik koma, langsung rapi di Excel).
 - Filter bulan, jenis transaksi, dan pencarian keterangan dengan pembaruan otomatis.
-- Mode gelap mengikuti pengaturan sistem, bisa dipasang sebagai PWA, dan tetap terbuka lewat internet mati.
+- Akun email + password, verifikasi email dan reset password memakai kode OTP 6 digit.
+- Data keuangan tersimpan di database Supabase per pengguna (Row Level Security) dan sinkron antar perangkat; data lokal di browser otomatis dimigrasikan saat login pertama.
+- Mode gelap mengikuti pengaturan sistem atau tombol di header, tersimpan otomatis.
 
 ## Teknologi
 
 React 19 dan Next.js 16 (App Router) dengan TypeScript. Tampilan memakai CSS murni tanpa framework, mengikuti palet dan komponen yang didokumentasikan di `DESIGN.md`. Font Inter (variabel 400–800) di-host sendiri sebagai berkas WOFF2, bukan dimuat dari CDN.
 
-Situs bisa dipasang sebagai PWA dengan service worker sederhana untuk akses offline. Tidak ada backend dan tidak ada database: seluruh data aplikasi tersimpan di `localStorage` browser.
+Situs bisa dipasang sebagai PWA dengan service worker sederhana. Autentikasi dan database memakai Supabase (`@supabase/supabase-js`): tabel `user_data` menyimpan satu paket JSON per pengguna dengan RLS `auth.uid() = user_id`. Browser tetap menyimpan salinan di `localStorage` untuk akses offline saat koneksi terputus dan sinkron saat aplikasi dipakai.
 
 ## Struktur proyek
 
 - `src/app` — halaman dan route (App Router); beranda ada di `page.tsx`.
 - `src/components` — komponen kecil yang dipakai lintas halaman.
-- `src/app/aplikasi/logic` — logika aplikasi: perhitungan saldo, anggaran, skor kesehatan finansial, dan penyusunan CSV.
+- `src/app/aplikasi/logic` — logika aplikasi: perhitungan saldo, anggaran, skor kesehatan finansial, penyusunan CSV, dan sinkronisasi Supabase.
+- `src/app/aplikasi/auth-panel.tsx` — formulir masuk, daftar, verifikasi OTP, dan reset password.
+- `src/lib/supabase.ts` — klien Supabase browser.
+- `supabase/schema.sql` — tabel `user_data` + kebijakan RLS.
+- `supabase/email-templates.md` — template email OTP untuk dashboard Supabase.
 
 ## Menjalankan secara lokal
+
+Buat `.env.local` berisi:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable/anon key>
+```
+
+Lalu jalankan `supabase/schema.sql` di SQL Editor Supabase dan atur template email OTP sesuai `supabase/email-templates.md`.
 
 ```bash
 npm install && npm run dev
@@ -46,7 +61,7 @@ npm run build
 
 ## Privasi
 
-Tidak ada akun, tidak ada iklan, dan tidak ada pelacak. Transaksi, anggaran, tujuan, aset, dan utang Anda hanya ada di `localStorage` perangkat ini dan tidak pernah dikirim ke server mana pun. Mencadangkan data cukup lewat tombol Unduh CSV di aplikasi.
+Tidak ada iklan dan tidak ada pelacak. Email dipakai untuk autentikasi; data keuangan disimpan di akun Anda pada database Supabase dan di-cache di `localStorage` perangkat. Data tidak dijual dan tidak dipakai untuk profil iklan. Mencadangkan data bisa lewat tombol Unduh CSV atau Backup JSON di aplikasi.
 
 ## Lisensi
 

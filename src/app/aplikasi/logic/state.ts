@@ -2,6 +2,7 @@
 
 import { STORAGE_KEY, BUDGET_KEY, KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KUNCI_TARGET_LAMA, type Transaksi, type Anggaran, type Tujuan, type Aset, type Utang } from './tipe';
 import { uid, toast } from './util';
+import { jadwalkanSinkron } from './sinkron';
 
 /* ---------- Data yang bisa berubah ---------- */
 export const data = {
@@ -64,6 +65,7 @@ export function load(): void {
 export function simpanTransaksi(): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data.transaksi));
+    jadwalkanSinkron();
     return true;
   } catch {
     toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir');
@@ -78,8 +80,11 @@ export function bacaDaftar<T>(kunci: string): T[] {
 }
 
 export function tulisDaftar(kunci: string, isi: unknown): boolean {
-  try { localStorage.setItem(kunci, JSON.stringify(isi)); return true; }
-  catch {
+  try {
+    localStorage.setItem(kunci, JSON.stringify(isi));
+    jadwalkanSinkron();
+    return true;
+  } catch {
     toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir');
     return false;
   }
@@ -94,6 +99,7 @@ export function loadAnggaran(): void {
 export function simpanAnggaran(anggaran: Anggaran): boolean {
   try {
     localStorage.setItem(BUDGET_KEY, JSON.stringify(anggaran));
+    jadwalkanSinkron();
     return true;
   } catch {
     toast('Gagal menyimpan anggaran: penyimpanan browser diblokir');

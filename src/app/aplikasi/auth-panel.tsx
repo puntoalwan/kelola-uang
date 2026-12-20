@@ -1,0 +1,471 @@
+'use client';
+
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
+import { tandaiResetSandi } from '@/lib/auth-flow';
+
+type Tahap = 'masuk' | 'daftar' | 'verifikasi' | 'lupa' | 'reset';
+
+interface Props {
+  onSelesai: (sesi: Session) => void;
+}
+
+function pesanError(error: { message?: string; code?: string } | null | undefined): string {
+  const m = (error?.message || '').toLowerCase();
+  const code = error?.code || '';
+  if (m.includes('invalid login credentials')) return 'Email atau password salah.';
+  if (m.includes('email not confirmed')) return 'Email belum dikonfirmasi. Masukkan kode OTP yang dikirim ke email Anda.';
+  if (m.includes('user already registered') || m.includes('already been registered'))
+    return 'Email ini sudah terdaftar. Silakan masuk atau gunakan lupa password.';
+  if (m.includes('password should be at least') || code === 'weak_password')
+    return 'Password terlalu lemah. Gunakan minimal 8 karakter.';
+  if (
+    m.includes('invalid token') ||
+    m.includes('token has expired') ||
+    m.includes('otp') ||
+    m.includes('invalid confirmation')
+  )
+    return 'Kode OTP salah atau sudah kedaluwarsa. Minta kode baru bila perlu.';
+  if (m.includes('rate limit') || code.startsWith('over_'))
+    return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+  if (m.includes('invalid email') || m.includes('unable to validate email'))
+    return 'Format email tidak valid.';
+  if (m.includes('failed to fetch') || m.includes('network'))
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.';
+  return error?.message || 'Terjadi kesalahan. Coba lagi.';
+}
+
+export default function AuthPanel({ onSelesai }: Props) {
+  const [tahap, setTahap] = useState<Tahap>('masuk');
+  const [sibuk, setSibuk] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+
+  const [email, setEmail] = useState('');
+  const [sandi, setSandi] = useState('');
+
+  const [emailDaftar, setEmailDaftar] = useState('');
+  const [sandiDaftar, setSandiDaftar] = useState('');
+  const [sandiDaftarUlang, setSandiDaftarUlang] = useState('');
+
+  const [emailVerifikasi, setEmailVerifikasi] = useState('');
+  const [otpDaftar, setOtpDaftar] = useState('');
+
+  const [emailLupa, setEmailLupa] = useState('');
+  const [emailReset, setEmailReset] = useState('');
+  const [otpReset, setOtpReset] = useState('');
+  const [sandiReset, setSandiReset] = useState('');
+  const [sandiResetUlang, setSandiResetUlang] = useState('');
+
+  function pindah(t: Tahap): void {
+    setTahap(t);
+    setError('');
+    setInfo('');
+  }
+
+  async function masuk(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    if (!supabase) {
+      setError('Login belum dikonfigurasi. Hubungi pengelola situs.');
+      return;
+    }
+    setSibuk(true);
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: sandi,
+    });
+    setSibuk(false);
+    if (err) {
+      if ((err.message || '').toLowerCase().includes('email not confirmed')) {
+        setEmailVerifikasi(email.trim());
+        pindah('verifikasi');
+        void supabase.auth.resend({ type: 'signup', email: email.trim() });
+        setInfo('Kode OTP baru sudah dikirim ke ' + email.trim() + '.');
+        return;
+      }
+      setError(pesanError(err));
+    }
+  }
+
+  async function daftar(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    if (!supabase) {
+      setError('Login belum dikonfigurasi. Hubungi pengelola situs.');
+      return;
+    }
+    if (sandiDaftar.length < 8) {
+      setError('Password minimal 8 karakter.');
+      return;
+    }
+    if (sandiDaftar !== sandiDaftarUlang) {
+      setError('Konfirmasi password belum sama.');
+      return;
+    }
+    setSibuk(true);
+    const surel = emailDaftar.trim();
+    const { data, error: err } = await supabase.auth.signUp({ email: surel, password: sandiDaftar });
+    setSibuk(false);
+    if (err) {
+      setError(pesanError(err));
+      return;
+    }
+    if (data.session) {
+      // Konfirmasi email nonaktif di Supabase: langsung masuk.
+      return;
+    }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      // Supabase menyamarkan email yang sudah terdaftar demi keamanan.
+      setError('Email ini sudah terdaftar. Silakan masuk atau gunakan lupa password.');
+      return;
+    }
+    setEmailVerifikasi(surel);
+    setOtpDaftar('');
+    setTahap('verifikasi');
+    setInfo('Kode OTP 6 digit sudah dikirim ke ' + surel + '.');
+  }
+
+  async function verifikasiDaftar(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    setError('');
+    if (!supabase) return;
+    setSibuk(true);
+    const { error: err } = await supabase.auth.verifyOtp({
+      email: emailVerifikasi,
+      token: otpDaftar.trim(),
+      type: 'signup',
+    });
+    setSibuk(false);
+    if (err) setError(pesanError(err));
+  }
+
+  async function kirimUlangDaftar(): Promise<void> {
+    if (!supabase) return;
+    setError('');
+    setSibuk(true);
+    const { error: err } = await supabase.auth.resend({ type: 'signup', email: emailVerifikasi });
+    setSibuk(false);
+    if (err) setError(pesanError(err));
+    else setInfo('Kode OTP baru sudah dikirim ke ' + emailVerifikasi + '.');
+  }
+
+  async function lupa(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    if (!supabase) return;
+    setSibuk(true);
+    const surel = emailLupa.trim();
+    const { error: err } = await supabase.auth.resetPasswordForEmail(surel);
+    setSibuk(false);
+    if (err) {
+      setError(pesanError(err));
+      return;
+    }
+    setEmailReset(surel);
+    setOtpReset('');
+    setSandiReset('');
+    setSandiResetUlang('');
+    setTahap('reset');
+    setInfo('Jika email terdaftar, kode OTP 6 digit sudah dikirim ke ' + surel + '.');
+  }
+
+  async function reset(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    if (!supabase) return;
+    if (sandiReset.length < 8) {
+      setError('Password baru minimal 8 karakter.');
+      return;
+    }
+    if (sandiReset !== sandiResetUlang) {
+      setError('Konfirmasi password baru belum sama.');
+      return;
+    }
+    setSibuk(true);
+    tandaiResetSandi(true);
+    try {
+      const { data, error: err } = await supabase.auth.verifyOtp({
+        email: emailReset,
+        token: otpReset.trim(),
+        type: 'recovery',
+      });
+      if (err || !data.session) {
+        setError(pesanError(err));
+        return;
+      }
+      const { error: errUpdate } = await supabase.auth.updateUser({ password: sandiReset });
+      if (errUpdate) {
+        await supabase.auth.signOut();
+        setError(pesanError(errUpdate));
+        return;
+      }
+      tandaiResetSandi(false);
+      onSelesai(data.session);
+    } catch {
+      setError('Gagal mengubah password. Periksa koneksi lalu coba lagi.');
+    } finally {
+      tandaiResetSandi(false);
+      setSibuk(false);
+    }
+  }
+
+  return (
+    <main id="konten-utama" className="wrap auth-wrap">
+      <section className="auth-kartu" aria-labelledby="auth-judul">
+        <p className="auth-label">Akun Kelola Uang</p>
+        <h2 id="auth-judul" className="auth-judul">
+          {tahap === 'masuk' && 'Masuk ke buku Anda'}
+          {tahap === 'daftar' && 'Buat akun baru'}
+          {tahap === 'verifikasi' && 'Konfirmasi email'}
+          {tahap === 'lupa' && 'Lupa password'}
+          {tahap === 'reset' && 'Atur password baru'}
+        </h2>
+        <p className="muted auth-sub">
+          {tahap === 'masuk' && 'Data keuangan tersimpan di akun Anda dan sinkron antar perangkat.'}
+          {tahap === 'daftar' && 'Cukup email dan password. Kode verifikasi dikirim ke email Anda.'}
+          {tahap === 'verifikasi' && 'Masukkan kode OTP 6 digit dari email ' + emailVerifikasi + '.'}
+          {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
+          {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
+        </p>
+
+        <div className="auth-pesan" role="alert" aria-live="assertive">
+          {error && <p className="auth-error">{error}</p>}
+        </div>
+        <div className="auth-pesan" role="status" aria-live="polite">
+          {info && <p className="auth-info">{info}</p>}
+        </div>
+
+        {tahap === 'masuk' && (
+          <form onSubmit={masuk} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-email">Email</label>
+              <input
+                id="auth-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="nama@gmail.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="auth-sandi">Password</label>
+              <input
+                id="auth-sandi"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={sandi}
+                onChange={(e) => setSandi(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+              {sibuk ? 'Memproses…' : 'Masuk'}
+            </button>
+            <div className="auth-tautan">
+              <button type="button" className="btn-link" onClick={() => pindah('daftar')}>
+                Daftar akun baru
+              </button>
+              <button type="button" className="btn-link" onClick={() => pindah('lupa')}>
+                Lupa password?
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tahap === 'daftar' && (
+          <form onSubmit={daftar} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-email-daftar">Email</label>
+              <input
+                id="auth-email-daftar"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="nama@gmail.com"
+                required
+                value={emailDaftar}
+                onChange={(e) => setEmailDaftar(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="auth-sandi-daftar">Password</label>
+              <span className="hint">Minimal 8 karakter.</span>
+              <input
+                id="auth-sandi-daftar"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={sandiDaftar}
+                onChange={(e) => setSandiDaftar(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="auth-sandi-daftar-ulang">Ulangi password</label>
+              <input
+                id="auth-sandi-daftar-ulang"
+                name="password-ulang"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={sandiDaftarUlang}
+                onChange={(e) => setSandiDaftarUlang(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+              {sibuk ? 'Memproses…' : 'Daftar dan kirim OTP'}
+            </button>
+            <div className="auth-tautan">
+              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+                Sudah punya akun? Masuk
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tahap === 'verifikasi' && (
+          <form onSubmit={verifikasiDaftar} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-otp-daftar">Kode OTP</label>
+              <input
+                id="auth-otp-daftar"
+                name="otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="6 digit"
+                required
+                value={otpDaftar}
+                onChange={(e) => setOtpDaftar(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              />
+            </div>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+              {sibuk ? 'Memverifikasi…' : 'Verifikasi email'}
+            </button>
+            <div className="auth-tautan">
+              <button type="button" className="btn-link" onClick={kirimUlangDaftar} disabled={sibuk}>
+                Kirim ulang kode
+              </button>
+              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+                Kembali ke masuk
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tahap === 'lupa' && (
+          <form onSubmit={lupa} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-email-lupa">Email terdaftar</label>
+              <input
+                id="auth-email-lupa"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="nama@gmail.com"
+                required
+                value={emailLupa}
+                onChange={(e) => setEmailLupa(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+              {sibuk ? 'Mengirim…' : 'Kirim kode OTP'}
+            </button>
+            <div className="auth-tautan">
+              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+                Kembali ke masuk
+              </button>
+            </div>
+          </form>
+        )}
+
+        {tahap === 'reset' && (
+          <form onSubmit={reset} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-otp-reset">Kode OTP</label>
+              <input
+                id="auth-otp-reset"
+                name="otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="6 digit"
+                required
+                value={otpReset}
+                onChange={(e) => setOtpReset(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="auth-sandi-reset">Password baru</label>
+              <span className="hint">Minimal 8 karakter.</span>
+              <input
+                id="auth-sandi-reset"
+                name="password-baru"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={sandiReset}
+                onChange={(e) => setSandiReset(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="auth-sandi-reset-ulang">Ulangi password baru</label>
+              <input
+                id="auth-sandi-reset-ulang"
+                name="password-baru-ulang"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={sandiResetUlang}
+                onChange={(e) => setSandiResetUlang(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+              {sibuk ? 'Menyimpan…' : 'Simpan password baru'}
+            </button>
+            <div className="auth-tautan">
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => {
+                  setEmailLupa(emailReset);
+                  pindah('lupa');
+                }}
+              >
+                Kirim ulang kode OTP
+              </button>
+              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+                Kembali ke masuk
+              </button>
+            </div>
+          </form>
+        )}
+
+        <p className="auth-kaki muted">
+          Dengan masuk, Anda menyetujui{' '}
+          <a href="/syarat">Ketentuan Layanan</a> dan{' '}
+          <a href="/privasi">Kebijakan Privasi</a>.
+        </p>
+      </section>
+    </main>
+  );
+}

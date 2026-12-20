@@ -6,7 +6,7 @@ import "../legal.css";
 export const metadata: Metadata = {
   title: "Ketentuan Layanan",
   description:
-    "Ketentuan Layanan Kelola Uang: layanan gratis untuk pencatatan keuangan pribadi, data tersimpan di browser, dan tanggung jawab pengguna atas cadangan.",
+    "Ketentuan Layanan Kelola Uang: layanan gratis untuk pencatatan keuangan pribadi dengan akun, data tersimpan di akun dan sinkron antar perangkat.",
 };
 
 export default function HalamanSyarat() {
@@ -24,20 +24,28 @@ export default function HalamanSyarat() {
       </header>
       <main className="wrap">
         <h1>Ketentuan Layanan</h1>
-        <p className="diperbarui">Terakhir diperbarui: 18 Desember 2026</p>
+        <p className="diperbarui">Terakhir diperbarui: 20 Desember 2026</p>
         <p>Dengan memakai Kelola Uang, Anda menyetujui ketentuan di halaman ini. Ketentuan ditulis singkat agar mudah dipahami.</p>
 
         <h2>Layanan</h2>
-        <p>Kelola Uang adalah aplikasi web gratis untuk mencatat pemasukan, pengeluaran, anggaran, tujuan tabungan, aset, dan utang pribadi. Tidak ada akun dan tidak ada biaya langganan.</p>
+        <p>Kelola Uang adalah aplikasi web gratis untuk mencatat pemasukan, pengeluaran, anggaran, tujuan tabungan, aset, dan utang pribadi. Akun diperlukan untuk menyimpan dan menyinkronkan data; tidak ada biaya langganan.</p>
+
+        <h2>Akun dan keamanan</h2>
+        <ul>
+          <li>Anda bertanggung jawab menjaga kerahasiaan password dan kode OTP email Anda.</li>
+          <li>Gunakan alamat email yang Anda kuasai agar bisa menerima kode verifikasi dan reset password.</li>
+          <li>Segera ganti password melalui menu lupa password bila menduga akun Anda diakses orang lain.</li>
+        </ul>
 
         <h2>Informasi keuangan</h2>
         <p>Angka, skor kesehatan finansial, dan saran di aplikasi dihitung dari data yang Anda masukkan. Hasilnya bersifat informasi umum untuk membantu mencatat kebiasaan keuangan, bukan nasihat keuangan, investasi, pajak, atau hukum yang disesuaikan dengan keadaan Anda.</p>
 
         <h2>Data dan cadangan</h2>
         <ul>
-          <li>Data disimpan di <code>localStorage</code> browser pada perangkat Anda. Pengelola Kelola Uang tidak menyimpan salinan data tersebut.</li>
-          <li>Data dapat hilang bila Anda membersihkan data situs di browser, memakai mode privat, berganti perangkat, atau mengalami kerusakan perangkat.</li>
-          <li>Gunakan tombol Unduh CSV secara berkala untuk menyimpan cadangan transaksi Anda.</li>
+          <li>Data keuangan disimpan di akun Anda di database Supabase dan disinkronkan ke browser yang Anda pakai.</li>
+          <li>Akses internet diperlukan untuk masuk dan sinkronisasi; salinan lokal di browser dapat dipakai saat koneksi terputus sementara.</li>
+          <li>Anda dapat mengunduh data lewat tombol Unduh CSV atau Backup JSON. Simpan cadangan berkala untuk berjaga-jaga.</li>
+          <li>Untuk menghapus akun beserta seluruh datanya, hubungi pengelola lewat issue GitHub.</li>
         </ul>
 
         <h2>Penggunaan yang wajar</h2>

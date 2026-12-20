@@ -14,7 +14,7 @@ const jsonLd = JSON.stringify({
   operatingSystem: "Web",
   inLanguage: "id",
   description:
-    "Buku tabungan digital untuk mencatat pemasukan dan pengeluaran harian. Data tersimpan di browser pengguna.",
+    "Buku tabungan digital untuk mencatat pemasukan dan pengeluaran harian. Data tersimpan di akun pengguna dan sinkron antar perangkat.",
 });
 
 export default function Beranda() {
@@ -52,7 +52,7 @@ export default function Beranda() {
             </h1>
             <p className="sub">
               Catat pemasukan, pengeluaran, anggaran, dan tujuan tabungan
-              langsung di browser Anda tanpa akun, server, atau iklan.
+              dengan akun yang sinkron antar perangkat. Gratis, tanpa iklan.
             </p>
             <div className="hero-cta">
               <Link className="btn-stamp" href="/aplikasi">
@@ -69,8 +69,8 @@ export default function Beranda() {
         </section>
 
         <ul className="janji" aria-label="Ketentuan produk">
-          <li>Gratis, tanpa akun</li>
-          <li>Data tinggal di browser ini</li>
+          <li>Gratis, dengan akun</li>
+          <li>Sinkron antar perangkat</li>
           <li>Tanpa iklan dan pelacak</li>
         </ul>
 
@@ -163,7 +163,8 @@ export default function Beranda() {
         <section id="langkah" aria-labelledby="langkah-judul">
           <h2 id="langkah-judul">Tiga langkah pertama</h2>
           <p className="lead">
-            Tanpa pendaftaran dan tanpa tutorial. Buku langsung siap ditulis.
+            Daftar dengan email dan kode OTP, lalu buku langsung siap ditulis
+            dan sinkron antar perangkat.
           </p>
           <ol className="langkah-list">
             <li className="langkah">
@@ -171,10 +172,10 @@ export default function Beranda() {
                 1
               </span>
               <div>
-                <strong>Buka di browser</strong>
+                <strong>Buat akun dan masuk</strong>
                 <span>
-                  Di ponsel maupun komputer, tanpa memasang apa pun. Aplikasi
-                  juga bisa dipasang sebagai PWA.
+                  Daftar memakai email dan password, verifikasi kode OTP. Bisa
+                  juga dipasang sebagai PWA.
                 </span>
               </div>
             </li>
@@ -218,9 +219,9 @@ export default function Beranda() {
             <details>
               <summary>Ke mana data saya disimpan?</summary>
               <p>
-                Di penyimpanan lokal browser pada perangkat Anda. Tidak ada
-                server, tidak ada akun, dan tidak ada data yang dikirim ke mana
-                pun.
+                Di akun Anda: data keuangan tersimpan di database Supabase dan
+                disinkronkan antar perangkat. Browser juga menyimpan salinan
+                lokal agar aplikasi tetap ringan.
               </p>
             </details>
             <details>
@@ -235,15 +236,18 @@ export default function Beranda() {
                 Bagaimana cara memindahkan atau mencadangkan data?
               </summary>
               <p>
-                Unduh CSV dari Buku Transaksi dengan filter yang Anda inginkan,
-                lalu olah di Excel atau Google Sheets.
+                Masuk dengan akun yang sama di perangkat lain dan data akan
+                tersinkron otomatis. Anda juga bisa mengunduh CSV atau backup
+                JSON dari aplikasi, lalu mengolahnya di Excel atau Google
+                Sheets.
               </p>
             </details>
             <details>
               <summary>Bagaimana cara menghapus data?</summary>
               <p>
-                Hapus transaksi satuan di aplikasi, atau bersihkan data situs
-                ini dari pengaturan browser. Tidak ada salinan di server.
+                Hapus transaksi satuan di aplikasi, atau keluar dari akun.
+                Untuk menghapus akun beserta seluruh datanya, hubungi pengelola
+                lewat issue GitHub.
               </p>
             </details>
           </div>
@@ -256,8 +260,8 @@ export default function Beranda() {
                 Halaman pertama buku Anda masih kosong
               </h2>
               <p>
-                Mulai dari satu catatan hari ini. Data langsung tersimpan di
-                browser Anda.
+                Mulai dari satu catatan hari ini. Data tersimpan di akun Anda
+                dan sinkron antar perangkat.
               </p>
             </div>
             <Link className="btn-stamp" href="/aplikasi">
@@ -280,8 +284,8 @@ export default function Beranda() {
             </a>
           </nav>
           <p>
-            Kelola Uang, buku tabungan digital. Data tersimpan di browser dan
-            tidak dikirim ke mana pun.
+            Kelola Uang, buku tabungan digital. Data tersimpan di akun Anda dan
+            sinkron antar perangkat.
           </p>
           <p>Huruf: Inter (400–800), disajikan dari situs ini.</p>
         </div>

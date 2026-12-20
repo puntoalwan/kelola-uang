@@ -12,15 +12,15 @@ const skripTema =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Kelola Uang, buku tabungan digital tanpa akun",
+    default: "Kelola Uang, buku tabungan digital dengan sinkronisasi akun",
     template: "%s | Kelola Uang",
   },
   description:
-    "Kelola Uang mencatat pemasukan dan pengeluaran di browser Anda: saldo, anggaran per kategori, tujuan tabungan, dan riwayat transaksi. Gratis, tanpa akun, data tidak dikirim ke server.",
+    "Kelola Uang mencatat pemasukan dan pengeluaran: saldo, anggaran per kategori, tujuan tabungan, dan riwayat transaksi. Data tersimpan di akun Anda dan sinkron antar perangkat. Gratis, tanpa iklan dan pelacak.",
   openGraph: {
-    title: "Kelola Uang, buku tabungan digital tanpa akun",
+    title: "Kelola Uang, buku tabungan digital dengan sinkronisasi akun",
     description:
-      "Catat pemasukan dan pengeluaran, atur anggaran, dan lihat sisa uang hari ini. Data tersimpan di perangkat Anda.",
+      "Catat pemasukan dan pengeluaran, atur anggaran, dan lihat sisa uang hari ini. Data tersimpan di akun Anda dan sinkron antar perangkat.",
     type: "website",
     locale: "id_ID",
     siteName: "Kelola Uang",

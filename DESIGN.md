@@ -157,3 +157,19 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Pada layar ≤420 px (≤360 px untuk halaman legal) jarak dan ukuran teks header dirapatkan agar brand,
   tombol tema, dan CTA tetap muat dalam satu baris; ≤340 px dirapatkan sekali lagi untuk layar 320 px.
 
+## Revisi: akun + sinkronisasi cloud (Des 2026)
+- `/aplikasi` kini berpagar login email + password. Tanpa sesi, tampil kartu `.auth-kartu` (masuk, daftar,
+  verifikasi OTP signup, lupa password, reset dengan OTP recovery + password baru). Header auth memakai
+  brand + tombol tema yang sama; tombol `.btn-stamp` untuk aksi utama, tautan `.btn-link` untuk pindah tahap.
+- Supabase Auth untuk akun; tabel `public.user_data` (`user_id uuid` PK, `data jsonb`, `updated_at`) dengan RLS
+  `auth.uid() = user_id`. Satu baris per pengguna menyimpan paket `{ transaksi, anggaran, tujuan, aset, utang }`.
+  Aplikasi hanya memakai publishable/anon key.
+- Saat login pertama tanpa data cloud, isi `localStorage` yang ada otomatis diunggah; saat ada data cloud,
+  snapshot cloud menimpa cache lokal. Setiap perubahan lokal (transaksi, anggaran, tujuan, aset, utang)
+  di-debounce ~300 ms lalu di-upsert. Saat keluar, perubahan terakhir di-flush dan cache lokal dibersihkan
+  agar akun lain di perangkat yang sama tidak mewarisi data. Kunci `kelola-uang-pemilik` menjaga migrasi.
+- Halaman aplikasi menampilkan bar akun tipis (email + tombol Keluar) di atas konten; header tetap muat satu
+  baris di layar sempit karena tidak menambah tombol di header.
+- Teks produk, metadata, manifest, Kebijakan Privasi, dan Ketentuan Layanan diperbarui: data kini tersimpan di
+  akun (Supabase) dan sinkron antar perangkat; OTP dikirim lewat email (template `{{ .Token }}`).
+

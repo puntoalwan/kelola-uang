@@ -6,7 +6,7 @@ import "../legal.css";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Kebijakan Privasi Kelola Uang: data keuangan Anda tersimpan di browser sendiri, tanpa akun, tanpa iklan, dan tanpa pelacak.",
+    "Kebijakan Privasi Kelola Uang: data keuangan tersimpan di akun Anda di Supabase, sinkron antar perangkat, tanpa iklan dan tanpa pelacak.",
 };
 
 export default function HalamanPrivasi() {
@@ -24,38 +24,50 @@ export default function HalamanPrivasi() {
       </header>
       <main className="wrap">
         <h1>Kebijakan Privasi</h1>
-        <p className="diperbarui">Terakhir diperbarui: 18 Desember 2026</p>
-        <p>Kelola Uang dibuat agar Anda bisa mencatat keuangan tanpa membuat akun. Halaman ini menjelaskan data apa yang tersimpan di perangkat Anda, apa yang tidak dikumpulkan, dan cara menghapusnya.</p>
+        <p className="diperbarui">Terakhir diperbarui: 20 Desember 2026</p>
+        <p>Kelola Uang memakai akun agar data keuangan Anda bisa disimpan dan disinkronkan antar perangkat. Halaman ini menjelaskan data apa yang disimpan, di mana, dan cara menghapusnya.</p>
 
-        <h2>Data yang tersimpan di perangkat</h2>
-        <p>Aplikasi menyimpan data berikut di <code>localStorage</code> browser pada perangkat Anda:</p>
+        <h2>Data akun</h2>
         <ul>
-          <li>Transaksi: tanggal, jenis, jumlah, keterangan, dan kategori.</li>
+          <li>Alamat email yang Anda daftarkan dan gunakan untuk masuk.</li>
+          <li>Password yang di-hash oleh layanan autentikasi; pengelola tidak dapat membaca password asli Anda.</li>
+          <li>Token sesi login yang disimpan di browser agar Anda tetap masuk.</li>
+          <li>Kode OTP yang dikirim ke email untuk verifikasi akun dan reset password.</li>
+        </ul>
+
+        <h2>Data keuangan</h2>
+        <p>Setelah Anda masuk, data berikut disimpan di database akun Anda pada Supabase dan disinkronkan ke browser:</p>
+        <ul>
+          <li>Transaksi: tanggal, jenis, jumlah, keterangan, kategori, dan akun sumber dana/tujuan transfer.</li>
           <li>Anggaran bulanan per kategori.</li>
           <li>Tujuan tabungan: nama, target, jumlah terkumpul, dan tenggat.</li>
           <li>Aset dan utang: nama, jenis, nilai, sisa, dan cicilan per bulan.</li>
-          <li>Target tabungan versi lama, bila pernah dipakai.</li>
         </ul>
-        <p>Data tersebut <strong>tidak dikirim ke server Kelola Uang</strong> dan tidak meninggalkan browser kecuali Anda mengunduhnya sendiri.</p>
+        <p>Browser juga menyimpan salinan lokal di <code>localStorage</code> sebagai cache dan agar aplikasi tetap ringan. Setiap pengguna hanya dapat mengakses datanya sendiri berkat aturan keamanan baris (Row Level Security) di database.</p>
 
         <h2>Data yang tidak dikumpulkan</h2>
         <ul>
-          <li>Tidak ada pendaftaran akun dan tidak ada permintaan email, nomor telepon, atau nomor rekening.</li>
+          <li>Tidak ada permintaan nomor telepon, nomor rekening, atau data kartu pembayaran.</li>
           <li>Tidak ada cookie iklan, layanan analitik, piksel pelacak, atau widget pihak ketiga.</li>
           <li>Huruf Inter disajikan dari domain ini, bukan dari Google Fonts.</li>
         </ul>
 
-        <h2>Hosting dan log teknis</h2>
-        <p>Situs statis ini disajikan lewat jaringan Vercel. Sebagai penyedia hosting, Vercel dapat memproses log akses teknis standar seperti alamat IP, jenis peramban, dan waktu permintaan untuk keamanan serta operasi layanan. Log tersebut tidak digabungkan dengan data keuangan di <code>localStorage</code> dan tidak dipakai untuk profil iklan.</p>
+        <h2>Layanan pihak ketiga</h2>
+        <ul>
+          <li><strong>Supabase</strong> menyimpan akun (autentikasi) dan data keuangan Anda di database.</li>
+          <li><strong>Vercel</strong> menyajikan situs dan memproses log akses teknis standar seperti alamat IP, jenis peramban, dan waktu permintaan untuk keamanan serta operasi layanan.</li>
+          <li><strong>Penyedia email</strong> yang dikonfigurasi pengelola mengirim email verifikasi dan reset password berisi kode OTP.</li>
+        </ul>
+        <p>Data tersebut tidak dijual dan tidak dipakai untuk profil iklan.</p>
 
         <h2>Ekspor dan pencadangan</h2>
-        <p>Tombol Unduh CSV menyusun berkas langsung di browser dari data lokal. Berkas hasil unduhan menjadi milik dan tanggung jawab Anda.</p>
+        <p>Tombol Unduh CSV dan Backup JSON menyusun berkas langsung di browser dari data Anda. Berkas hasil unduhan menjadi milik dan tanggung jawab Anda.</p>
 
         <h2>Menghapus data</h2>
-        <p>Anda dapat menghapus transaksi, tujuan, aset, utang, atau anggaran dari dalam aplikasi. Untuk menghapus semuanya sekaligus, bersihkan data situs ini melalui pengaturan browser. Penghapusan bersifat permanen pada perangkat tersebut dan tidak ada salinan yang perlu dihapus di server.</p>
+        <p>Anda dapat menghapus transaksi, tujuan, aset, utang, atau anggaran dari dalam aplikasi. Keluar dari akun akan membersihkan cache lokal di browser. Untuk menghapus akun beserta seluruh data keuangannya di server, hubungi pengelola melalui <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
 
         <h2>Perubahan kebijakan</h2>
-        <p>Jika ada perubahan cara penyimpanan data, halaman ini akan diperbarui beserta tanggal di bagian atas.</p>
+        <p>Jika ada perubahan cara penyimpanan atau pemrosesan data, halaman ini akan diperbarui beserta tanggal di bagian atas.</p>
 
         <h2>Kontak</h2>
         <p>Pertanyaan tentang privasi dapat dikirim lewat <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>

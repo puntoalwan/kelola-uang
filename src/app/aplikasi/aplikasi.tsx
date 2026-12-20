@@ -1,18 +1,132 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import ThemeToggle from '@/components/theme-toggle';
+import { supabase } from '@/lib/supabase';
+import { sedangResetSandi } from '@/lib/auth-flow';
 import './aplikasi.css';
 import { init } from './logic/aplikasi';
+import {
+  aktifkanSinkron,
+  bersihkanDataLokal,
+  flushSinkron,
+  matikanSinkron,
+  siapkanSinkron,
+} from './logic/sinkron';
+import AuthPanel from './auth-panel';
 
 /* Gaya CSS custom property --w untuk lebar batang (digunakan logika vanilla). */
 const barNol = { '--w': '0%' } as CSSProperties;
 
 export default function Aplikasi() {
+  const [sesi, setSesi] = useState<Session | null | undefined>(supabase ? undefined : null);
+
   useEffect(function () {
-    return init();
+    if (!supabase) return;
+    let aktif = true;
+    supabase.auth
+      .getSession()
+      .then(function ({ data }) {
+        if (aktif) setSesi(data.session);
+      })
+      .catch(function () {
+        if (aktif) setSesi(null);
+      });
+    const { data: langganan } = supabase.auth.onAuthStateChange(function (_event, s) {
+      if (sedangResetSandi()) return;
+      setSesi(s);
+    });
+    return function () {
+      aktif = false;
+      langganan.subscription.unsubscribe();
+    };
   }, []);
+
+  async function keluar(): Promise<void> {
+    await flushSinkron();
+    await supabase?.auth.signOut();
+    bersihkanDataLokal();
+  }
+
+  if (sesi === undefined) {
+    return (
+      <>
+        <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
+        <header className="site">
+          <div className="wrap site-inner">
+            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+            <span className="spacer"></span>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="konten-utama" className="wrap auth-wrap">
+          <p className="auth-muat muted" role="status">Memeriksa sesi…</p>
+        </main>
+      </>
+    );
+  }
+
+  if (!sesi) {
+    return (
+      <>
+        <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
+        <header className="site">
+          <div className="wrap site-inner">
+            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+            <span className="spacer"></span>
+            <ThemeToggle />
+          </div>
+        </header>
+        <AuthPanel onSelesai={setSesi} />
+        <footer className="site footer-auth">
+          <div className="wrap footer-inner">
+            <p>Kelola Uang, buku tabungan digital Anda. Data keuangan tersimpan di akun Anda.</p>
+            <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
+          </div>
+        </footer>
+      </>
+    );
+  }
+
+  return (
+    <AplikasiInti
+      key={sesi.user.id}
+      userId={sesi.user.id}
+      email={sesi.user.email || 'Akun Anda'}
+      onKeluar={keluar}
+    />
+  );
+}
+
+interface PropsInti {
+  userId: string;
+  email: string;
+  onKeluar: () => void | Promise<void>;
+}
+
+function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
+  useEffect(function () {
+    let batal = false;
+    let destroy: (() => void) | undefined;
+    (async function () {
+      let punyaCloud = false;
+      try {
+        punyaCloud = await siapkanSinkron(userId);
+      } catch (err) {
+        console.error('Gagal memuat data akun:', err);
+      }
+      if (batal) return;
+      destroy = init();
+      aktifkanSinkron(userId, punyaCloud);
+    })();
+    return function () {
+      batal = true;
+      if (destroy) destroy();
+      matikanSinkron();
+    };
+  }, [userId]);
 
   return (
     <>
@@ -28,6 +142,12 @@ export default function Aplikasi() {
       </header>
 
       <main id="konten-utama" className="wrap">
+        <div className="akun-bar">
+          <span className="akun-email">Masuk sebagai <strong>{email}</strong></span>
+          <button type="button" id="btn-keluar" className="btn-keluar" onClick={() => { void onKeluar(); }}>
+            Keluar
+          </button>
+        </div>
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
           <div className="ring-filter">
             <label htmlFor="ring-bulan">Periode</label>
@@ -287,9 +407,9 @@ export default function Aplikasi() {
 
       <footer className="site">
         <div className="wrap footer-inner">
-          <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di browser ini dan tidak dikirim ke mana pun.</p>
+          <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di akun Anda dan disinkronkan antar perangkat.</p>
           <p>Huruf: Inter untuk teks, judul, dan angka.</p>
-          <p><a href="/privasi.html">Kebijakan Privasi</a> · <a href="/syarat.html">Ketentuan Layanan</a> · <a href="https://github.com/puntoalwan/kelola-uang">Kode di GitHub</a></p>
+          <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a> · <a href="https://github.com/puntoalwan/kelola-uang">Kode di GitHub</a></p>
         </div>
       </footer>
 

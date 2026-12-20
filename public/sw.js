@@ -1,5 +1,5 @@
-/*
- * Service worker Kelola Uang — versi Next.js.
+﻿/*
+ * Service worker Kelola Uang â€” versi Next.js.
  *
  * Strategi:
  * - Precache halaman inti saat install: /, /aplikasi, /manifest.json.
@@ -10,12 +10,12 @@
  *
  * Naikkan VERSI saat aset precache berubah agar cache lama terhapus di activate.
  */
-const VERSI = "kelola-uang-v3";
+const VERSI = "kelola-uang-v4";
 
 const ASET_PRECACHE = [
   "/",
   "/aplikasi",
-  "/manifest.json",
+  "/manifest.webmanifest",
 ];
 
 self.addEventListener("install", (event) => {
