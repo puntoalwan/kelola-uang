@@ -127,7 +127,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setEmailVerifikasi(surel);
     setOtpDaftar('');
     setTahap('verifikasi');
-    setInfo('Kode OTP 6 digit sudah dikirim ke ' + surel + '.');
+    setInfo('Kode OTP sudah dikirim ke ' + surel + '.');
   }
 
   async function verifikasiDaftar(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -172,7 +172,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setSandiReset('');
     setSandiResetUlang('');
     setTahap('reset');
-    setInfo('Jika email terdaftar, kode OTP 6 digit sudah dikirim ke ' + surel + '.');
+    setInfo('Jika email terdaftar, kode OTP sudah dikirim ke ' + surel + '.');
   }
 
   async function reset(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -230,7 +230,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         <p className="muted auth-sub">
           {tahap === 'masuk' && 'Data keuangan tersimpan di akun Anda dan sinkron antar perangkat.'}
           {tahap === 'daftar' && 'Cukup email dan password. Kode verifikasi dikirim ke email Anda.'}
-          {tahap === 'verifikasi' && 'Masukkan kode OTP 6 digit dari email ' + emailVerifikasi + '.'}
+          {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + emailVerifikasi + '.'}
           {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
           {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
         </p>
@@ -346,12 +346,12 @@ export default function AuthPanel({ onSelesai }: Props) {
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                placeholder="6 digit"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                placeholder="Kode dari email"
                 required
                 value={otpDaftar}
-                onChange={(e) => setOtpDaftar(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) => setOtpDaftar(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
             </div>
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
@@ -404,12 +404,12 @@ export default function AuthPanel({ onSelesai }: Props) {
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                placeholder="6 digit"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                placeholder="Kode dari email"
                 required
                 value={otpReset}
-                onChange={(e) => setOtpReset(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) => setOtpReset(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
             </div>
             <div className="field">

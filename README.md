@@ -16,7 +16,7 @@ Situs live: https://kelola-uang-eta.vercel.app
 - Aset, utang, kekayaan bersih, dan skor kesehatan finansial.
 - Unduh transaksi terfilter sebagai CSV ber-BOM (pemisah titik koma, langsung rapi di Excel).
 - Filter bulan, jenis transaksi, dan pencarian keterangan dengan pembaruan otomatis.
-- Akun email + password, verifikasi email dan reset password memakai kode OTP 6 digit.
+- Akun email + password, verifikasi email dan reset password memakai kode OTP 6–10 digit sesuai pengaturan Supabase.
 - Data keuangan tersimpan di database Supabase per pengguna (Row Level Security) dan sinkron antar perangkat; data lokal di browser otomatis dimigrasikan saat login pertama.
 - Mode gelap mengikuti pengaturan sistem atau tombol di header, tersimpan otomatis.
 
