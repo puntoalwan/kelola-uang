@@ -938,8 +938,10 @@
     pointer-events: none;
     view-transition-name: nav-utama;
   }
-  /* Bilah & indikator tidak ikut crossfade View Transition: penanda aktif langsung pindah. */
-  ::view-transition-group(nav-utama) { animation-duration: 0.001s; }
+  /* Navbar tidak ikut pudar saat pindah tab: snapshot baru tampil langsung,
+     snapshot lama disembunyikan. Teks dan ikon tetap utuh sepanjang transisi. */
+  ::view-transition-old(nav-utama) { display: none; }
+  ::view-transition-new(nav-utama) { animation: none; }
   .nav-main ul {
     pointer-events: auto;
     position: relative;

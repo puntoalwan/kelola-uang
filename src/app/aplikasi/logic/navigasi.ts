@@ -99,12 +99,6 @@ export function initNavigasi(): void {
   dengar(window, 'resize', function () { indikatorKe(); }, { passive: true });
   dengar(window, 'load', function () { indikatorKe(); });
 
-  dengar(document, 'click', function (e) {
-    const target = e.target as Element;
-    const a = target.closest && target.closest('.nav-main a');
-    if (a) setTimeout(function () { indikatorKe(a as HTMLAnchorElement); }, 30);
-  }, true);
-
   semuaTautan.forEach(function (a) {
     dengar(a, 'click', function (e) {
       const nama = normalNama(a.getAttribute('href') || '');
