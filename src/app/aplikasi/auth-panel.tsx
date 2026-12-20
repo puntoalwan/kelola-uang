@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react';
+import type { ClipboardEvent, FormEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { tandaiResetSandi } from '@/lib/auth-flow';
+import { samarkanEmail } from '@/lib/samarkan';
 
 type Tahap = 'masuk' | 'daftar' | 'verifikasi' | 'lupa' | 'reset';
+
+const PANJANG_OTP = 6;
 
 interface Props {
   onSelesai: (sesi: Session) => void;
@@ -165,6 +168,98 @@ function SandiField({
   );
 }
 
+interface PropsOtp {
+  id: string;
+  nilai: string;
+  onUbah: (nilai: string) => void;
+}
+
+function OtpKotak({ id, nilai, onUbah }: PropsOtp) {
+  const kotakRef = useRef<Array<HTMLInputElement | null>>([]);
+
+  function fokusKe(i: number): void {
+    const el = kotakRef.current[Math.max(0, Math.min(PANJANG_OTP - 1, i))];
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }
+
+  function isiDari(index: number, mentah: string): void {
+    const angka = mentah.replace(/\D/g, '');
+    if (!angka) {
+      if (index < nilai.length) onUbah(nilai.slice(0, index) + nilai.slice(index + 1));
+      return;
+    }
+    // Isi satu atau beberapa digit mulai kotak ini (ketik, autofill, atau tempel).
+    const arr = nilai.padEnd(PANJANG_OTP, ' ').slice(0, PANJANG_OTP).split('');
+    for (let i = 0; i < angka.length && index + i < PANJANG_OTP; i++) {
+      arr[index + i] = angka[i];
+    }
+    onUbah(arr.join('').replace(/\s+$/, '').replace(/ /g, ''));
+    fokusKe(index + angka.length);
+  }
+
+  function tombol(e: KeyboardEvent<HTMLInputElement>, index: number): void {
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (index < nilai.length) {
+        onUbah(nilai.slice(0, index) + nilai.slice(index + 1));
+        fokusKe(index);
+      } else if (index > 0) {
+        onUbah(nilai.slice(0, index - 1) + nilai.slice(index));
+        fokusKe(index - 1);
+      }
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      fokusKe(index - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      fokusKe(index + 1);
+    }
+  }
+
+  function tempel(e: ClipboardEvent<HTMLInputElement>, index: number): void {
+    const angka = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, PANJANG_OTP);
+    if (!angka) return;
+    e.preventDefault();
+    if (angka.length > 1 || index === 0) {
+      onUbah(angka);
+      fokusKe(angka.length >= PANJANG_OTP ? PANJANG_OTP - 1 : angka.length);
+    } else {
+      isiDari(index, angka);
+    }
+  }
+
+  return (
+    <div className="otp-kotak" role="group" aria-label="Kode OTP 6 digit">
+      {Array.from({ length: PANJANG_OTP }, (_, i) => (
+        <input
+          key={i}
+          ref={(el) => {
+            kotakRef.current[i] = el;
+          }}
+          id={`${id}-${i}`}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={1}
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          enterKeyHint={i === PANJANG_OTP - 1 ? 'done' : 'next'}
+          aria-label={`Digit ${i + 1} dari ${PANJANG_OTP}`}
+          value={nilai[i] || ''}
+          onChange={(e) => isiDari(i, e.target.value)}
+          onKeyDown={(e) => tombol(e, i)}
+          onPaste={(e) => tempel(e, i)}
+          onFocus={(e) => e.target.select()}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function AuthPanel({ onSelesai }: Props) {
   const [tahap, setTahap] = useState<Tahap>('masuk');
   const [sibuk, setSibuk] = useState(false);
@@ -278,7 +373,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         setEmailVerifikasi(email.trim());
         pindah('verifikasi');
         void supabase.auth.resend({ type: 'signup', email: email.trim() });
-        setInfo('Kode OTP baru sudah dikirim ke ' + email.trim() + '.');
+        setInfo('Kode OTP baru sudah dikirim ke ' + samarkanEmail(email.trim()) + '.');
         return;
       }
       setError(pesanError(err));
@@ -330,7 +425,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setEmailVerifikasi(surel);
     setOtpDaftar('');
     setTahap('verifikasi');
-    setInfo('Kode OTP sudah dikirim ke ' + surel + '.');
+    setInfo('Kode OTP sudah dikirim ke ' + samarkanEmail(surel) + '.');
   }
 
   async function verifikasiDaftar(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -340,7 +435,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setSibuk(true);
     const { error: err } = await supabase.auth.verifyOtp({
       email: emailVerifikasi,
-      token: otpDaftar.trim(),
+      token: otpDaftar.slice(0, PANJANG_OTP),
       type: 'signup',
     });
     setSibuk(false);
@@ -354,7 +449,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     const { error: err } = await supabase.auth.resend({ type: 'signup', email: emailVerifikasi });
     setSibuk(false);
     if (err) setError(pesanError(err));
-    else setInfo('Kode OTP baru sudah dikirim ke ' + emailVerifikasi + '.');
+    else setInfo('Kode OTP baru sudah dikirim ke ' + samarkanEmail(emailVerifikasi) + '.');
   }
 
   async function lupa(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -375,7 +470,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setSandiReset('');
     setSandiResetUlang('');
     setTahap('reset');
-    setInfo('Jika email terdaftar, kode OTP sudah dikirim ke ' + surel + '.');
+    setInfo('Jika email terdaftar, kode OTP sudah dikirim ke ' + samarkanEmail(surel) + '.');
   }
 
   async function reset(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -396,7 +491,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     try {
       const { data, error: err } = await supabase.auth.verifyOtp({
         email: emailReset,
-        token: otpReset.trim(),
+        token: otpReset.slice(0, PANJANG_OTP),
         type: 'recovery',
       });
       if (err || !data.session) {
@@ -492,7 +587,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         <p className="muted auth-sub">
           {tahap === 'masuk' && 'Data keuangan tersimpan di akun Anda dan sinkron antar perangkat.'}
           {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password. Kode verifikasi dikirim ke email Anda.'}
-          {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + emailVerifikasi + '.'}
+          {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + samarkanEmail(emailVerifikasi) + '.'}
           {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
           {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
         </p>
@@ -599,22 +694,10 @@ export default function AuthPanel({ onSelesai }: Props) {
         {tahap === 'verifikasi' && (
           <form onSubmit={verifikasiDaftar} className="auth-form">
             <div className="field">
-              <label htmlFor="auth-otp-daftar">Kode OTP</label>
-              <input
-                id="auth-otp-daftar"
-                name="otp"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6,10}"
-                maxLength={10}
-                placeholder="Kode dari email"
-                required
-                value={otpDaftar}
-                onChange={(e) => setOtpDaftar(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              />
+              <label htmlFor="auth-otp-daftar-0">Kode OTP</label>
+              <OtpKotak id="auth-otp-daftar" nilai={otpDaftar} onUbah={(v) => setOtpDaftar(v.replace(/\D/g, '').slice(0, PANJANG_OTP))} />
             </div>
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpDaftar.length < PANJANG_OTP}>
               {sibuk ? 'Memverifikasi…' : 'Verifikasi email'}
             </button>
             <div className="auth-tautan">
@@ -657,20 +740,8 @@ export default function AuthPanel({ onSelesai }: Props) {
         {tahap === 'reset' && (
           <form onSubmit={reset} className="auth-form">
             <div className="field">
-              <label htmlFor="auth-otp-reset">Kode OTP</label>
-              <input
-                id="auth-otp-reset"
-                name="otp"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6,10}"
-                maxLength={10}
-                placeholder="Kode dari email"
-                required
-                value={otpReset}
-                onChange={(e) => setOtpReset(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              />
+              <label htmlFor="auth-otp-reset-0">Kode OTP</label>
+              <OtpKotak id="auth-otp-reset" nilai={otpReset} onUbah={(v) => setOtpReset(v.replace(/\D/g, '').slice(0, PANJANG_OTP))} />
             </div>
             <SandiField
               id="auth-sandi-reset"
@@ -694,7 +765,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               value={sandiResetUlang}
               onChange={setSandiResetUlang}
             />
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpReset.length < PANJANG_OTP}>
               {sibuk ? 'Menyimpan…' : 'Simpan password baru'}
             </button>
             <div className="auth-tautan">

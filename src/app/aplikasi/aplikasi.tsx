@@ -6,6 +6,7 @@ import type { Session } from '@supabase/supabase-js';
 import ThemeToggle from '@/components/theme-toggle';
 import { supabase } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
+import { samarkanEmail } from '@/lib/samarkan';
 import './aplikasi.css';
 import { init } from './logic/aplikasi';
 import { aturNama } from './logic/render-ringkasan';
@@ -203,13 +204,12 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
           <span className="spacer"></span>
           <ThemeToggle />
-          <button type="button" id="btn-tambah" className="btn-stamp">+ Catat Transaksi</button>
         </div>
       </header>
 
       <main id="konten-utama" className="wrap">
         <div className="akun-bar">
-          <span className="akun-email" title={email}>Halo, <strong>{nama || email}</strong></span>
+          <span className="akun-email" title={samarkanEmail(email)}>Halo, <strong>{nama || samarkanEmail(email)}</strong></span>
           <div className="akun-aksi">
             <button type="button" className="btn-keluar" onClick={bukaDialogNama}>
               {nama ? 'Ubah Nama' : 'Isi Nama'}
@@ -226,9 +226,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <p className="sapa-waktu" id="sapa-waktu">Selamat datang</p>
               <h2 className="sapa-judul" id="sapa-judul">Halo, <span id="sapa-nama">{nama || 'Sobat Uang'}</span>!</h2>
               <p className="sapa-ket" id="sapa-ket">Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.</p>
-            </div>
-            <div className="sapa-aksi">
-              <button type="button" id="sapa-catat" className="btn-stamp">+ Catat Pengeluaran</button>
             </div>
           </section>
 
@@ -317,13 +314,19 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
           <div className="dash">
             <section className="panel" aria-labelledby="grafik-judul">
-              <h2 id="grafik-judul">Aliran Saldo</h2>
+              <div className="panel-kepala panel-kepala--grafik">
+                <div>
+                  <h2 id="grafik-judul">Aliran Saldo</h2>
+                </div>
+                <a href="#transaksi" className="tautan-riwayat" data-lihat>
+                  Riwayat transaksi <span aria-hidden="true">→</span>
+                </a>
+              </div>
               <p className="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
               <div className="grafik-wrap" id="grafik-body"></div>
               <div id="grafik-kosong" className="grafik-kosong" hidden>
                 <p id="grafik-kosong-teks" className="muted">Belum cukup data untuk menggambar grafik pada periode ini.</p>
                 <div className="empty-aksi-row">
-                  <button type="button" id="btn-kosong-catat" className="btn-stamp">Catat Transaksi Pertama</button>
                   <button type="button" id="btn-kosong-contoh" className="btn-line">Muat contoh data</button>
                 </div>
               </div>
@@ -449,7 +452,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
             <div className="sehat-kaki">
               <p className="sehat-saran" id="sehat-saran">Catat pengeluaran dan atur anggaran per kategori agar skor terisi.</p>
-              <button type="button" className="btn-stamp sehat-aksi" id="sehat-aksi">
+              <button type="button" className="btn-stamp sehat-aksi" id="sehat-aksi" hidden>
                 <span id="sehat-aksi-teks">Catat Pengeluaran</span>
                 <span aria-hidden="true">→</span>
               </button>
@@ -540,7 +543,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <p>Belum ada pengeluaran bulan ini. Begitu ada catatan, kategori terbesar langsung tampil di sini.</p>
               <div className="empty-aksi-row">
                 <button type="button" id="btn-kat-anggaran" className="btn-stamp">Atur Anggaran</button>
-                <button type="button" id="btn-kat-catat" className="btn-line">Catat Pengeluaran</button>
               </div>
             </div>
           </section>
@@ -621,14 +623,18 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
             <span>Ringkasan</span>
           </a></li>
-          <li><a href="#transaksi">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
-            <span>Transaksi</span>
-          </a></li>
           <li><a href="#anggaran">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
             <span>Anggaran</span>
           </a></li>
+          <li>
+            <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
+              <span className="nav-catat-ikon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span className="nav-catat-teks">Catat</span>
+            </button>
+          </li>
           <li><a href="#tujuan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
             <span>Tujuan</span>

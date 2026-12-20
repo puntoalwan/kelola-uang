@@ -527,15 +527,12 @@ function bindFilter(): void {
     render();
   });
 
-  /* Tombol cepat di dalam empty state + CTA sapaan. */
-  dengar($('sapa-catat'), 'click', function () { bukaForm(null); });
-  dengar($('btn-kosong-catat'), 'click', function () { bukaForm(null); });
+  /* Tombol cepat di dalam empty state. */
   dengar($('btn-kosong-contoh'), 'click', function () {
     isiContoh();
     render();
     toast('Contoh data dimuat');
   });
-  dengar($('btn-kat-catat'), 'click', function () { bukaForm(null); });
   dengar($('btn-tujuan-kosong'), 'click', function () { bukaDialogTujuan(null); });
 
   /* Backup & impor JSON. */
@@ -574,5 +571,5 @@ function bindFilter(): void {
     data.barisTampil += BATAS_BARIS;
     renderTampilan('transaksi');
   });
-  dengar($('btn-tambah'), 'click', function () { bukaForm(null); });
+  dengar($('nav-catat'), 'click', function () { bukaForm(null); });
 }

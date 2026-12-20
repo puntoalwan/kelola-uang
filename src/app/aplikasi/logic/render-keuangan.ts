@@ -300,6 +300,7 @@ export function renderKesehatan(): void {
   $('sehat-saran').textContent = saran;
   $('sehat-aksi-teks').textContent = aksiTeks;
   const tombolAksi = $('sehat-aksi');
+  tombolAksi.hidden = aksiCatat;
   tombolAksi.dataset.aksi = aksiCatat ? 'catat' : 'pindah';
   tombolAksi.dataset.pindah = aksiTab;
 }

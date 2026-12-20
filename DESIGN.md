@@ -273,3 +273,17 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   di `next.config.ts` dihapus, `public/sw.js` naik ke `kelola-uang-v5` dan hanya meng-cache `/_next/static/*`.
   Palet, tema, dan alur autentikasi/sinkronisasi tidak berubah.
 
+## Revisi: OTP kotak per digit, sensor email, dan tombol Catat tengah (Des 2026)
+- Kode OTP kini 6 digit dan diisi lewat 6 kotak terpisah (`OtpKotak` di `auth-panel.tsx`) untuk tahap
+  verifikasi email dan reset password; ketik otomatis pindah kotak, backspace/panah bekerja, paste
+  atau autofill OTP langsung mengisi semua kotak. Tombol kirim nonaktif sampai 6 kotak terisi.
+- Alamat email di UI disamarkan (`samarkanEmail`: `al***@gmail.com`) pada pesan info, subjudul
+  verifikasi, dan bar akun saat belum ada nama panggilan; email asli tetap dipakai untuk Supabase.
+- Navigasi bawah: tab Transaksi dihapus dan diganti tombol **Catat** menonjol di tengah
+  (Ringkasan · Anggaran · **+ Catat** · Tujuan · Aset). Di mobile tombol bulat lime naik di atas bilah;
+  di desktop pil lime menjorok di tengah. Buku Transaksi diakses lewat tautan "Riwayat transaksi →"
+  di panel Aliran Saldo; indikator nav disembunyikan saat berada di halaman Transaksi.
+- Tombol "Catat" ganda dihapus: CTA sapaan, tombol di grafik kosong, aksi Kesehatan Finansial saat
+  berisi "Catat Pengeluaran", tombol header, dan tombol di empty state Anggaran. Aksi kontekstual
+  lain (Atur Anggaran, Muat contoh data, dll.) tetap.
+

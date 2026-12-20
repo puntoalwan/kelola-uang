@@ -1,7 +1,7 @@
 # Template email OTP Supabase
 
 Buka **Supabase Dashboard → Authentication → Email Templates**, lalu ubah dua template berikut agar memakai
-kode OTP `{{ .Token }}` (bukan tautan konfirmasi). Panjang kode mengikuti pengaturan OTP project (6–10 digit; aplikasi menerima 6–10 digit).
+kode OTP `{{ .Token }}` (bukan tautan konfirmasi). Aplikasi memakai kode OTP 6 digit, jadi pastikan panjang OTP di project Supabase diset 6 digit.
 
 ## 1. Confirm signup
 
