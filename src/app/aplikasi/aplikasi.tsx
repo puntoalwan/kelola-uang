@@ -288,7 +288,7 @@ export default function Aplikasi() {
       <footer className="site">
         <div className="wrap footer-inner">
           <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di browser ini dan tidak dikirim ke mana pun.</p>
-          <p>Huruf: Plus Jakarta Sans untuk teks, IBM Plex Mono untuk angka.</p>
+          <p>Huruf: Inter untuk teks, judul, dan angka.</p>
           <p><a href="/privasi.html">Kebijakan Privasi</a> · <a href="/syarat.html">Ketentuan Layanan</a> · <a href="https://github.com/puntoalwan/kelola-uang">Kode di GitHub</a></p>
         </div>
       </footer>

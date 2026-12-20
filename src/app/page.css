@@ -14,8 +14,8 @@
     --focus: light-dark(#0C0C0B, #D0F45E);
     --tanda-bg: light-dark(#0C0C0B, #D0F45E);
     --tanda-ink: light-dark(#C9F24D, #0A0A0A);
-    --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
-    --f-num: "IBM Plex Mono", ui-monospace, monospace;
+    --f-text: "Inter", system-ui, sans-serif;
+    --f-num: "Inter", system-ui, sans-serif;
     --r-card: 4px;
     --r-btn: 3px;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -31,6 +31,7 @@
     font-family: var(--f-text);
     line-height: 1.55;
     letter-spacing: -0.005em;
+    font-variant-numeric: tabular-nums;
     background: var(--ground);
     color: var(--ink);
     min-height: 100dvh;

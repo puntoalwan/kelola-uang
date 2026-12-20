@@ -7,8 +7,7 @@
   --line: light-dark(#E3E3DA, #262624); --line-strong: light-dark(#C7C7BC, #3C3C39);
   --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
   --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
-  --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
-  --f-num: "IBM Plex Mono", ui-monospace, monospace;
+  --f-text: "Inter", system-ui, sans-serif; --f-num: "Inter", system-ui, sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -17,6 +16,7 @@ body {
   margin: 0; min-height: 100dvh; display: grid; place-items: center;
   background: var(--ground); color: var(--ink);
   font-family: var(--f-text); line-height: 1.55; padding: 1.5rem;
+  font-variant-numeric: tabular-nums;
 }
 :where(a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .kartu {

@@ -283,7 +283,7 @@ export default function Beranda() {
             Kelola Uang, buku tabungan digital. Data tersimpan di browser dan
             tidak dikirim ke mana pun.
           </p>
-          <p>Huruf: Plus Jakarta Sans dan IBM Plex Mono, disajikan dari situs ini.</p>
+          <p>Huruf: Inter (400–800), disajikan dari situs ini.</p>
         </div>
       </footer>
     </>

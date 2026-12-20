@@ -42,7 +42,7 @@ export default function HalamanPrivasi() {
         <ul>
           <li>Tidak ada pendaftaran akun dan tidak ada permintaan email, nomor telepon, atau nomor rekening.</li>
           <li>Tidak ada cookie iklan, layanan analitik, piksel pelacak, atau widget pihak ketiga.</li>
-          <li>Huruf Plus Jakarta Sans dan IBM Plex Mono disajikan dari domain ini, bukan dari Google Fonts.</li>
+          <li>Huruf Inter disajikan dari domain ini, bukan dari Google Fonts.</li>
         </ul>
 
         <h2>Hosting dan log teknis</h2>

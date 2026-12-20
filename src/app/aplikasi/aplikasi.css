@@ -5,6 +5,7 @@
     margin: 0;
     font-family: var(--f-text);
     line-height: 1.55;
+    font-variant-numeric: tabular-nums;
     background: var(--ground);
     color: var(--ink);
     min-height: 100dvh;
@@ -640,10 +641,10 @@
 
 
   /* =========================================================================
-     Lapis "Bersih": hitam-putih, satu aksen lime, garis 1px, angka monospace.
+     Lapis "Bersih": hitam-putih, satu aksen lime, garis 1px, angka tabular Inter.
      Tujuan tiap keputusan:
      - Garis 1px menggantikan bayangan: struktur terlihat tanpa elevasi palsu.
-     - Angka monospace: kolom uang sejajar di buku besar, odometer tidak goyang.
+     - Angka tabular Inter: kolom uang sejajar di buku besar, odometer tidak goyang.
      - Lime hanya untuk aksi utama, penanda aktif, dan cincin fokus. Di atas
        kertas putih lime tidak terbaca sebagai isian tipis, jadi isian grafik
        memakai tinta, bukan lime.
@@ -679,9 +680,9 @@
     --tanda-ink: light-dark(#C9F24D, #0A0A0A);
     --tip-ink: light-dark(#FFFFFF, #0A0A0A);
 
-    --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
-    --f-disp: "Plus Jakarta Sans", system-ui, sans-serif;
-    --f-num: "IBM Plex Mono", ui-monospace, monospace;
+    --f-text: "Inter", system-ui, sans-serif;
+    --f-disp: "Inter", system-ui, sans-serif;
+    --f-num: "Inter", system-ui, sans-serif;
 
     --r-card: 4px;
     --r-btn: 3px;
@@ -721,7 +722,7 @@
     box-shadow: none; animation: none;
   }
 
-  /* ---- Saldo: satu titik fokus, angka monospace ---- */
+  /* ---- Saldo: satu titik fokus, angka tabular Inter ---- */
   .hero { border-block-end: 1px solid var(--line); padding-block: 1.5rem 1.75rem; }
   .hero::before { content: none; }
   .hero-salam { font-weight: 500; font-size: 0.9rem; color: var(--muted); margin-block-end: 1.4rem; }

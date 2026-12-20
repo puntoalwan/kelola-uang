@@ -8,23 +8,23 @@
   --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
   --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
   --tanda-bg: light-dark(#0C0C0B, #D0F45E); --tanda-ink: light-dark(#C9F24D, #0A0A0A);
-  --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-text: "Inter", system-ui, sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-text); line-height: 1.6; letter-spacing: -0.005em; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-text); line-height: 1.6; letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
 :where(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .wrap { width: min(46rem, 100% - 2rem); margin-inline: auto; }
 header.site { border-block-end: 1px solid var(--line); padding-block: 0.55rem; }
 header.site .wrap { display: flex; align-items: center; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1rem; min-block-size: 48px; }
-.brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink); font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 600; }
+.brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink); font-family: var(--f-text); font-size: 0.72rem; font-weight: 700; }
 .spacer { flex: 1; }
 .kembali { color: var(--ink); font-weight: 600; font-size: 0.88rem; text-underline-offset: 4px; text-decoration-color: var(--line-strong); min-block-size: 48px; display: inline-flex; align-items: center; }
 main { padding-block: 2.5rem 3rem; }
 h1 { font-size: clamp(1.8rem, 1.3rem + 2.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.028em; margin: 0 0 0.5rem; text-wrap: balance; }
-.diperbarui { margin: 0 0 2rem; color: var(--muted); font-size: 0.86rem; font-family: ui-monospace, monospace; }
+.diperbarui { margin: 0 0 2rem; color: var(--muted); font-size: 0.86rem; font-family: var(--f-text); }
 h2 { font-size: 1.08rem; letter-spacing: -0.015em; margin: 1.9rem 0 0.5rem; }
 p, li { max-inline-size: 68ch; text-wrap: pretty; }
 p { margin: 0 0 0.8rem; color: var(--muted); }

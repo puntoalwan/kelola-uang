@@ -113,9 +113,11 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   uang masuk memakai tinta, bukan hijau.
 - Mode gelap: latar #0A0A0A, permukaan #171715, kartu #121211, tinta #F5F5EF, redup #9A9A90,
   garis #262624 dan #3C3C39, lime #D0F45E, merah #FF7A5E.
-- Huruf: Plus Jakarta Sans (teks dan judul, variabel 400-700) dan IBM Plex Mono (angka,
-  label kecil, label tabel). Keduanya self-host di `fonts/` dalam format WOFF2 latin,
-  `font-display: swap`, tanpa permintaan ke Google Fonts.
+- Huruf: Inter variable (400-800) untuk teks, judul, angka saldo, dan tabel; angka selalu
+  tabular (`font-variant-numeric: tabular-nums`), jadi kolom uang sejajar dan odometer tidak
+  goyang. Self-host di `public/fonts/` sebagai WOFF2 latin, `font-display: swap`, tanpa
+  permintaan ke Google Fonts. Revisi Des 2026: menggantikan Plus Jakarta Sans + IBM Plex Mono
+  agar senada dengan aplikasi keuangan/fintech umum.
 - Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Elevasi diganti garis 1px; bayangan hanya
   pada dialog dan bilah navigasi mengambang. Tidak ada gradasi, blur, atau pola titik.
 - Kontras terukur (WCAG AA): tinta/latar 18,88:1; redup/latar 5,18:1; redup/kartu 5,37:1;

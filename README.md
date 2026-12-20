@@ -20,7 +20,7 @@ Situs live: https://kelola-uang-eta.vercel.app
 
 ## Teknologi
 
-React 19 dan Next.js 16 (App Router) dengan TypeScript. Tampilan memakai CSS murni tanpa framework, mengikuti palet dan komponen yang didokumentasikan di `DESIGN.md`. Font Plus Jakarta Sans dan IBM Plex Mono di-host sendiri sebagai berkas WOFF2, bukan dimuat dari CDN.
+React 19 dan Next.js 16 (App Router) dengan TypeScript. Tampilan memakai CSS murni tanpa framework, mengikuti palet dan komponen yang didokumentasikan di `DESIGN.md`. Font Inter (variabel 400–800) di-host sendiri sebagai berkas WOFF2, bukan dimuat dari CDN.
 
 Situs bisa dipasang sebagai PWA dengan service worker sederhana untuk akses offline. Tidak ada backend dan tidak ada database: seluruh data aplikasi tersimpan di `localStorage` browser.
 
