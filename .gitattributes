@@ -1,0 +1,3 @@
+# Jangan hitung alat bantu & aset dalam statistik bahasa
+tools/*.html linguist-vendored
+public/fonts/* linguist-vendored
