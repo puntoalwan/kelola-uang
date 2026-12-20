@@ -953,18 +953,20 @@
   }
   .nav-main li { display: contents; }
   .nav-main a {
-    position: relative; z-index: 1;
+    position: relative;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
     min-block-size: 44px;
     padding: 0.5rem 0.7rem;
     border-radius: 2px;
     text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.8rem;
     white-space: nowrap;
-    transition: color 0.16s linear;
   }
   .nav-main a svg { inline-size: 17px; block-size: 17px; fill: currentColor; flex: none; }
-  .nav-main a[aria-current="page"] { color: var(--tanda-ink); }
+  /* Tab aktif: latar tinta langsung pada tautannya sendiri, jadi label selalu
+     punya kontras tinggi tanpa perlu penanda yang bergeser. */
+  .nav-main a[aria-current="page"] { background: var(--ink); color: var(--ground); }
   .nav-main a:hover { color: var(--ink); }
+  .nav-main a[aria-current="page"]:hover { color: var(--ground); }
 
   /* Tombol tengah "Catat": satu-satunya pintu tambah transaksi. */
   .nav-main .nav-catat {
@@ -986,11 +988,6 @@
     inline-size: 18px; block-size: 18px;
     fill: none; stroke: currentColor; stroke-width: 2.4;
     stroke-linecap: round;
-  }
-  .nav-indikator {
-    position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 0;
-    border-radius: 2px; background: var(--ink); opacity: 0;
-    pointer-events: none;
   }
 
   /* Layar sempit: tiap tab vertikal, ikon di atas label seperti versi mobile sebelumnya. */

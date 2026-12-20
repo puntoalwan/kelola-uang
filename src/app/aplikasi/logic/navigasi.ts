@@ -3,27 +3,7 @@
 
 import { LIHAT, type NamaLihat } from './tipe';
 import { dengar } from './registry';
-import { bacaReducedMotionSekarang } from './util';
 import { renderTampilan } from './render';
-
-/* ---------- Indikator nav bergeser ---------- */
-let indikator: HTMLElement | null = null;
-
-function indikatorKe(a?: HTMLAnchorElement): void {
-  if (!indikator) return;
-  const aktif = a || document.querySelector<HTMLAnchorElement>('.nav-main a[aria-current="page"]');
-  if (!aktif) {
-    indikator.style.opacity = '0';
-    return;
-  }
-  indikator.style.opacity = '1';
-  indikator.style.inlineSize = aktif.offsetWidth + 'px';
-  indikator.style.transform = 'translateX(' + aktif.offsetLeft + 'px)';
-}
-
-function segarkan(): void {
-  indikatorKe();
-}
 
 /* ---------- Pengalihan tampilan via hash ---------- */
 function normalNama(hash: string): string {
@@ -47,7 +27,6 @@ function tampilkan(nama: string, fokus: boolean): void {
     else a.removeAttribute('aria-current');
   });
   renderTampilan(nama);
-  segarkan();
   if (fokus) {
     const panel = document.getElementById('lihat-' + nama);
     const judul = panel && panel.querySelector<HTMLElement>('h2');
@@ -55,7 +34,7 @@ function tampilkan(nama: string, fokus: boolean): void {
       judul.setAttribute('tabindex', '-1');
       judul.focus({ preventScroll: true });
     }
-    window.scrollTo({ top: 0, behavior: bacaReducedMotionSekarang() ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 }
 
@@ -67,10 +46,6 @@ export function pindahLihat(nama: string, fokus: boolean): void {
 /* Pasang pendengar navigasi; pendengar tercatat di registry. */
 export function initNavigasi(): void {
   const semuaTautan = document.querySelectorAll<HTMLAnchorElement>('.nav-main a, a[data-lihat]');
-  indikator = document.querySelector<HTMLElement>('.nav-indikator');
-
-  dengar(window, 'resize', function () { indikatorKe(); }, { passive: true });
-  dengar(window, 'load', function () { indikatorKe(); });
 
   semuaTautan.forEach(function (a) {
     dengar(a, 'click', function (e) {

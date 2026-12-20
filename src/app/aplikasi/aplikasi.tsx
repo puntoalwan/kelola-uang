@@ -694,7 +694,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
       <nav className="nav-main" aria-label="Navigasi utama">
         <ul>
-          <li aria-hidden="true"><span className="nav-indikator"></span></li>
           <li><a href="#lihat-ringkasan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
             <span>Ringkasan</span>
