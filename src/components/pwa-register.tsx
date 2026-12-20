@@ -1,0 +1,13 @@
+"use client";
+
+import { useEffect } from "react";
+
+/* Mendaftarkan service worker untuk akses offline (PWA). */
+export default function PwaRegister() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+  return null;
+}

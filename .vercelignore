@@ -1,10 +1,8 @@
 .tmp
 .vercel
 shots
-images
 design-system
 .env*
-og.html
-icon.html
+tools
 README.md
 DESIGN.md
