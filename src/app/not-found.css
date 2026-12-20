@@ -2,11 +2,11 @@
 
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#FFFBFE, #141218); --card: light-dark(#F3EDF7, #2B2930);
-  --ink: light-dark(#1C1B1F, #E6E0E9); --muted: light-dark(#49454F, #CAC4D0);
-  --line: light-dark(#CAC4D0, #49454F); --line-strong: light-dark(#79747E, #938F99);
-  --accent: light-dark(#6750A4, #D0BCFF); --accent-bright: light-dark(#7A63B8, #E0CCFF);
-  --accent-ink: light-dark(#FFFFFF, #21005D); --focus: light-dark(#4F378B, #D0BCFF);
+  --ground: light-dark(#FBFBF8, #0A0A0A); --card: light-dark(#FFFFFF, #121211);
+  --ink: light-dark(#0C0C0B, #F5F5EF); --muted: light-dark(#6B6B63, #9A9A90);
+  --line: light-dark(#E3E3DA, #262624); --line-strong: light-dark(#C7C7BC, #3C3C39);
+  --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
+  --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
   --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -19,10 +19,10 @@ body {
   font-family: var(--f-text); line-height: 1.55; padding: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
-:where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .kartu {
   width: min(34rem, 100%); background: var(--card);
-  border: 0; border-radius: 28px;
+  border: 1px solid var(--line-strong); border-radius: 4px;
   padding: clamp(1.5rem, 5vw, 2.5rem);
 }
 h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.1; letter-spacing: -0.022em; margin: 0 0 0.6rem; text-wrap: balance; }
@@ -30,15 +30,15 @@ p { margin: 0 0 1.4rem; color: var(--muted); }
 .aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
 .btn-stamp {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: 0.65rem 1.3rem;
+  min-height: 48px; padding: 0.65rem 1.15rem;
   background: var(--accent); color: var(--accent-ink);
-  border: 1px solid transparent;
-  border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.92rem;
-  transition: background-color 0.16s var(--ease);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+  border-radius: 3px; text-decoration: none; font-weight: 700; font-size: 0.92rem;
+  transition: background-color 0.16s linear;
 }
 .btn-stamp:hover { background: var(--accent-bright); }
-.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; font-size: 0.92rem; padding-inline: 0.6rem; border-radius: 999px; text-decoration: none; }
-.link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font-weight: 600; font-size: 0.92rem; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+.link:hover { text-decoration-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
 }
