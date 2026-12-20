@@ -58,7 +58,7 @@
   .brand .coin {
     inline-size: 2.5rem; block-size: 2.5rem; display: grid; place-items: center;
     border-radius: 50%; background: linear-gradient(150deg, var(--accent-bright), var(--accent));
-    color: var(--coin-ink); font-size: 0.95rem; font-weight: 800;
+    color: var(--tanda-ink); font-size: 0.95rem; font-weight: 800;
     box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
   }
   .site-inner .spacer { flex: 1; }
@@ -650,29 +650,34 @@
      - Sudut 4px/3px: presisi buku besar, bukan kartu konsumen yang membulat.
      ========================================================================= */
   :root {
-    --ground: #FBFBF8;
-    --bg-soft: #F1F1EA;
-    --card: #FFFFFF;
-    --ink: #0C0C0B;
-    --muted: #6B6B63;
-    --line: #E3E3DA;
-    --line-strong: #C7C7BC;
+    color-scheme: light dark;
+    --ground: light-dark(#FBFBF8, #0A0A0A);
+    --bg-soft: light-dark(#F1F1EA, #171715);
+    --card: light-dark(#FFFFFF, #121211);
+    --ink: light-dark(#0C0C0B, #F5F5EF);
+    --muted: light-dark(#6B6B63, #9A9A90);
+    --line: light-dark(#E3E3DA, #262624);
+    --line-strong: light-dark(#C7C7BC, #3C3C39);
 
-    --accent: #C9F24D;          /* lime: aksi utama */
-    --accent-bright: #D8FA6E;
-    --accent-soft: #F0FBCB;
-    --accent-ink: #0C0C0B;      /* teks di atas lime */
+    --accent: light-dark(#C9F24D, #D0F45E);          /* lime: aksi utama */
+    --accent-bright: light-dark(#D8FA6E, #DFFF80);
+    --accent-soft: light-dark(#F0FBCB, #222B10);
+    --accent-ink: light-dark(#0C0C0B, #0A0A0A);      /* teks di atas lime */
 
-    --green: #0C0C0B;           /* uang masuk = tinta, bukan hijau */
-    --green-soft: #F1F1EA;
-    --red: #B8391F;             /* hanya pengeluaran / lewat anggaran */
-    --red-soft: #FBEDE9;
+    --green: light-dark(#0C0C0B, #F5F5EF);           /* uang masuk = tinta, bukan hijau */
+    --green-soft: light-dark(#F1F1EA, #1B1B18);
+    --red: light-dark(#B8391F, #FF7A5E);             /* hanya pengeluaran / lewat anggaran */
+    --red-soft: light-dark(#FBEDE9, #2A1512);
 
-    --primary: #0C0C0B;
-    --primary-soft: #F1F1EA;
-    --focus: #0C0C0B;
-    --btn-ink: #0C0C0B;
-    --coin-ink: #C9F24D;
+    --primary: light-dark(#0C0C0B, #F5F5EF);
+    --primary-soft: light-dark(#F1F1EA, #1B1B18);
+    --focus: light-dark(#0C0C0B, #D0F45E);
+    --btn-ink: light-dark(#0C0C0B, #0A0A0A);
+
+    /* Blok penanda (koin brand, ikon nav aktif, teks nav aktif) dan teks di atas tinta */
+    --tanda-bg: light-dark(#0C0C0B, #D0F45E);
+    --tanda-ink: light-dark(#C9F24D, #0A0A0A);
+    --tip-ink: light-dark(#FFFFFF, #0A0A0A);
 
     --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
     --f-disp: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -685,33 +690,9 @@
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #0A0A0A;
-      --bg-soft: #171715;
-      --card: #121211;
-      --ink: #F5F5EF;
-      --muted: #9A9A90;
-      --line: #262624;
-      --line-strong: #3C3C39;
-
-      --accent: #D0F45E;
-      --accent-bright: #DFFF80;
-      --accent-soft: #222B10;
-      --accent-ink: #0A0A0A;
-
-      --green: #F5F5EF;
-      --green-soft: #1B1B18;
-      --red: #FF7A5E;
-      --red-soft: #2A1512;
-
-      --primary: #F5F5EF;
-      --primary-soft: #1B1B18;
-      --focus: #D0F45E;
-      --btn-ink: #0A0A0A;
-      --coin-ink: #0A0A0A;
-    }
-  }
+  /* Pengguna bisa mengunci tema manual lewat tombol header (lihat ThemeToggle). */
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
 
   body { letter-spacing: -0.005em; }
   h1, h2, h3 {
@@ -735,11 +716,10 @@
   .brand .coin {
     inline-size: 1.75rem; block-size: 1.75rem;
     border-radius: 2px;
-    background: var(--ink); color: var(--coin-ink);
+    background: var(--tanda-bg); color: var(--tanda-ink);
     font-family: var(--f-num); font-size: 0.72rem; font-weight: 600;
     box-shadow: none; animation: none;
   }
-  @media (prefers-color-scheme: dark) { .brand .coin { background: var(--accent); color: var(--accent-ink); } }
 
   /* ---- Saldo: satu titik fokus, angka monospace ---- */
   .hero { border-block-end: 1px solid var(--line); padding-block: 1.5rem 1.75rem; }
@@ -924,7 +904,7 @@
   .grafik-wrap .teks-grid { font-family: var(--f-num); font-size: 11px; font-weight: 400; }
   .grafik-wrap .label-akhir { fill: var(--ink); font-family: var(--f-num); font-weight: 600; }
   .grafik-tip {
-    background: var(--ink); color: var(--card);
+    background: var(--ink); color: var(--tip-ink);
     border-radius: 2px; font-family: var(--f-num);
     font-size: 0.74rem; font-weight: 500; box-shadow: none;
   }
@@ -938,12 +918,11 @@
   dialog::backdrop { background: rgb(12 12 11 / 0.55); backdrop-filter: none; }
   dialog h2 { font-size: 1.15rem; font-weight: 700; }
   .toast {
-    border-radius: 3px; background: var(--ink); color: var(--card);
+    border-radius: 3px; background: var(--ink); color: var(--tip-ink);
     font-weight: 600; font-size: 0.86rem; box-shadow: none;
     border: 1px solid var(--ink);
     inset-block-end: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
-  @media (prefers-color-scheme: dark) { .grafik-tip, .toast { background: var(--ink); color: #0A0A0A; } }
 
   .lihat[hidden] { display: none; }
 
@@ -977,10 +956,7 @@
       box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
     }
     .nav-main a { padding: 0.55rem 0.95rem; border-radius: 2px; }
-    .nav-main a[aria-current="page"] { color: var(--accent); }
-    @media (prefers-color-scheme: dark) {
-      .nav-main a[aria-current="page"] { color: var(--accent-ink); }
-    }
+    .nav-main a[aria-current="page"] { color: var(--tanda-ink); }
     .nav-indikator { inset-block: 3px; }
   }
 
@@ -1006,10 +982,7 @@
       border-radius: 2px;
     }
     .nav-main a[aria-current="page"] { color: var(--ink); font-weight: 700; }
-    .nav-main a[aria-current="page"] svg { background: var(--ink); color: var(--accent); }
-    @media (prefers-color-scheme: dark) {
-      .nav-main a[aria-current="page"] svg { background: var(--accent); color: var(--accent-ink); }
-    }
+    .nav-main a[aria-current="page"] svg { background: var(--tanda-bg); color: var(--tanda-ink); }
     .nav-indikator { display: none; }
   }
 
@@ -1211,4 +1184,17 @@
   @media (max-width: 719px) {
     .ring-filter select { min-inline-size: 0; flex: 1; }
     .empty-aksi-row > button { flex: 1 1 auto; justify-content: center; }
+  }
+
+  /* Header rapat di layar sempit agar brand, tombol tema, dan aksi tetap satu baris */
+  @media (max-width: 420px) {
+    header.site .site-inner { gap: 0.45rem; }
+    header.site h1.brand { font-size: 0.9rem; gap: 0.4rem; flex: none; }
+    header.site .brand .coin { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.66rem; }
+    header.site #btn-tambah { padding: 0.5rem 0.65rem; font-size: 0.78rem; min-block-size: 44px; white-space: nowrap; }
+  }
+  @media (max-width: 340px) {
+    header.site .site-inner { gap: 0.3rem; }
+    header.site h1.brand { font-size: 0.86rem; }
+    header.site #btn-tambah { padding: 0.45rem 0.55rem; font-size: 0.74rem; }
   }

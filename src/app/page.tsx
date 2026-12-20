@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/theme-toggle";
 import Demo from "./demo";
 import NavIndikator from "./nav-indikator";
 import "./page.css";
@@ -36,6 +37,7 @@ export default function Beranda() {
             Kelola&nbsp;Uang
           </Link>
           <span className="spacer"></span>
+          <ThemeToggle />
           <Link className="btn-stamp" href="/aplikasi">
             Buka aplikasi
           </Link>

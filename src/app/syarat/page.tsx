@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ThemeToggle from "@/components/theme-toggle";
 import "../legal.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function HalamanSyarat() {
             <span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang
           </Link>
           <span className="spacer"></span>
+          <ThemeToggle />
           <Link className="kembali" href="/aplikasi">Buka aplikasi</Link>
         </div>
       </header>

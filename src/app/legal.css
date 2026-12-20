@@ -1,18 +1,17 @@
 /* CSS bersama untuk halaman legal (/privasi dan /syarat). Tanpa @font-face — sudah ada di globals.css. */
 
 :root {
-  --ground: #FBFBF8; --bg-soft: #F1F1EA; --card: #FFFFFF; --ink: #0C0C0B; --muted: #6B6B63;
-  --line: #E3E3DA; --line-strong: #C7C7BC;
-  --accent: #C9F24D; --accent-bright: #D8FA6E; --accent-ink: #0C0C0B; --focus: #0C0C0B;
+  color-scheme: light dark;
+  --ground: light-dark(#FBFBF8, #0A0A0A); --bg-soft: light-dark(#F1F1EA, #171715); --card: light-dark(#FFFFFF, #121211);
+  --ink: light-dark(#0C0C0B, #F5F5EF); --muted: light-dark(#6B6B63, #9A9A90);
+  --line: light-dark(#E3E3DA, #262624); --line-strong: light-dark(#C7C7BC, #3C3C39);
+  --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
+  --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
+  --tanda-bg: light-dark(#0C0C0B, #D0F45E); --tanda-ink: light-dark(#C9F24D, #0A0A0A);
   --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0A0A0A; --bg-soft: #171715; --card: #121211; --ink: #F5F5EF; --muted: #9A9A90;
-    --line: #262624; --line-strong: #3C3C39;
-    --accent: #D0F45E; --accent-bright: #DFFF80; --accent-ink: #0A0A0A; --focus: #D0F45E;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-text); line-height: 1.6; letter-spacing: -0.005em; }
 :where(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -20,8 +19,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font-family: var
 header.site { border-block-end: 1px solid var(--line); padding-block: 0.55rem; }
 header.site .wrap { display: flex; align-items: center; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1rem; min-block-size: 48px; }
-.brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--ink); color: var(--accent); font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .brand .coin { background: var(--accent); color: var(--accent-ink); } }
+.brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink); font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 600; }
 .spacer { flex: 1; }
 .kembali { color: var(--ink); font-weight: 600; font-size: 0.88rem; text-underline-offset: 4px; text-decoration-color: var(--line-strong); min-block-size: 48px; display: inline-flex; align-items: center; }
 main { padding-block: 2.5rem 3rem; }
@@ -39,4 +37,10 @@ code { font-family: ui-monospace, monospace; font-size: 0.86em; background: var(
 footer.site { border-block-start: 1px solid var(--line); padding-block: 1.4rem 2rem; }
 footer.site .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
 footer.site a { font-size: 0.86rem; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 360px) {
+  header.site .wrap { gap: 0.5rem; }
+  .brand { font-size: 0.92rem; gap: 0.4rem; }
+  .brand .coin { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.68rem; }
+  .kembali { font-size: 0.82rem; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; } }

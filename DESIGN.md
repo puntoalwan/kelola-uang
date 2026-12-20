@@ -140,3 +140,18 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Empty state Anggaran & Tujuan: ikon garis sederhana + pesan + CTA langsung (Atur Anggaran / Catat Pengeluaran,
   Buat Tujuan Pertama), ruang vertikal seimbang mobile–desktop.
 
+## Revisi: tombol ganti tema di header (Des 2026)
+- Palet tidak berubah dari tema "Bersih": terang kertas `#FBFBF8` + tinta `#0C0C0B` + lime `#C9F24D`;
+  gelap hitam `#0A0A0A` + tinta `#F5F5EF` + lime `#D0F45E`.
+- Token palet kini memakai `light-dark(terang, gelap)` dengan `color-scheme: light dark` di `:root`.
+  Tanpa atribut, tampilan mengikuti `prefers-color-scheme`; `data-theme="light|dark"` di `<html>` mengunci
+  pilihan manual. Penanda terang/gelap (koin brand, ikon & teks nav aktif, tooltip/toast) memakai token
+  `--tanda-bg`, `--tanda-ink`, `--tip-ink` sehingga tidak perlu blok media gelap terpisah.
+- Tombol `.btn-tema` (44 px, ikon bulan/matahari) ada di header sticky halaman depan, aplikasi, privasi, dan
+  syarat, di samping tombol aksi. Klik bergantian terang ↔ gelap dan menyimpan pilihan di `localStorage`
+  kunci `kelola-uang-tema`; label aksesibel mengikuti aksi ("Ganti ke mode gelap/terang").
+- Skrip awal kecil di `<body>` root layout memasang `data-theme` dari penyimpanan sebelum halaman dilukis
+  agar tidak berkedip; komponen klien juga menyamakan `meta[name="theme-color"]` dengan tema aktif.
+- Pada layar ≤420 px (≤360 px untuk halaman legal) jarak dan ukuran teks header dirapatkan agar brand,
+  tombol tema, dan CTA tetap muat dalam satu baris; ≤340 px dirapatkan sekali lagi untuk layar 320 px.
+

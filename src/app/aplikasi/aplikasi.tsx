@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type { CSSProperties } from 'react';
+import ThemeToggle from '@/components/theme-toggle';
 import './aplikasi.css';
 import { init } from './logic/aplikasi';
 
@@ -21,6 +22,7 @@ export default function Aplikasi() {
         <div className="wrap site-inner">
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
           <span className="spacer"></span>
+          <ThemeToggle />
           <button type="button" id="btn-tambah" className="btn-stamp">+ Catat Transaksi</button>
         </div>
       </header>

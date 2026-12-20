@@ -4,6 +4,11 @@ import "./globals.css";
 
 const SITE_URL = "https://kelola-uang-eta.vercel.app";
 
+// Pasang tema pilihan pengguna sebelum halaman dilukis agar tidak berkedip.
+// Tanpa pilihan tersimpan, CSS light-dark() mengikuti prefers-color-scheme.
+const skripTema =
+  '(function(){try{var t=localStorage.getItem("kelola-uang-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -45,8 +50,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: skripTema }} />
         {children}
         <PwaRegister />
       </body>
