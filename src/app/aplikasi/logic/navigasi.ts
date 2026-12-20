@@ -1,5 +1,5 @@
-/* Navigasi lima tampilan + animasi masuk + indikator nav
-   (port dua blok script: pengalihan via hash & animasi bertahap) */
+/* Navigasi lima tampilan + pengalihan via hash
+   (port dua blok script: pengalihan via hash & indikator nav) */
 
 import { LIHAT, type NamaLihat } from './tipe';
 import { dengar } from './registry';
@@ -9,18 +9,6 @@ import { renderTampilan } from './render';
 type DokumenDenganViewTransition = Document & {
   startViewTransition?: (ubah: () => void) => void;
 };
-
-/* ---------- Animasi masuk bertahap ---------- */
-function tandai(el: HTMLElement | null): void {
-  if (!el || !el.children) return;
-  let i = 0;
-  Array.prototype.forEach.call(el.children, function (anak: HTMLElement) {
-    if (anak.matches('.panel, .grafik, .ringkasan-baris, h2')) {
-      anak.classList.add('masuk');
-      anak.style.setProperty('--i', String(i++));
-    }
-  });
-}
 
 /* ---------- Indikator nav bergeser ---------- */
 let indikator: HTMLElement | null = null;
@@ -38,8 +26,6 @@ function indikatorKe(a?: HTMLAnchorElement): void {
 }
 
 function segarkan(): void {
-  const terlihat = document.querySelector<HTMLElement>('.lihat:not([hidden])');
-  tandai(terlihat);
   indikatorKe();
 }
 
@@ -82,19 +68,10 @@ export function pindahLihat(nama: string, fokus: boolean): void {
   tampilkan(nama, fokus);
 }
 
-/* Pasang pendengar navigasi + tandai panel awal; pendengar tercatat di registry. */
+/* Pasang pendengar navigasi; pendengar tercatat di registry. */
 export function initNavigasi(): void {
   const semuaTautan = document.querySelectorAll<HTMLAnchorElement>('.nav-main a, a[data-lihat]');
   indikator = document.querySelector<HTMLElement>('.nav-indikator');
-
-  /* Panel awal langsung diberi animasi masuk */
-  const awal = document.querySelector<HTMLElement>('.lihat:not([hidden])');
-  if (awal) {
-    awal.querySelectorAll<HTMLElement>('.panel').forEach(function (p: HTMLElement) {
-      p.classList.add('masuk');
-      p.style.setProperty('--i', '0');
-    });
-  }
 
   dengar(window, 'resize', function () { indikatorKe(); }, { passive: true });
   dengar(window, 'load', function () { indikatorKe(); });

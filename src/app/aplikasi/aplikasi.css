@@ -999,12 +999,15 @@
     pointer-events: none;
   }
 
-  /* Layar sempit: rapatkan padding, label tab tetap terlihat. */
+  /* Layar sempit: tiap tab vertikal, ikon di atas label seperti versi mobile sebelumnya. */
   @media (max-width: 560px) {
     .nav-main { padding-inline: 0.5rem; }
     .nav-main ul { gap: 1px; padding: 3px 3px 5px; }
-    .nav-main a { gap: 0.25rem; padding: 0.45rem 0.4rem; font-size: 0.72rem; }
-    .nav-main a svg { inline-size: 14px; block-size: 14px; }
+    .nav-main a {
+      flex-direction: column; gap: 0.12rem;
+      padding: 0.4rem 0.2rem; font-size: 0.66rem; line-height: 1.15;
+    }
+    .nav-main a svg { inline-size: 18px; block-size: 18px; }
 
     /* Tombol Catat jadi bulat dan menonjol ke atas bilah, seperti versi mobile sebelumnya. */
     .nav-main .nav-catat {
@@ -1028,17 +1031,11 @@
     .nav-main .nav-catat-teks { line-height: 1.1; }
   }
 
-  /* Di bawah 430px ikon tab dilepas agar kelima label tetap muat satu baris. */
-  @media (max-width: 430px) {
-    .nav-main a { padding-inline: 0.36rem; font-size: 0.68rem; }
-    .nav-main a svg { display: none; }
-    .nav-main .nav-catat { font-size: 0.66rem; }
-  }
-
   @media (max-width: 360px) {
     .nav-main { padding-inline: 0.25rem; }
     .nav-main ul { gap: 0; padding: 2px 2px 4px; }
-    .nav-main a { padding-inline: 0.24rem; font-size: 0.62rem; }
+    .nav-main a { padding-inline: 0.1rem; font-size: 0.6rem; }
+    .nav-main a svg { inline-size: 16px; block-size: 16px; }
     .nav-main .nav-catat-ikon { inline-size: 44px; block-size: 44px; margin-block-start: -1.35rem; }
     .nav-main .nav-catat-ikon svg { inline-size: 20px; block-size: 20px; }
     .nav-main .nav-catat-teks { font-size: 0.6rem; }
@@ -1059,19 +1056,12 @@
   }
   .footer-inner a:hover { text-decoration-color: var(--ink); }
 
-  /* ---- Motion: hanya isyarat masuk yang tipis, tanpa memantul ---- */
-  @keyframes masuk {
-    from { opacity: 0; translate: 0 6px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  .masuk { animation: masuk 0.28s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
-
+  /* ---- Motion: tanpa animasi masuk agar perpindahan tab tidak berkedip ---- */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important; scroll-behavior: auto !important;
     }
-    .masuk { animation: none; opacity: 1; translate: 0 0; }
   }
 
   /* ---- Tujuan, kekayaan, kesehatan ---- */
