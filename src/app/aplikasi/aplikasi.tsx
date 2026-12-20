@@ -209,7 +209,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
       <main id="konten-utama" className="wrap">
         <div className="akun-bar">
-          <span className="akun-email" title={samarkanEmail(email)}>Halo, <strong>{nama || samarkanEmail(email)}</strong></span>
+          <span className="akun-email" title={samarkanEmail(email)}><strong>{nama || samarkanEmail(email)}</strong></span>
           <div className="akun-aksi">
             <button type="button" className="btn-keluar" onClick={bukaDialogNama}>
               {nama ? 'Ubah Nama' : 'Isi Nama'}

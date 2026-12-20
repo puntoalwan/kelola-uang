@@ -279,6 +279,7 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   atau autofill OTP langsung mengisi semua kotak. Tombol kirim nonaktif sampai 6 kotak terisi.
 - Alamat email di UI disamarkan (`samarkanEmail`: `al***@gmail.com`) pada pesan info, subjudul
   verifikasi, dan bar akun saat belum ada nama panggilan; email asli tetap dipakai untuk Supabase.
+  Bar akun hanya menampilkan nama panggilan (tanpa awalan "Halo,"), atau email tersamar bila nama kosong.
 - Navigasi bawah: tab Transaksi dihapus dan diganti tombol **Catat** menonjol di tengah
   (Ringkasan · Anggaran · **+ Catat** · Tujuan · Aset). Di mobile tombol bulat lime naik di atas bilah;
   di desktop pil lime menjorok di tengah. Buku Transaksi diakses lewat tautan "Riwayat transaksi →"
