@@ -997,30 +997,49 @@
     pointer-events: none;
   }
 
-  /* Layar sempit: rapatkan padding dan ukuran teks, label tab tetap terlihat. */
+  /* Layar sempit: rapatkan padding, label tab tetap terlihat. */
   @media (max-width: 560px) {
     .nav-main { padding-inline: 0.5rem; }
-    .nav-main ul { gap: 1px; padding: 3px; }
-    .nav-main a { gap: 0.3rem; padding: 0.45rem; font-size: 0.72rem; }
-    .nav-main a svg { inline-size: 15px; block-size: 15px; }
-    .nav-main .nav-catat { gap: 0.3rem; padding-inline: 0.6rem; font-size: 0.72rem; }
-    .nav-main .nav-catat-ikon svg { inline-size: 16px; block-size: 16px; }
+    .nav-main ul { gap: 1px; padding: 3px 3px 5px; }
+    .nav-main a { gap: 0.25rem; padding: 0.45rem 0.4rem; font-size: 0.72rem; }
+    .nav-main a svg { inline-size: 14px; block-size: 14px; }
+
+    /* Tombol Catat jadi bulat dan menonjol ke atas bilah, seperti versi mobile sebelumnya. */
+    .nav-main .nav-catat {
+      flex-direction: column; gap: 0.1rem;
+      padding: 0; min-block-size: 0;
+      border: 0; border-radius: 0; background: none; box-shadow: none;
+      color: var(--ink); font-size: 0.66rem;
+    }
+    .nav-main .nav-catat:hover { background: none; }
+    .nav-main .nav-catat-ikon {
+      inline-size: 46px; block-size: 46px;
+      margin-block-start: -1.4rem;
+      border: 1px solid var(--ink); border-radius: 50%;
+      background: var(--accent); color: var(--accent-ink);
+      box-shadow: 0 8px 16px -10px var(--shade-50);
+      transition: background-color 0.16s linear, translate 0.16s var(--ease);
+    }
+    .nav-main .nav-catat:hover .nav-catat-ikon { background: var(--accent-bright); translate: 0 -1px; }
+    .nav-main .nav-catat:active .nav-catat-ikon { translate: 0 1px; }
+    .nav-main .nav-catat-ikon svg { inline-size: 22px; block-size: 22px; }
+    .nav-main .nav-catat-teks { line-height: 1.1; }
   }
 
   /* Di bawah 430px ikon tab dilepas agar kelima label tetap muat satu baris. */
   @media (max-width: 430px) {
-    .nav-main a { padding-inline: 0.38rem; font-size: 0.68rem; }
+    .nav-main a { padding-inline: 0.36rem; font-size: 0.68rem; }
     .nav-main a svg { display: none; }
-    .nav-main .nav-catat { padding-inline: 0.55rem; font-size: 0.68rem; }
-    .nav-main .nav-catat-ikon svg { inline-size: 14px; block-size: 14px; }
+    .nav-main .nav-catat { font-size: 0.66rem; }
   }
 
   @media (max-width: 360px) {
     .nav-main { padding-inline: 0.25rem; }
-    .nav-main ul { gap: 0; padding: 2px; }
-    .nav-main a { padding-inline: 0.25rem; font-size: 0.62rem; }
-    .nav-main .nav-catat { padding-inline: 0.4rem; font-size: 0.62rem; gap: 0.25rem; }
-    .nav-main .nav-catat-ikon svg { inline-size: 13px; block-size: 13px; }
+    .nav-main ul { gap: 0; padding: 2px 2px 4px; }
+    .nav-main a { padding-inline: 0.24rem; font-size: 0.62rem; }
+    .nav-main .nav-catat-ikon { inline-size: 44px; block-size: 44px; margin-block-start: -1.35rem; }
+    .nav-main .nav-catat-ikon svg { inline-size: 20px; block-size: 20px; }
+    .nav-main .nav-catat-teks { font-size: 0.6rem; }
   }
 
   /* ---- Ruang aman di bawah bilah ---- */
