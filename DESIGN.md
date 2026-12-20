@@ -140,18 +140,3 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Empty state Anggaran & Tujuan: ikon garis sederhana + pesan + CTA langsung (Atur Anggaran / Catat Pengeluaran,
   Buat Tujuan Pertama), ruang vertikal seimbang mobile–desktop.
 
-## Revisi palet: Putih–Hijau / Hitam–Hijau (Des 2026)
-- Mode terang: latar putih #FFFFFF, permukaan #F1F7F2, kartu #FFFFFF, tinta hijau-hitam #0A1410,
-  teks redup #566B5E, garis #DEE8E1 / #B9CCC0. Aksen hijau #16A34A (hover #22C55E, teks di atasnya #04140A),
-  hijau uang masuk #15803D.
-- Mode gelap: latar hitam #060907, permukaan #101611, kartu #0B110D, tinta #F2F7F3,
-  teks redup #9BAEA0, garis #1C2720 / #2E4136. Aksen hijau #22C55E (hover #4ADE80, teks di atasnya #04130A),
-  hijau uang masuk #4ADE80.
-- Merah #B8391F (terang) / #FF7A5E (gelap) khusus pengeluaran dan lewat anggaran.
-- Kontras terukur (WCAG AA): tinta/latar 18,7:1; redup/latar terang 5,7:1; teks aksen/hijau 5,7:1;
-  hijau masuk/putih 5,0:1; redup/permukaan terang 5,3:1; redup/kartu gelap 8,1:1;
-  hijau masuk gelap/kartu 11,0:1; fokus hijau/putih 5,0:1 dan /hitam 11,5:1.
-- Garis grafik, bar anggaran/target/tujuan/skor, dan angka uang masuk memakai hijau; teks tetap tinta.
-- Sumber `tools/icon.html` & `tools/og.html` sudah memakai palet baru; berkas PNG lama
-  (icon-192/512, og.png) perlu diekspor ulang agar ikon/gambar berbagi ikut hijau.
-
