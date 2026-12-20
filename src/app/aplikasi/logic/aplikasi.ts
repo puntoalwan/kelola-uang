@@ -6,7 +6,7 @@ import { muatSemua, simpanTransaksi, tulisDaftar, simpanAnggaran, isiContoh, BAT
 import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, DAFTAR_AKUN, type Transaksi, type Tujuan, type Aset, type Utang, type Anggaran } from './tipe';
 import { $, parseJumlah, uid, urutTerbaru, toast, syncAria, setReducedMotion, bacaReducedMotionSekarang, bersihkanTimer, fmtRupiah } from './util';
 import { dengar, lepasSemua } from './registry';
-import { aturNama, pasangSaldo } from './render-ringkasan';
+import { pasangSaldo } from './render-ringkasan';
 import { render, renderTampilan, bacaFilter, terapkanFilter, perbaruiPilihBar } from './render';
 import { renderKeuangan } from './render-keuangan';
 import { bukaForm, bukaHapus, bukaHapusBanyak, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
@@ -14,11 +14,10 @@ import { initNavigasi, pindahLihat } from './navigasi';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
 
-export function init(nama?: string): () => void {
+export function init(): () => void {
   setReducedMotion(bacaReducedMotionSekarang());
   pasangSaldo();
   muatSemua();
-  if (nama !== undefined) aturNama(nama);
 
   bindFormTransaksi();
   bindDialogHapus();

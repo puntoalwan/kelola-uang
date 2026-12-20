@@ -6,7 +6,7 @@ import "../legal.css";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Kebijakan Privasi Kelola Uang: data keuangan tersimpan di akun Anda di Supabase, sinkron antar perangkat, tanpa iklan dan tanpa pelacak.",
+    "Kebijakan Privasi Kelola Uang: data keuangan tersimpan di akunmu di Supabase, sinkron antar perangkat, tanpa iklan dan tanpa pelacak.",
   alternates: { canonical: "/privasi" },
 };
 
@@ -27,18 +27,18 @@ export default function HalamanPrivasi() {
       <main id="isi" className="wrap">
         <h1>Kebijakan Privasi</h1>
         <p className="diperbarui">Terakhir diperbarui: 20 Desember 2026</p>
-        <p>Kelola Uang memakai akun agar data keuangan Anda bisa disimpan dan disinkronkan antar perangkat. Halaman ini menjelaskan data apa yang disimpan, di mana, dan cara menghapusnya.</p>
+        <p>Kelola Uang memakai akun agar data keuanganmu bisa disimpan dan disinkronkan antar perangkat. Halaman ini menjelaskan data apa yang disimpan, di mana, dan cara menghapusnya.</p>
 
         <h2>Data akun</h2>
         <ul>
-          <li>Alamat email yang Anda daftarkan dan gunakan untuk masuk.</li>
-          <li>Password yang di-hash oleh layanan autentikasi; pengelola tidak dapat membaca password asli Anda.</li>
-          <li>Token sesi login yang disimpan di browser agar Anda tetap masuk.</li>
+          <li>Alamat email yang kamu daftarkan dan gunakan untuk masuk.</li>
+          <li>Password yang di-hash oleh layanan autentikasi; pengelola tidak dapat membaca password aslimu.</li>
+          <li>Token sesi login yang disimpan di browser agar kamu tetap masuk.</li>
           <li>Kode OTP yang dikirim ke email untuk verifikasi akun dan reset password.</li>
         </ul>
 
         <h2>Data keuangan</h2>
-        <p>Setelah Anda masuk, data berikut disimpan di database akun Anda pada Supabase dan disinkronkan ke browser:</p>
+        <p>Setelah kamu masuk, data berikut disimpan di database akunmu pada Supabase dan disinkronkan ke browser:</p>
         <ul>
           <li>Transaksi: tanggal, jenis, jumlah, keterangan, kategori, dan akun sumber dana/tujuan transfer.</li>
           <li>Anggaran bulanan per kategori.</li>
@@ -56,17 +56,17 @@ export default function HalamanPrivasi() {
 
         <h2>Layanan pihak ketiga</h2>
         <ul>
-          <li><strong>Supabase</strong> menyimpan akun (autentikasi) dan data keuangan Anda di database.</li>
+          <li><strong>Supabase</strong> menyimpan akun (autentikasi) dan data keuanganmu di database.</li>
           <li><strong>Vercel</strong> menyajikan situs dan memproses log akses teknis standar seperti alamat IP, jenis peramban, dan waktu permintaan untuk keamanan serta operasi layanan.</li>
           <li><strong>Penyedia email</strong> yang dikonfigurasi pengelola mengirim email verifikasi dan reset password berisi kode OTP.</li>
         </ul>
         <p>Data tersebut tidak dijual dan tidak dipakai untuk profil iklan.</p>
 
         <h2>Ekspor dan pencadangan</h2>
-        <p>Tombol Unduh CSV dan Backup JSON menyusun berkas langsung di browser dari data Anda. Berkas hasil unduhan menjadi milik dan tanggung jawab Anda.</p>
+        <p>Tombol Unduh CSV dan Backup JSON menyusun berkas langsung di browser dari datamu. Berkas hasil unduhan menjadi milik dan tanggung jawabmu.</p>
 
         <h2>Menghapus data</h2>
-        <p>Anda dapat menghapus transaksi, tujuan, aset, utang, atau anggaran dari dalam aplikasi. Keluar dari akun akan membersihkan cache lokal di browser. Untuk menghapus akun beserta seluruh data keuangannya di server, hubungi pengelola melalui <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
+        <p>Kamu dapat menghapus transaksi, tujuan, aset, utang, atau anggaran dari dalam aplikasi. Keluar dari akun akan membersihkan cache lokal di browser. Untuk menghapus akun beserta seluruh data keuangannya di server, hubungi pengelola melalui <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
 
         <h2>Perubahan kebijakan</h2>
         <p>Jika ada perubahan cara penyimpanan atau pemrosesan data, halaman ini akan diperbarui beserta tanggal di bagian atas.</p>

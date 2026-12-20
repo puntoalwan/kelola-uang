@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Kelola Uang",
     short_name: "Kelola Uang",
     description:
-      "Buku tabungan digital: catat pemasukan dan pengeluaran, atur anggaran, dan pantau tujuan tabungan. Data tersimpan di akun Anda dan sinkron antar perangkat.",
+      "Buku tabungan digital: catat pemasukan dan pengeluaran, atur anggaran, dan pantau tujuan tabungan. Data tersimpan di akunmu dan sinkron antar perangkat.",
     start_url: "/aplikasi",
     scope: "/",
     display: "standalone",

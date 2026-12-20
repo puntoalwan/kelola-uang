@@ -19,7 +19,7 @@ function pesanError(error: { message?: string; code?: string } | null | undefine
   const m = (error?.message || '').toLowerCase();
   const code = error?.code || '';
   if (m.includes('invalid login credentials')) return 'Email atau password salah.';
-  if (m.includes('email not confirmed')) return 'Email belum dikonfirmasi. Masukkan kode OTP yang dikirim ke email Anda.';
+  if (m.includes('email not confirmed')) return 'Email belum dikonfirmasi. Masukkan kode OTP yang dikirim ke emailmu.';
   if (m.includes('user already registered') || m.includes('already been registered'))
     return 'Email ini sudah terdaftar. Silakan masuk atau gunakan lupa password.';
   if (m.includes('password should be at least') || code === 'weak_password')
@@ -365,7 +365,7 @@ export default function AuthPanel({ onSelesai }: Props) {
       return;
     }
     setSibuk(true);
-    const { error: err } = await sb.auth.signInWithPassword({
+    const { data, error: err } = await sb.auth.signInWithPassword({
       email: email.trim(),
       password: sandi,
     });
@@ -379,7 +379,9 @@ export default function AuthPanel({ onSelesai }: Props) {
         return;
       }
       setError(pesanError(err));
+      return;
     }
+    if (data.session) onSelesai(data.session);
   }
 
   async function daftar(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -418,6 +420,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     }
     if (data.session) {
       // Konfirmasi email nonaktif di Supabase: langsung masuk.
+      onSelesai(data.session);
       return;
     }
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
@@ -437,13 +440,17 @@ export default function AuthPanel({ onSelesai }: Props) {
     const sb = await ambilSupabase();
     if (!sb) return;
     setSibuk(true);
-    const { error: err } = await sb.auth.verifyOtp({
+    const { data, error: err } = await sb.auth.verifyOtp({
       email: emailVerifikasi,
       token: otpDaftar.slice(0, PANJANG_OTP),
       type: 'signup',
     });
     setSibuk(false);
-    if (err) setError(pesanError(err));
+    if (err) {
+      setError(pesanError(err));
+      return;
+    }
+    if (data.session) onSelesai(data.session);
   }
 
   async function kirimUlangDaftar(): Promise<void> {
@@ -583,15 +590,15 @@ export default function AuthPanel({ onSelesai }: Props) {
             data-arah={arah}
           >
         <h2 id="auth-judul" className="auth-judul">
-          {tahap === 'masuk' && 'Masuk ke buku Anda'}
+          {tahap === 'masuk' && 'Masuk ke buku keuanganmu'}
           {tahap === 'daftar' && 'Buat akun baru'}
           {tahap === 'verifikasi' && 'Konfirmasi email'}
           {tahap === 'lupa' && 'Lupa password'}
           {tahap === 'reset' && 'Atur password baru'}
         </h2>
         <p className="muted auth-sub">
-          {tahap === 'masuk' && 'Data keuangan tersimpan di akun Anda dan sinkron antar perangkat.'}
-          {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password. Kode verifikasi dikirim ke email Anda.'}
+          {tahap === 'masuk' && 'Catatanmu tersimpan di akun dan sinkron antar perangkat.'}
+          {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password. Kode verifikasi dikirim ke emailmu.'}
           {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + samarkanEmail(emailVerifikasi) + '.'}
           {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
           {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
@@ -643,7 +650,7 @@ export default function AuthPanel({ onSelesai }: Props) {
           <form onSubmit={daftar} className="auth-form">
             <div className="field">
               <label htmlFor="auth-nama-daftar">Nama panggilan</label>
-              <span className="hint">Dipakai untuk menyapa Anda di halaman utama.</span>
+              <span className="hint">Dipakai untuk menyapamu di halaman utama.</span>
               <input
                 id="auth-nama-daftar"
                 name="nama"
@@ -794,7 +801,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         </div>
 
         <p className="auth-kaki muted">
-          {tahap === 'daftar' ? 'Dengan mendaftar' : 'Dengan masuk'}, Anda menyetujui{' '}
+          {tahap === 'daftar' ? 'Dengan mendaftar' : 'Dengan masuk'}, kamu menyetujui{' '}
           <a href="/syarat">Ketentuan Layanan</a> dan{' '}
           <a href="/privasi">Kebijakan Privasi</a>.
         </p>

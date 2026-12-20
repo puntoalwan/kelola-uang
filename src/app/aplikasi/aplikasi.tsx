@@ -9,7 +9,6 @@ import { sedangResetSandi } from '@/lib/auth-flow';
 import { samarkanEmail } from '@/lib/samarkan';
 import './aplikasi.css';
 import { init } from './logic/aplikasi';
-import { aturNama } from './logic/render-ringkasan';
 import { toast } from './logic/util';
 import {
   aktifkanSinkron,
@@ -129,7 +128,7 @@ export default function Aplikasi() {
         <AuthPanel onSelesai={setSesi} />
         <footer className="site footer-auth">
           <div className="wrap footer-inner">
-            <p>Kelola Uang, buku tabungan digital Anda. Data keuangan tersimpan di akun Anda.</p>
+            <p>Catatan keuanganmu tersimpan di akunmu.</p>
             <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
           </div>
         </footer>
@@ -143,7 +142,7 @@ export default function Aplikasi() {
     <AplikasiInti
       key={sesi.user.id}
       userId={sesi.user.id}
-      email={sesi.user.email || 'Akun Anda'}
+      email={sesi.user.email || 'Akunmu'}
       nama={nama}
       onNamaBerubah={(baru) => setNamaLokal({ id: idPengguna, nama: baru })}
       onKeluar={keluar}
@@ -169,10 +168,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
   const [galatMuat, setGalatMuat] = useState('');
   const [cobaMuat, setCobaMuat] = useState(0);
   const [punyaCloud, setPunyaCloud] = useState(false);
-
-  useEffect(function () {
-    aturNama(nama);
-  }, [nama]);
 
   useEffect(function () {
     const d = dialogNamaRef.current;
@@ -210,7 +205,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
     }
     onNamaBerubah(bersih);
     setDialogNama(false);
-    toast('Nama diperbarui. Halo, ' + bersih + '!');
+    toast('Nama diperbarui.');
   }
 
   useEffect(function () {
@@ -304,29 +299,20 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
           aria-busy={statusMuat === 'memuat' ? true : undefined}
         >
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
-          <section className="sapa" aria-labelledby="sapa-judul">
-            <div className="sapa-awal" id="sapa-awal" aria-hidden="true">{nama ? nama.charAt(0).toUpperCase() : 'Rp'}</div>
-            <div className="sapa-isi">
-              <h2 className="sapa-judul" id="sapa-judul">Halo, <span id="sapa-nama">{nama || 'Sobat Uang'}</span>!</h2>
-              <p className="sapa-waktu" id="sapa-waktu">Selamat datang</p>
-              <p className="sapa-ket" id="sapa-ket">Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.</p>
-            </div>
-          </section>
-
-          <div className="ring-filter">
-            <label htmlFor="ring-bulan">Periode</label>
-            <select id="ring-bulan" name="ring-bulan" defaultValue="semua">
-              <option value="semua">Semua bulan</option>
-            </select>
-          </div>
-
           <section className="hero" aria-labelledby="hero-judul">
             <div className="hero-kiri">
-              <h2 id="hero-judul" className="hero-label">Saldo Anda</h2>
+              <div className="hero-head">
+                <h2 id="hero-judul" className="hero-label">Saldo</h2>
+                <div className="ring-filter">
+                  <label htmlFor="ring-bulan">Periode</label>
+                  <select id="ring-bulan" name="ring-bulan" defaultValue="semua">
+                    <option value="semua">Semua bulan</option>
+                  </select>
+                </div>
+              </div>
               <p className="hero-balance" id="hero-saldo" aria-hidden="true"><span className="rp" aria-hidden="true">Rp</span></p>
               <span className="visually-hidden" id="saldo-sr">Rp0</span>
               <p className="hero-ket" id="hero-ket">total sepanjang waktu</p>
-              <p className="hero-tagline">Saldo, anggaran, dan tujuan tabungan <strong>dihitung ulang setiap ada catatan baru</strong>.</p>
             </div>
             <div className="hero-kanan">
               <div className="hero-entries">
@@ -358,7 +344,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             <div className="panel-kepala">
               <div>
                 <h2 id="wawasan-judul">Potret Bulan Ini</h2>
-                <p className="muted" id="wawasan-periode">Ringkasan ritme uang bulan berjalan.</p>
+                <p className="muted" id="wawasan-periode">Pengeluaran dan ritme bulan berjalan.</p>
               </div>
             </div>
             <div className="wawasan-grid">
@@ -402,11 +388,11 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <div>
                   <h2 id="grafik-judul">Aliran Saldo</h2>
                 </div>
-                <a href="#transaksi" className="tautan-riwayat" data-lihat>
+                <a href="#lihat-transaksi" className="tautan-riwayat" data-lihat>
                   Lihat riwayat transaksi
                 </a>
               </div>
-              <p className="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
+              <p className="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk detail hari.</p>
               <div className="grafik-wrap" id="grafik-body"></div>
               <div id="grafik-kosong" className="grafik-kosong" hidden>
                 <p id="grafik-kosong-teks" className="muted">Belum cukup data untuk menggambar grafik pada periode ini.</p>
@@ -430,8 +416,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
           <section className="panel kesehatan" id="panel-kesehatan" aria-labelledby="sehat-judul">
             <div className="sehat-kepala">
               <h2 id="sehat-judul">Kesehatan Finansial</h2>
-              <span className="sehat-status" id="sehat-status" data-status="kosong">
-                <span className="sehat-status-titik" aria-hidden="true"></span>
+              <span className="sehat-status" id="sehat-status" data-status="kosong" aria-live="polite">
                 <span id="sehat-status-teks">Data belum lengkap</span>
               </span>
             </div>
@@ -452,14 +437,12 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                     <span key={i} className="sehat-tik-garis" style={{ '--i': i } as CSSProperties}></span>
                   ))}
                 </div>
-                <p className="sehat-hero-ket">4 pilar · 25 poin per pilar</p>
               </div>
 
               <div className="sehat-grid">
                 <article className="sehat-kartu sehat-kartu--pilih">
                   <div className="sehat-kartu-atas">
                     <h3 className="sehat-kartu-nama">
-                      <span className="sehat-titik" id="sehat-titik-darurat" data-status="buruk" aria-hidden="true"></span>
                       Dana Darurat
                     </h3>
                     <p className="sehat-kartu-nilai">
@@ -482,11 +465,10 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <article className="sehat-kartu">
                   <div className="sehat-kartu-atas">
                     <h3 className="sehat-kartu-nama">
-                      <span className="sehat-titik" id="sehat-titik-cicilan" data-status="sedang" aria-hidden="true"></span>
                       Beban Cicilan
                     </h3>
                     <p className="sehat-kartu-nilai">
-                      <strong id="sehat-nilai-cicilan">12</strong>
+                      <strong id="sehat-nilai-cicilan">0</strong>
                       <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
                       <span className="visually-hidden"> dari 25</span>
                     </p>
@@ -497,7 +479,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <article className="sehat-kartu">
                   <div className="sehat-kartu-atas">
                     <h3 className="sehat-kartu-nama">
-                      <span className="sehat-titik" id="sehat-titik-sisa" data-status="buruk" aria-hidden="true"></span>
                       Sisa Uang Bulan Ini
                     </h3>
                     <p className="sehat-kartu-nilai">
@@ -512,11 +493,10 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <article className="sehat-kartu sehat-kartu--pilih">
                   <div className="sehat-kartu-atas">
                     <h3 className="sehat-kartu-nama">
-                      <span className="sehat-titik" id="sehat-titik-anggaran" data-status="sedang" aria-hidden="true"></span>
                       Disiplin Anggaran
                     </h3>
                     <p className="sehat-kartu-nilai">
-                      <strong id="sehat-nilai-anggaran">12</strong>
+                      <strong id="sehat-nilai-anggaran">0</strong>
                       <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
                       <span className="visually-hidden"> dari 25</span>
                     </p>
@@ -546,7 +526,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
         <div className="lihat" id="lihat-transaksi" role="region" aria-label="Transaksi" hidden>
           <section className="panel" aria-labelledby="riwayat-judul">
             <h2 id="riwayat-judul">Buku Transaksi</h2>
-            <p className="muted">Setiap catatan tercetak di sini, yang terbaru di baris atas.</p>
+            <p className="muted">Cari, saring, dan unduh catatanmu.</p>
 
             <search>
               <div className="buku-kontrol">
@@ -596,7 +576,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
             <div className="table-wrapper" role="region" aria-labelledby="tabel-caption" tabIndex={0}>
               <table>
-                <caption id="tabel-caption">Daftar transaksi keuangan Anda</caption>
+                <caption id="tabel-caption">Daftar transaksi keuanganmu</caption>
                 <thead>
                   <tr>
                     <th scope="col">Keterangan</th>
@@ -623,8 +603,8 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
           <section className="panel" aria-labelledby="kategori-judul">
             <div className="panel-kepala">
               <div>
-                <h2 id="kategori-judul">Ke Mana Uang Pergi</h2>
-                <p className="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
+                <h2 id="kategori-judul">Pengeluaran per Kategori</h2>
+                <p className="muted">Bulan terpilih, dari yang terbesar.</p>
               </div>
               <button type="button" id="btn-anggaran" className="btn-kecil">Atur Anggaran</button>
             </div>
@@ -635,7 +615,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <path d="M12 3a9 9 0 1 0 9 9h-9V3Z" />
                 <path d="M14 3v7h7a7 7 0 0 0-7-7Z" />
               </svg>
-              <p>Belum ada pengeluaran bulan ini. Begitu ada catatan, kategori terbesar langsung tampil di sini.</p>
+              <p>Belum ada pengeluaran bulan ini. Begitu kamu mencatat, kategori terbesar muncul di sini.</p>
               <div className="empty-aksi-row">
                 <button type="button" id="btn-kat-anggaran" className="btn-stamp">Atur Anggaran</button>
               </div>
@@ -648,7 +628,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             <div className="panel-kepala">
               <div>
                 <h2 id="tujuan-judul">Tujuan Keuangan</h2>
-                <p className="muted">Dana darurat, pendidikan, rumah. Satu tujuan satu baris, isi setorannya kapan pun sempat.</p>
+                <p className="muted">Dana darurat, pendidikan, rumah. Satu tujuan satu baris.</p>
               </div>
               <button type="button" id="btn-tujuan-baru" className="btn-stamp">+ Tujuan Baru</button>
             </div>
@@ -660,7 +640,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
               </svg>
-              <p>Belum ada tujuan. Mulai dari dana darurat: enam kali pengeluaran bulanan Anda.</p>
+              <p>Belum ada tujuan. Mulai dari dana darurat: enam kali pengeluaran bulananmu.</p>
               <div className="empty-aksi-row">
                 <button type="button" id="btn-tujuan-kosong" className="btn-stamp">Buat Tujuan Pertama</button>
               </div>
@@ -684,7 +664,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <div className="panel-kepala">
                 <div>
                   <h2 id="aset-judul">Aset</h2>
-                  <p className="muted">Yang Anda miliki: tabungan, investasi, kendaraan.</p>
+                  <p className="muted">Tabungan, investasi, kendaraan yang kamu miliki.</p>
                 </div>
                 <button type="button" id="btn-aset-baru" className="btn-kecil">+ Aset</button>
               </div>
@@ -715,11 +695,11 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       <nav className="nav-main" aria-label="Navigasi utama">
         <ul>
           <li aria-hidden="true"><span className="nav-indikator"></span></li>
-          <li><a href="#ringkasan">
+          <li><a href="#lihat-ringkasan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
             <span>Ringkasan</span>
           </a></li>
-          <li><a href="#anggaran">
+          <li><a href="#lihat-anggaran">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
             <span>Anggaran</span>
           </a></li>
@@ -731,11 +711,11 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <span className="nav-catat-teks">Catat</span>
             </button>
           </li>
-          <li><a href="#tujuan">
+          <li><a href="#lihat-tujuan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
             <span>Tujuan</span>
           </a></li>
-          <li><a href="#kekayaan">
+          <li><a href="#lihat-kekayaan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18v2H3Zm2-2h3V9H5Zm5 0h3V5h-3Zm5 0h3v-7h-3Z"/></svg>
             <span>Aset</span>
           </a></li>
@@ -744,7 +724,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
       <footer className="site">
         <div className="wrap footer-inner">
-          <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di akun Anda dan disinkronkan antar perangkat.</p>
+          <p>Catatan keuanganmu tersimpan di akunmu dan disinkronkan antar perangkat.</p>
           <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
         </div>
       </footer>
@@ -883,7 +863,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       <dialog id="dialog-setor" aria-labelledby="judul-dialog-setor">
         <form id="form-setor" noValidate>
           <h2 id="judul-dialog-setor">Setor ke Tujuan</h2>
-          <p className="muted" id="ket-dialog-setor">Masukkan jumlah yang Anda sisihkan sekarang.</p>
+          <p className="muted" id="ket-dialog-setor">Masukkan jumlah yang kamu sisihkan sekarang.</p>
           <div className="field">
             <label htmlFor="s-jumlah">Jumlah setoran (Rp)</label>
             <input type="text" id="s-jumlah" name="jumlah" inputMode="decimal" autoComplete="off" placeholder="mis. 500000" data-error="s-jumlah-error" required />
@@ -970,7 +950,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       >
         <form onSubmit={simpanNama} noValidate>
           <h2 id="judul-dialog-nama">Nama Panggilan</h2>
-          <p className="muted">Nama ini dipakai untuk menyapa Anda di halaman Ringkasan dan bar akun.</p>
+          <p className="muted">Isi nama panggilan, maksimal 30 karakter.</p>
           <div className="field">
             <label htmlFor="p-nama">Nama panggilan</label>
             <span className="hint">Maksimal 30 karakter.</span>

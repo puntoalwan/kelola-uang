@@ -43,11 +43,12 @@
     outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
   }
   .skip-link {
-    position: fixed; inset-inline-start: 1rem; inset-block-start: -3rem; z-index: 50;
+    position: fixed; inset-inline-start: 1rem; inset-block-start: 0; z-index: 100;
     background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
     border-radius: 0 0 3px 3px; text-decoration: none; font-weight: 600;
+    clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap;
   }
-  .skip-link:focus { inset-block-start: 0; }
+  .skip-link:focus-visible { clip-path: none; inline-size: auto; block-size: auto; overflow: visible; }
   .wrap { width: min(1080px, 100% - 2rem); margin-inline: auto; }
   h1, h2, h3 { font-family: var(--f-text); font-weight: 700; letter-spacing: -0.022em; text-wrap: balance; margin: 0; }
   p, li { text-wrap: pretty; }

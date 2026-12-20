@@ -6,84 +6,17 @@ import { $, fmtRupiah, fmtBulat, fmtTanggal, fmtBulan, fmtKompak, kunciBulan, mo
 import type { Transaksi } from './tipe';
 
 let saldoEl: { render: (v: string) => void } | null = null;
-let namaPengguna = '';
 
 /* Dipasang di init: odometer membutuhkan elemen hero-saldo. */
 export function pasangSaldo(): void {
   saldoEl = makeBalance($('hero-saldo'));
 }
 
-/* Nama panggilan dari akun; dipakai banner sapaan di Ringkasan. */
-export function aturNama(nama: string): void {
-  namaPengguna = String(nama || '').trim().slice(0, 30);
-  if (document.getElementById('sapa-nama')) renderSapaan();
-}
-
-function salamWaktu(): string {
-  const jam = new Date().getHours();
-  return 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
-}
-
 function kunciHari(d: Date): string {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-const fmtSapaTanggal = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
 const fmtPendekTanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
-
-/* Banner sapaan: nama, konteks bulan berjalan, dan CTA catat pengeluaran. */
-export function renderSapaan(): void {
-  const elNama = document.getElementById('sapa-nama');
-  if (!elNama) return;
-  const nama = namaPengguna;
-  const kini = new Date();
-  const kunci = kunciBulan(kini);
-  const hariIni = kunciHari(kini);
-
-  $('sapa-waktu').textContent = salamWaktu() + ' · ' + fmtSapaTanggal.format(kini);
-  elNama.textContent = nama || 'Sobat Uang';
-  $('sapa-awal').textContent = nama ? nama.charAt(0).toUpperCase() : 'Rp';
-
-  let ket = '';
-  if (!nama) {
-    ket = 'Isi nama panggilanmu dulu, biar sapaan dan ringkasan di sini terasa milikmu sendiri.';
-  } else if (!data.transaksi.length) {
-    ket = 'Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.';
-  } else {
-    let masukBulan = 0;
-    let keluarBulan = 0;
-    let keluarHari = 0;
-    const perKategori: Record<string, number> = {};
-    data.transaksi.forEach(function (t) {
-      if (t.tanggal.slice(0, 7) === kunci) {
-        if (t.jenis === 'masuk') masukBulan += t.jumlah;
-        else if (t.jenis === 'keluar') {
-          keluarBulan += t.jumlah;
-          perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah;
-          if (t.tanggal === hariIni) keluarHari += t.jumlah;
-        }
-      }
-    });
-    let lewat = 0;
-    Object.keys(data.anggaran).forEach(function (k) {
-      if (data.anggaran[k] > 0 && (perKategori[k] || 0) > data.anggaran[k]) lewat++;
-    });
-    if (lewat > 0) {
-      ket = lewat + ' kategori sudah lewat anggaran bulan ini. Cek di tab Anggaran, ya.';
-    } else if (keluarHari > 0) {
-      ket = 'Hari ini sudah keluar ' + fmtRupiah.format(keluarHari) + '. Sisa uang bulan ini ' +
-        fmtRupiah.format(Math.max(0, masukBulan - keluarBulan)) + '.';
-    } else if (masukBulan > 0 && keluarBulan === 0) {
-      ket = 'Pemasukan bulan ini sudah tercatat, pengeluaran belum ada. Sisa ' +
-        fmtRupiah.format(masukBulan) + '.';
-    } else if (keluarBulan > 0) {
-      ket = 'Belum ada pengeluaran hari ini. Total pengeluaran bulan ini ' + fmtRupiah.format(keluarBulan) + '.';
-    } else {
-      ket = 'Belum ada catatan bulan ini. Yuk catat pengeluaran atau pemasukan pertamamu.';
-    }
-  }
-  $('sapa-ket').textContent = ket;
-}
 
 /* ---------- Filter ---------- */
 export function bacaFilter(): { bulan: string; jenis: string; cari: string } {
@@ -150,7 +83,7 @@ export function renderStat(): void {
 
   $('hero-ket').textContent = f.bulan === 'semua'
     ? 'total sepanjang waktu'
-    : 'total sepanjang waktu · tabel menampilkan ' + fmtBulan.format(new Date(f.bulan + '-01T00:00:00'));
+    : 'total sepanjang waktu, tabel menampilkan ' + fmtBulan.format(new Date(f.bulan + '-01T00:00:00'));
   renderBanding(f, masuk, keluar);
 }
 
@@ -241,7 +174,7 @@ export function renderGrafik(): void {
   });
   if (sumber.length === 0) {
     gambarKerangka(body);
-    teks.textContent = 'Belum ada catatan pada periode ini. Grafiknya menunggu catatan pertama Anda.';
+    teks.textContent = 'Belum ada catatan pada periode ini. Grafiknya menunggu catatan pertamamu.';
     kosong.hidden = false;
     $('btn-kosong-contoh').hidden = data.transaksi.length > 0;
     return;
@@ -414,7 +347,7 @@ export function renderGrafik(): void {
       const d = Math.abs(X(i) - px);
       if (d < jarak) { jarak = d; terdekat = i; }
     });
-    tip.textContent = fmtTanggal.format(new Date(poin[terdekat].t + 'T00:00:00')) + ' · ' + fmtRupiah.format(poin[terdekat].v);
+    tip.textContent = fmtTanggal.format(new Date(poin[terdekat].t + 'T00:00:00')) + ': ' + fmtRupiah.format(poin[terdekat].v);
     tip.style.left = (X(terdekat) / W * 100) + '%';
     tip.style.top = (Y(poin[terdekat].v) / H * 100) + '%';
     tip.classList.add('show');
@@ -466,7 +399,7 @@ export function renderWawasan(): void {
   });
 
   $('wawasan-periode').textContent = fmtBulan.format(awalBulan) +
-    (berjalan > 0 ? ' · ' + berjalan + ' hari berjalan' : ' · belum mulai');
+    (berjalan > 0 ? ', ' + berjalan + ' hari berjalan' : ', belum mulai');
   $('wawasan-total').textContent = fmtRupiah.format(totalKeluar);
   $('wawasan-total-ket').textContent = jumlahTrx > 0
     ? 'dari ' + jumlahTrx + ' transaksi'
@@ -479,7 +412,7 @@ export function renderWawasan(): void {
     : 'menunggu catatan pertama';
   $('wawasan-kategori').textContent = kategoriTop || '-';
   $('wawasan-kategori-ket').textContent = kategoriTop
-    ? fmtRupiah.format(nilaiTop) + ' · ' + Math.round(nilaiTop / totalKeluar * 100) + '% pengeluaran'
+    ? fmtRupiah.format(nilaiTop) + ' (' + Math.round(nilaiTop / totalKeluar * 100) + '% pengeluaran)'
     : 'belum ada pengeluaran';
 
   const anchor = berjalan > 0 ? (periode === kunciKini ? kini.getDate() : jumlahHari) : jumlahHari;
@@ -501,7 +434,7 @@ export function renderWawasan(): void {
     bar.style.setProperty('--h', tinggi + '%');
     bar.className = item.nilai > 0 ? 'isi' : '';
     if (item.kunci === hariIni) bar.classList.add('kini');
-    bar.title = fmtPendekTanggal.format(new Date(item.kunci + 'T00:00:00')) + ' · ' +
+    bar.title = fmtPendekTanggal.format(new Date(item.kunci + 'T00:00:00')) + ': ' +
       fmtRupiah.format(item.nilai);
     body.appendChild(bar);
   });

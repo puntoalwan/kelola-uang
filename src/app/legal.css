@@ -16,13 +16,14 @@
 body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-text); line-height: 1.6; letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
 :where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .skip-link {
-  position: fixed; inset-inline-start: 1rem; inset-block-start: -3rem; z-index: 50;
+  position: fixed; inset-inline-start: 1rem; inset-block-start: 0; z-index: 100;
   background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
   border-radius: 0 0 3px 3px; text-decoration: none; font-weight: 600;
+  clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap;
 }
-.skip-link:focus { inset-block-start: 0; }
+.skip-link:focus-visible { clip-path: none; inline-size: auto; block-size: auto; overflow: visible; }
 .wrap { width: min(46rem, 100% - 2rem); margin-inline: auto; }
-header.site { border-block-end: 1px solid var(--line); padding-block: 0.55rem; }
+header.site { border-block-end: 1px solid var(--line); padding-block: 0.55rem; position: sticky; inset-block-start: 0; z-index: 40; background: var(--ground); }
 header.site .wrap { display: flex; align-items: center; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1rem; min-block-size: 48px; }
 .brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink); font-family: var(--f-text); font-size: 0.72rem; font-weight: 700; }

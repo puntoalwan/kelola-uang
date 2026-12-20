@@ -43,7 +43,7 @@ function renderRingkasTujuan(): void {
   el.appendChild(buat(
     'p',
     'ringkas-ket',
-    selesai + ' dari ' + data.daftarTujuan.length + ' tujuan tercapai · sisa ' +
+    selesai + ' dari ' + data.daftarTujuan.length + ' tujuan tercapai, sisa ' +
       fmtRupiah.format(Math.max(0, target - kumpul))
   ));
 }
@@ -74,7 +74,7 @@ export function renderTujuan(): void {
     li.appendChild(track);
 
     let meta = fmtRupiah.format(kumpul) + ' dari ' + fmtRupiah.format(target);
-    if (g.tenggat) meta += ' · selesai ' + fmtTanggal.format(new Date(g.tenggat + 'T00:00:00'));
+    if (g.tenggat) meta += ', selesai ' + fmtTanggal.format(new Date(g.tenggat + 'T00:00:00'));
     li.appendChild(buat('p', 'tujuan-meta', meta));
 
     if (sisa === 0) {
@@ -119,7 +119,7 @@ export function renderKekayaan(): void {
     const li = buat('li');
     const info = buat('span');
     info.appendChild(buat('span', 'nama', x.nama));
-    info.appendChild(buat('span', 'jenis', ' · ' + (x.jenis || 'Lainnya')));
+    info.appendChild(buat('span', 'jenis', x.jenis || 'Lainnya'));
     li.appendChild(info);
     li.appendChild(buat('span', 'num', fmtRupiah.format(Number(x.nilai) || 0)));
     const b = buat('button', 'ubah', 'Ubah');
@@ -136,7 +136,7 @@ export function renderKekayaan(): void {
     const li = buat('li');
     const info = buat('span');
     info.appendChild(buat('span', 'nama', x.nama));
-    info.appendChild(buat('span', 'jenis', ' · cicilan ' + fmtRupiah.format(Number(x.cicilan) || 0)));
+    info.appendChild(buat('span', 'jenis', 'Cicilan ' + fmtRupiah.format(Number(x.cicilan) || 0) + ' per bulan'));
     li.appendChild(info);
     li.appendChild(buat('span', 'num', fmtRupiah.format(Number(x.sisa) || 0)));
     const b = buat('button', 'ubah', 'Ubah');
@@ -150,11 +150,6 @@ export function renderKekayaan(): void {
 }
 
 /* ---------- Skor kesehatan finansial ---------- */
-function tingkatSkor(nilai: number, maks: number): 'baik' | 'sedang' | 'buruk' {
-  const r = maks > 0 ? nilai / maks : 0;
-  return r >= 0.75 ? 'baik' : r >= 0.4 ? 'sedang' : 'buruk';
-}
-
 function hitungKesehatan(): {
   skor: number; bagian: BagianKesehatan[]; keluarRata: number; kas: number;
   rasioCicilan: number; sisaRasio: number; patuh: number; totalAnggaran: number;
@@ -257,7 +252,6 @@ export function renderKesehatan(): void {
   kartu.forEach(function (item) {
     $('sehat-nilai-' + item.id).textContent = String(item.b.nilai);
     $('sehat-ket-' + item.id).textContent = item.b.ket;
-    $('sehat-titik-' + item.id).dataset.status = tingkatSkor(item.b.nilai, item.b.maks);
   });
 
   let saran: string;
@@ -265,19 +259,19 @@ export function renderKesehatan(): void {
   let aksiTab = '';
   let aksiCatat = false;
   if (belumLengkap) {
-    saran = 'Mulai dari yang kecil: catat pengeluaran hari ini, lalu atur anggaran per kategori. Skornya akan terisi sendiri.';
+    saran = 'Catat pengeluaran hari ini, lalu atur anggaran per kategori. Skornya terisi sendiri.';
     aksiTeks = 'Catat Pengeluaran';
     aksiCatat = true;
   } else if (h.kas === 0 && h.keluarRata === 0) {
-    saran = 'Tambahkan aset "Kas & tabungan" lalu catat pengeluaran beberapa hari, skornya akan langsung terisi.';
+    saran = 'Tambahkan aset "Kas & tabungan", lalu catat pengeluaran beberapa hari. Skornya langsung terisi.';
     aksiTeks = 'Atur Aset';
     aksiTab = 'kekayaan';
   } else if (h.skor >= 80) {
-    saran = 'Kondisi Anda rapi. Jaga dengan memeriksa anggaran tiap awal bulan, dan pertimbangkan menaikkan porsi tabungan.';
+    saran = 'Kondisimu rapi. Periksa anggaran tiap awal bulan dan pertimbangkan menaikkan porsi tabungan.';
     aksiTeks = 'Periksa Anggaran';
     aksiTab = 'anggaran';
   } else if (h.kas < h.keluarRata * 3) {
-    saran = 'Prioritas pertama dana darurat: sisihkan ' + fmtRupiah.format(Math.ceil(Math.max(0, h.keluarRata * 6 - h.kas) / 12)) + '/bln untuk target 6 bulan dalam setahun.';
+    saran = 'Prioritas pertama dana darurat: sisihkan ' + fmtRupiah.format(Math.ceil(Math.max(0, h.keluarRata * 6 - h.kas) / 12)) + ' per bulan untuk target enam bulan dalam setahun.';
     aksiTeks = 'Atur Dana Darurat';
     aksiTab = 'tujuan';
   } else if (h.rasioCicilan > 0.3) {
@@ -285,7 +279,7 @@ export function renderKesehatan(): void {
     aksiTeks = 'Tinjau Utang';
     aksiTab = 'kekayaan';
   } else if (h.sisaRasio < 0.1) {
-    saran = 'Uang yang tersisa bulan ini kurang dari 10%. Periksa kategori terbesar di tab Anggaran, biasanya di situ letak kebocorannya.';
+    saran = 'Uang yang tersisa bulan ini kurang dari sepuluh persen. Periksa kategori terbesar di tab Anggaran.';
     aksiTeks = 'Lihat Anggaran';
     aksiTab = 'anggaran';
   } else if (h.totalAnggaran && h.patuh < h.totalAnggaran) {

@@ -44,8 +44,12 @@ function segarkan(): void {
 }
 
 /* ---------- Pengalihan tampilan via hash ---------- */
+function normalNama(hash: string): string {
+  return (hash || '').replace(/^#/, '').replace(/^lihat-/, '');
+}
+
 function namaDariHash(): NamaLihat {
-  const h = (location.hash || '').replace('#', '');
+  const h = normalNama(location.hash);
   return (LIHAT as readonly string[]).indexOf(h) !== -1 ? (h as NamaLihat) : 'ringkasan';
 }
 
@@ -56,7 +60,8 @@ function tampilkan(nama: string, fokus: boolean): void {
   });
   const navs = document.querySelectorAll<HTMLAnchorElement>('.nav-main a');
   navs.forEach(function (a) {
-    if (a.getAttribute('href') === '#' + nama) a.setAttribute('aria-current', 'page');
+    const href = normalNama(a.getAttribute('href') || '');
+    if (href === nama) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   renderTampilan(nama);
@@ -102,10 +107,10 @@ export function initNavigasi(): void {
 
   semuaTautan.forEach(function (a) {
     dengar(a, 'click', function (e) {
-      const nama = (a.getAttribute('href') || '').slice(1);
+      const nama = normalNama(a.getAttribute('href') || '');
       if ((LIHAT as readonly string[]).indexOf(nama) === -1) return;
       e.preventDefault();
-      if (location.hash !== '#' + nama) history.pushState(null, '', '#' + nama);
+      if (normalNama(location.hash) !== nama) history.pushState(null, '', '#lihat-' + nama);
       const doc = document as DokumenDenganViewTransition;
       if (doc.startViewTransition && !bacaReducedMotionSekarang()) {
         doc.startViewTransition(function () { tampilkan(nama, true); });

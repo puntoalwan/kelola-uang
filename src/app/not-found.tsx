@@ -11,7 +11,7 @@ export default function HalamanTidakDitemukan() {
   return (
     <main className="kartu">
       <h1>Halaman ini tidak ada di buku</h1>
-      <p>Kode 404. Alamat yang Anda buka tidak tercatat. Mungkin ada salah ketik, atau halaman sudah dipindahkan. Data keuangan Anda di akun tetap aman.</p>
+      <p>Kode 404. Alamat yang kamu buka tidak tercatat. Mungkin ada salah ketik, atau halaman sudah dipindahkan. Data keuanganmu di akun tetap aman.</p>
       <div className="aksi">
         <Link className="btn-stamp" href="/aplikasi">Buka aplikasi</Link>
         <Link className="link" href="/">Kembali ke halaman depan</Link>

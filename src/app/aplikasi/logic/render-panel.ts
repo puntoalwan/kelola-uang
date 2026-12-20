@@ -33,7 +33,7 @@ export function renderTabel(): void {
 
     html.push(
       '<tr class="hari"><th colspan="7" scope="rowgroup">' +
-      esc(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' · neto hari ini: ') +
+      esc(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ', neto hari ini: ') +
       '<span class="neto ' + (neto >= 0 ? 'masuk' : 'keluar') + '">' +
       esc((neto >= 0 ? '+' : '−') + fmtRupiah.format(Math.abs(neto))) +
       '</span></th></tr>'
@@ -186,7 +186,7 @@ function renderRingkasAnggaran(): void {
     grid.appendChild(kotak);
   };
   sel('Total anggaran', fmtRupiah.format(total));
-  sel('Terpakai', fmtRupiah.format(pakai) + ' · ' + pct + '%', pakai > total ? 'lewat' : undefined);
+  sel('Terpakai', fmtRupiah.format(pakai) + ' (' + pct + '%)', pakai > total ? 'lewat' : undefined);
   if (sisa >= 0) sel('Sisa', fmtRupiah.format(sisa), 'sisa');
   else sel('Lewat', fmtRupiah.format(Math.abs(sisa)), 'lewat');
   el.appendChild(grid);
@@ -203,7 +203,7 @@ function renderRingkasAnggaran(): void {
     'p',
     'ringkas-ket' + (lewat > 0 ? ' lewat' : ''),
     lewat > 0
-      ? lewat + ' kategori lewat anggaran · ' + aman + ' masih aman'
+      ? lewat + ' kategori lewat anggaran, ' + aman + ' masih aman'
       : aman + ' kategori masih di dalam anggaran'
   ));
 }

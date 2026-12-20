@@ -187,7 +187,7 @@ export default function Beranda() {
             </details>
             <details>
               <summary>Di mana data disimpan?</summary>
-              <p>Di akun Supabase Anda, sinkron antar perangkat.</p>
+              <p>Di akun Supabase kamu, sinkron antar perangkat.</p>
             </details>
             <details>
               <summary>Perlu dipasang?</summary>
@@ -208,7 +208,7 @@ export default function Beranda() {
         <section aria-labelledby="cta-judul">
           <div className="cta-akhir">
             <div>
-              <h2 id="cta-judul">Buku Anda masih kosong</h2>
+              <h2 id="cta-judul">Bukumu masih kosong</h2>
               <p>Mulai dari satu catatan hari ini.</p>
             </div>
             <Link className="btn-stamp" href="/aplikasi">
@@ -228,7 +228,7 @@ export default function Beranda() {
             <Link href="/syarat">Ketentuan Layanan</Link>
           </nav>
           <p>
-            Kelola Uang. Data di akun Anda, sinkron antar perangkat.
+            Kelola Uang. Data di akunmu, sinkron antar perangkat.
           </p>
         </div>
       </footer>
