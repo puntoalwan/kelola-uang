@@ -279,9 +279,6 @@ export default function Beranda() {
           <nav className="footer-links" aria-label="Tautan informasi">
             <Link href="/privasi">Kebijakan Privasi</Link>
             <Link href="/syarat">Ketentuan Layanan</Link>
-            <a href="https://github.com/puntoalwan/kelola-uang">
-              Kode di GitHub
-            </a>
           </nav>
           <p>
             Kelola Uang, buku tabungan digital. Data tersimpan di akun Anda dan
