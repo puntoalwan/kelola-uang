@@ -1,39 +1,53 @@
 # Kelola Uang
 
-Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan. Semua data tersimpan di browser Anda, tanpa akun dan tanpa server aplikasi.
+Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan — semuanya tersimpan di browser Anda sendiri, tanpa akun dan tanpa server aplikasi.
 
-## Halaman
-- `/` (`index.html`): halaman depan dan demo buku tabungan yang bisa dicoba.
-- `/aplikasi.html`: aplikasi catat transaksi, anggaran, tujuan tabungan, aset, utang, dan CSV.
-- `/privasi.html`: kebijakan privasi.
-- `/syarat.html`: ketentuan layanan.
-- `og.html` + `og.png`: sumber dan hasil gambar berbagi (Open Graph).
-- `icon.html` + `icon-192.png` + `icon-512.png`: sumber dan hasil ikon PWA.
-- `DESIGN.md`: catatan arah desain.
+Situs live: https://kelola-uang-eta.vercel.app
 
-## Fitur aplikasi
+![Gambar berbagi Kelola Uang](public/og.png)
+
+## Fitur
+
 - Catat, ubah, dan hapus transaksi pemasukan atau pengeluaran.
-- Saldo besar dengan digit yang bergulir dan ringkasan masuk/keluar bulan ini.
-- Grafik aliran saldo dan tren enam bulan.
-- Anggaran per kategori dengan penanda lewat anggaran.
+- Saldo besar dengan digit yang bergulir, plus ringkasan masuk dan keluar bulan ini.
+- Grafik aliran saldo dan tren enam bulan terakhir.
+- Anggaran per kategori dengan penanda saat mulai lewat anggaran.
 - Tujuan tabungan dengan progres, sisa nominal, dan saran setoran bulanan.
 - Aset, utang, kekayaan bersih, dan skor kesehatan finansial.
-- Unduh transaksi terfilter sebagai CSV ber-BOM (pemisah titik koma, siap Excel).
-- Filter bulan, jenis, dan pencarian keterangan dengan pembaruan otomatis.
-- Mode gelap otomatis mengikuti sistem, PWA, dan service worker untuk akses offline.
+- Unduh transaksi terfilter sebagai CSV ber-BOM (pemisah titik koma, langsung rapi di Excel).
+- Filter bulan, jenis transaksi, dan pencarian keterangan dengan pembaruan otomatis.
+- Mode gelap mengikuti pengaturan sistem, bisa dipasang sebagai PWA, dan tetap terbuka lewat internet mati.
 
 ## Teknologi
-HTML, CSS, dan JavaScript vanilla tanpa dependensi dan tanpa langkah build. Font Plus Jakarta Sans dan IBM Plex Mono disajikan sendiri dari folder `fonts/` sebagai berkas WOFF2.
 
-## Privasi
-Semua data tersimpan di `localStorage` browser Anda sendiri. Tidak ada data yang dikirim ke server mana pun.
+React 19 dan Next.js 16 (App Router) dengan TypeScript. Tampilan memakai CSS murni tanpa framework, mengikuti palet dan komponen yang didokumentasikan di `DESIGN.md`. Font Plus Jakarta Sans dan IBM Plex Mono di-host sendiri sebagai berkas WOFF2, bukan dimuat dari CDN.
+
+Situs bisa dipasang sebagai PWA dengan service worker sederhana untuk akses offline. Tidak ada backend dan tidak ada database: seluruh data aplikasi tersimpan di `localStorage` browser.
+
+## Struktur proyek
+
+- `src/app` — halaman dan route (App Router); beranda ada di `page.tsx`.
+- `src/components` — komponen kecil yang dipakai lintas halaman.
+- `src/app/aplikasi/logic` — logika aplikasi: perhitungan saldo, anggaran, skor kesehatan finansial, dan penyusunan CSV.
 
 ## Menjalankan secara lokal
-Sajikan folder ini dengan server statis, misalnya:
-```bash
-python -m http.server 4173
-```
-Lalu buka `http://127.0.0.1:4173/`.
 
-## Deploy
-Situs ini dideploy ke Vercel sebagai situs statis. `vercel.json` mengatur cache aset dan header keamanan; `.vercelignore` mengecualikan berkas kerja dari deploy.
+```bash
+npm install && npm run dev
+```
+
+Lalu buka http://localhost:3000.
+
+## Build produksi
+
+```bash
+npm run build
+```
+
+## Privasi
+
+Tidak ada akun, tidak ada iklan, dan tidak ada pelacak. Transaksi, anggaran, tujuan, aset, dan utang Anda hanya ada di `localStorage` perangkat ini dan tidak pernah dikirim ke server mana pun. Mencadangkan data cukup lewat tombol Unduh CSV di aplikasi.
+
+## Lisensi
+
+MIT — lihat [LICENSE](LICENSE).

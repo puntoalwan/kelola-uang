@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://kelola-uang-eta.vercel.app/sitemap.xml
