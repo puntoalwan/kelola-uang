@@ -46,6 +46,7 @@ export default function AuthPanel({ onSelesai }: Props) {
   const [email, setEmail] = useState('');
   const [sandi, setSandi] = useState('');
 
+  const [namaDaftar, setNamaDaftar] = useState('');
   const [emailDaftar, setEmailDaftar] = useState('');
   const [sandiDaftar, setSandiDaftar] = useState('');
   const [sandiDaftarUlang, setSandiDaftarUlang] = useState('');
@@ -164,6 +165,11 @@ export default function AuthPanel({ onSelesai }: Props) {
       setError('Login belum dikonfigurasi. Hubungi pengelola situs.');
       return;
     }
+    const nama = namaDaftar.trim().replace(/\s+/g, ' ');
+    if (!nama) {
+      setError('Nama panggilan belum diisi.');
+      return;
+    }
     if (sandiDaftar.length < 8) {
       setError('Password minimal 8 karakter.');
       return;
@@ -174,7 +180,11 @@ export default function AuthPanel({ onSelesai }: Props) {
     }
     setSibuk(true);
     const surel = emailDaftar.trim();
-    const { data, error: err } = await supabase.auth.signUp({ email: surel, password: sandiDaftar });
+    const { data, error: err } = await supabase.auth.signUp({
+      email: surel,
+      password: sandiDaftar,
+      options: { data: { nama: nama.slice(0, 30) } },
+    });
     setSibuk(false);
     if (err) {
       setError(pesanError(err));
@@ -406,6 +416,21 @@ export default function AuthPanel({ onSelesai }: Props) {
 
         {tahap === 'daftar' && (
           <form onSubmit={daftar} className="auth-form">
+            <div className="field">
+              <label htmlFor="auth-nama-daftar">Nama panggilan</label>
+              <span className="hint">Dipakai untuk menyapa Anda di halaman utama.</span>
+              <input
+                id="auth-nama-daftar"
+                name="nama"
+                type="text"
+                autoComplete="nickname"
+                maxLength={30}
+                placeholder="mis. Alwan"
+                required
+                value={namaDaftar}
+                onChange={(e) => setNamaDaftar(e.target.value)}
+              />
+            </div>
             <div className="field">
               <label htmlFor="auth-email-daftar">Email</label>
               <input

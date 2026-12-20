@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import ThemeToggle from '@/components/theme-toggle';
 import { supabase } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
 import './aplikasi.css';
 import { init } from './logic/aplikasi';
+import { aturNama } from './logic/render-ringkasan';
+import { toast } from './logic/util';
 import {
   aktifkanSinkron,
   bersihkanDataLokal,
@@ -23,8 +25,15 @@ const barNol = { '--w': '0%' } as CSSProperties;
 /* Dua puluh garis tick untuk meteran skor Kesehatan Finansial. */
 const TIK_SEHAT = Array.from({ length: 20 }, (_, i) => i);
 
+function namaDariSesi(s: Session | null | undefined): string {
+  const v = s?.user?.user_metadata?.nama;
+  return typeof v === 'string' ? v.trim().slice(0, 30) : '';
+}
+
 export default function Aplikasi() {
   const [sesi, setSesi] = useState<Session | null | undefined>(supabase ? undefined : null);
+  const [namaLokal, setNamaLokal] = useState<{ id: string; nama: string } | null>(null);
+  const idPengguna = sesi?.user?.id || '';
 
   useEffect(function () {
     if (!supabase) return;
@@ -93,11 +102,15 @@ export default function Aplikasi() {
     );
   }
 
+  const nama = namaLokal && namaLokal.id === idPengguna ? namaLokal.nama : namaDariSesi(sesi);
+
   return (
     <AplikasiInti
       key={sesi.user.id}
       userId={sesi.user.id}
       email={sesi.user.email || 'Akun Anda'}
+      nama={nama}
+      onNamaBerubah={(baru) => setNamaLokal({ id: idPengguna, nama: baru })}
       onKeluar={keluar}
     />
   );
@@ -106,10 +119,60 @@ export default function Aplikasi() {
 interface PropsInti {
   userId: string;
   email: string;
+  nama: string;
+  onNamaBerubah: (nama: string) => void;
   onKeluar: () => void | Promise<void>;
 }
 
-function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
+function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInti) {
+  const [dialogNama, setDialogNama] = useState(false);
+  const [namaInput, setNamaInput] = useState('');
+  const [namaGalat, setNamaGalat] = useState('');
+  const [namaSibuk, setNamaSibuk] = useState(false);
+  const dialogNamaRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(function () {
+    aturNama(nama);
+  }, [nama]);
+
+  useEffect(function () {
+    const d = dialogNamaRef.current;
+    if (!d) return;
+    if (dialogNama && !d.open) d.showModal();
+    else if (!dialogNama && d.open) d.close();
+  }, [dialogNama]);
+
+  function bukaDialogNama(): void {
+    setNamaInput(nama);
+    setNamaGalat('');
+    setNamaSibuk(false);
+    setDialogNama(true);
+  }
+
+  async function simpanNama(e: FormEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+    const bersih = namaInput.trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (!bersih) {
+      setNamaGalat('Nama panggilan belum diisi.');
+      return;
+    }
+    if (!supabase) {
+      setNamaGalat('Akun belum dikonfigurasi.');
+      return;
+    }
+    setNamaGalat('');
+    setNamaSibuk(true);
+    const { error } = await supabase.auth.updateUser({ data: { nama: bersih } });
+    setNamaSibuk(false);
+    if (error) {
+      setNamaGalat('Gagal menyimpan nama. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+    onNamaBerubah(bersih);
+    setDialogNama(false);
+    toast('Nama diperbarui. Halo, ' + bersih + '!');
+  }
+
   useEffect(function () {
     let batal = false;
     let destroy: (() => void) | undefined;
@@ -146,12 +209,32 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
 
       <main id="konten-utama" className="wrap">
         <div className="akun-bar">
-          <span className="akun-email">Masuk sebagai <strong>{email}</strong></span>
-          <button type="button" id="btn-keluar" className="btn-keluar" onClick={() => { void onKeluar(); }}>
-            Keluar
-          </button>
+          <span className="akun-email" title={email}>Halo, <strong>{nama || email}</strong></span>
+          <div className="akun-aksi">
+            <button type="button" className="btn-keluar" onClick={bukaDialogNama}>
+              {nama ? 'Ubah Nama' : 'Isi Nama'}
+            </button>
+            <button type="button" id="btn-keluar" className="btn-keluar" onClick={() => { void onKeluar(); }}>
+              Keluar
+            </button>
+          </div>
         </div>
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
+          <section className="sapa" aria-labelledby="sapa-judul">
+            <div className="sapa-awal" id="sapa-awal" aria-hidden="true">{nama ? nama.charAt(0).toUpperCase() : 'Rp'}</div>
+            <div className="sapa-isi">
+              <p className="sapa-waktu" id="sapa-waktu">Selamat datang</p>
+              <h2 className="sapa-judul" id="sapa-judul">Halo, <span id="sapa-nama">{nama || 'Sobat Uang'}</span>!</h2>
+              <p className="sapa-ket" id="sapa-ket">Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.</p>
+            </div>
+            <div className="sapa-aksi">
+              <button type="button" id="sapa-catat" className="btn-stamp">+ Catat Pengeluaran</button>
+              <button type="button" id="sapa-nama-ubah" className="sapa-ubah" onClick={bukaDialogNama}>
+                {nama ? 'Ubah nama' : 'Isi nama'}
+              </button>
+            </div>
+          </section>
+
           <div className="ring-filter">
             <label htmlFor="ring-bulan">Periode</label>
             <select id="ring-bulan" name="ring-bulan" defaultValue="semua">
@@ -161,7 +244,6 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
 
           <section className="hero" aria-labelledby="hero-judul">
             <div className="hero-kiri">
-              <p className="hero-salam" id="hero-salam">Selamat siang</p>
               <h2 id="hero-judul" className="hero-label">Saldo Anda</h2>
               <p className="hero-balance" id="hero-saldo" aria-hidden="true"><span className="rp" aria-hidden="true">Rp</span></p>
               <span className="visually-hidden" id="saldo-sr">Rp0</span>
@@ -190,6 +272,48 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
                   <div className="bar-track" aria-hidden="true"><span id="bar-target" style={barNol}></span></div>
                 </div>
                 <button type="button" id="btn-target" className="btn-line">Pasang target tabungan</button>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel wawasan" aria-labelledby="wawasan-judul">
+            <div className="panel-kepala">
+              <div>
+                <h2 id="wawasan-judul">Potret Bulan Ini</h2>
+                <p className="muted" id="wawasan-periode">Ringkasan ritme uang bulan berjalan.</p>
+              </div>
+            </div>
+            <div className="wawasan-grid">
+              <article className="wawasan-sel">
+                <p className="wawasan-label">Total pengeluaran</p>
+                <p className="wawasan-angka" id="wawasan-total">Rp0</p>
+                <p className="wawasan-ket" id="wawasan-total-ket">belum ada pengeluaran</p>
+              </article>
+              <article className="wawasan-sel">
+                <p className="wawasan-label">Rata-rata per hari</p>
+                <p className="wawasan-angka" id="wawasan-rata">Rp0</p>
+                <p className="wawasan-ket" id="wawasan-rata-ket">dari 0 hari berjalan</p>
+              </article>
+              <article className="wawasan-sel">
+                <p className="wawasan-label">Proyeksi akhir bulan</p>
+                <p className="wawasan-angka" id="wawasan-proyeksi">Rp0</p>
+                <p className="wawasan-ket" id="wawasan-proyeksi-ket">menunggu catatan pertama</p>
+              </article>
+              <article className="wawasan-sel">
+                <p className="wawasan-label">Kategori terbesar</p>
+                <p className="wawasan-angka wawasan-angka--kategori" id="wawasan-kategori">—</p>
+                <p className="wawasan-ket" id="wawasan-kategori-ket">belum ada pengeluaran</p>
+              </article>
+            </div>
+            <div className="wawasan-ritme">
+              <div className="wawasan-ritme-kepala">
+                <span className="wawasan-label">Ritme 14 hari</span>
+                <span className="wawasan-ritme-satuan">pengeluaran harian</span>
+              </div>
+              <div className="wawasan-batang" id="wawasan-batang" role="img" aria-label="Grafik ritme pengeluaran harian"></div>
+              <div className="wawasan-ritme-kaki" aria-hidden="true">
+                <span id="wawasan-awal">—</span>
+                <span id="wawasan-akhir">—</span>
               </div>
             </div>
           </section>
@@ -398,8 +522,14 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
 
         <div className="lihat" id="lihat-anggaran" role="region" aria-label="Anggaran" hidden>
           <section className="panel" aria-labelledby="kategori-judul">
-            <h2 id="kategori-judul">Ke Mana Uang Pergi</h2>
-            <p className="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
+            <div className="panel-kepala">
+              <div>
+                <h2 id="kategori-judul">Ke Mana Uang Pergi</h2>
+                <p className="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
+              </div>
+              <button type="button" id="btn-anggaran" className="btn-kecil">Atur Anggaran</button>
+            </div>
+            <div id="anggaran-ringkas" className="ringkas anggaran-ringkas" hidden></div>
             <ul className="cat-list" id="daftar-kategori"></ul>
             <div id="kategori-kosong" className="empty-state" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -412,7 +542,6 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
                 <button type="button" id="btn-kat-catat" className="btn-line">Catat Pengeluaran</button>
               </div>
             </div>
-            <button type="button" id="btn-anggaran" className="btn-kecil">Atur anggaran per kategori</button>
           </section>
         </div>
 
@@ -425,6 +554,7 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
               </div>
               <button type="button" id="btn-tujuan-baru" className="btn-stamp">+ Tujuan Baru</button>
             </div>
+            <div id="tujuan-ringkas" className="ringkas tujuan-ringkas" hidden></div>
             <ul className="tujuan-list" id="daftar-tujuan"></ul>
             <div id="tujuan-kosong" className="empty-state" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -723,6 +853,46 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
             <span className="spacer"></span>
             <button type="button" id="btn-utang-batal" className="btn-ghost">Batal</button>
             <button type="submit" className="btn-stamp">Simpan Utang</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog
+        id="dialog-nama"
+        ref={dialogNamaRef}
+        aria-labelledby="judul-dialog-nama"
+        onClose={() => setDialogNama(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setDialogNama(false);
+        }}
+      >
+        <form onSubmit={simpanNama} noValidate>
+          <h2 id="judul-dialog-nama">Nama Panggilan</h2>
+          <p className="muted">Nama ini dipakai untuk menyapa Anda di halaman Ringkasan dan bar akun.</p>
+          <div className="field">
+            <label htmlFor="p-nama">Nama panggilan</label>
+            <span className="hint">Maksimal 30 karakter.</span>
+            <input
+              type="text"
+              id="p-nama"
+              name="nama"
+              maxLength={30}
+              autoComplete="nickname"
+              placeholder="mis. Alwan"
+              value={namaInput}
+              onChange={(e) => setNamaInput(e.target.value)}
+            />
+          </div>
+          <div className="auth-pesan" role="alert" aria-live="assertive">
+            {namaGalat && <p className="auth-error">{namaGalat}</p>}
+          </div>
+          <div className="dialog-actions">
+            <button type="button" className="btn-ghost" onClick={() => setDialogNama(false)}>
+              Batal
+            </button>
+            <button type="submit" className="btn-stamp" disabled={namaSibuk}>
+              {namaSibuk ? 'Menyimpan…' : 'Simpan Nama'}
+            </button>
           </div>
         </form>
       </dialog>

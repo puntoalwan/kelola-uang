@@ -1,7 +1,7 @@
 /* Dispatcher render per tampilan */
 
 import { isiPilihanBulan } from './render-ringkasan';
-import { renderStat, renderGrafik, renderTren } from './render-ringkasan';
+import { renderSapaan, renderStat, renderGrafik, renderTren, renderWawasan } from './render-ringkasan';
 import { renderTabel, renderKategori } from './render-panel';
 import { renderTujuan, renderKekayaan, renderKesehatan, renderRingkasanTujuan } from './render-keuangan';
 
@@ -16,7 +16,9 @@ function tampilanAktif(): string {
 export function renderTampilan(nama?: string): void {
   nama = nama || tampilanAktif();
   if (nama === 'ringkasan') {
+    renderSapaan();
     renderStat();
+    renderWawasan();
     renderGrafik();
     renderTren();
     renderKesehatan();

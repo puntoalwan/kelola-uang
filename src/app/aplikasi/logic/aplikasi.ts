@@ -6,7 +6,7 @@ import { muatSemua, simpanTransaksi, tulisDaftar, simpanAnggaran, isiContoh, BAT
 import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, DAFTAR_AKUN, type Transaksi, type Tujuan, type Aset, type Utang, type Anggaran } from './tipe';
 import { $, parseJumlah, uid, urutTerbaru, toast, syncAria, setReducedMotion, bacaReducedMotionSekarang, bersihkanTimer, fmtRupiah } from './util';
 import { dengar, lepasSemua } from './registry';
-import { pasangSaldo } from './render-ringkasan';
+import { aturNama, pasangSaldo } from './render-ringkasan';
 import { render, renderTampilan, bacaFilter, terapkanFilter } from './render';
 import { renderKeuangan } from './render-keuangan';
 import { bukaForm, bukaHapus, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
@@ -14,10 +14,11 @@ import { initNavigasi, pindahLihat } from './navigasi';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
 
-export function init(): () => void {
+export function init(nama?: string): () => void {
   setReducedMotion(bacaReducedMotionSekarang());
   pasangSaldo();
   muatSemua();
+  if (nama !== undefined) aturNama(nama);
 
   bindFormTransaksi();
   bindDialogHapus();
@@ -30,9 +31,6 @@ export function init(): () => void {
   initNavigasi();
 
   render();
-
-  const jam = new Date().getHours();
-  $('hero-salam').textContent = 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
 
   return function destroy(): void {
     lepasSemua();
@@ -514,7 +512,9 @@ function bindFilter(): void {
       if (data.transaksi[i].id === id) { t = data.transaksi[i]; break; }
     }
     if (!t) return;
-    if (btn.getAttribute('data-aksi') === 'ubah') bukaForm(t);
+    const aksi = btn.getAttribute('data-aksi');
+    if (aksi === 'ubah') bukaForm(t);
+    else if (aksi === 'salin') bukaForm(t, true);
     else bukaHapus(t);
   });
 
@@ -527,7 +527,8 @@ function bindFilter(): void {
     render();
   });
 
-  /* Tombol cepat di dalam empty state. */
+  /* Tombol cepat di dalam empty state + CTA sapaan. */
+  dengar($('sapa-catat'), 'click', function () { bukaForm(null); });
   dengar($('btn-kosong-catat'), 'click', function () { bukaForm(null); });
   dengar($('btn-kosong-contoh'), 'click', function () {
     isiContoh();

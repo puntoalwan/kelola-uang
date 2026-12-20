@@ -5,7 +5,51 @@ import { $, buat, fmtRupiah, fmtTanggal, kunciBulan } from './util';
 import type { BagianKesehatan } from './tipe';
 
 /* ---------- Tujuan ---------- */
+function renderRingkasTujuan(): void {
+  const el = document.getElementById('tujuan-ringkas');
+  if (!el) return;
+  if (!data.daftarTujuan.length) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  let target = 0;
+  let kumpul = 0;
+  let selesai = 0;
+  data.daftarTujuan.forEach(function (g) {
+    const t = Math.max(0, Number(g.target) || 0);
+    const k = Math.max(0, Number(g.terkumpul) || 0);
+    target += t;
+    kumpul += k;
+    if (t > 0 && k >= t) selesai++;
+  });
+  const pct = target > 0 ? Math.min(100, Math.round(kumpul / target * 100)) : 0;
+  el.hidden = false;
+  el.innerHTML = '';
+  const kepala = buat('div', 'ringkas-kepala');
+  const info = buat('p', 'ringkas-judul');
+  info.appendChild(document.createTextNode('Terkumpul '));
+  info.appendChild(buat('strong', null, fmtRupiah.format(kumpul)));
+  info.appendChild(document.createTextNode(' dari target ' + fmtRupiah.format(target)));
+  kepala.appendChild(info);
+  kepala.appendChild(buat('span', 'ringkas-persen', pct + '%'));
+  el.appendChild(kepala);
+  const bar = buat('div', 'ringkas-bar');
+  const isi = buat('span');
+  isi.style.setProperty('--w', pct + '%');
+  bar.appendChild(isi);
+  bar.setAttribute('aria-hidden', 'true');
+  el.appendChild(bar);
+  el.appendChild(buat(
+    'p',
+    'ringkas-ket',
+    selesai + ' dari ' + data.daftarTujuan.length + ' tujuan tercapai · sisa ' +
+      fmtRupiah.format(Math.max(0, target - kumpul))
+  ));
+}
+
 export function renderTujuan(): void {
+  renderRingkasTujuan();
   const ul = $('daftar-tujuan');
   ul.innerHTML = '';
   $('tujuan-kosong').hidden = data.daftarTujuan.length > 0;

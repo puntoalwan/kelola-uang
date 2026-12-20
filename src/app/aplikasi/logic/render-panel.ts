@@ -1,7 +1,7 @@
 /* Render panel: tabel buku transaksi + kategori pengeluaran */
 
 import { data, BATAS_BARIS } from './state';
-import { $, buat, esc, fmtRupiah, fmtBulat, fmtTanggal, fmtTanggalHarian, urutTerbaru } from './util';
+import { $, buat, esc, fmtRupiah, fmtBulat, fmtTanggal, fmtTanggalHarian, fmtBulan, kunciBulan, urutTerbaru } from './util';
 import { bacaFilter, terapkanFilter } from './render-ringkasan';
 import { bukaForm } from './dialog';
 
@@ -61,6 +61,7 @@ export function renderTabel(): void {
         '<td>' + jenisTeks + '</td>' +
         '<td class="amount ' + kelasJumlah + '">' + tandaJumlah + esc(fmtRupiah.format(t.jumlah)) + '</td>' +
         '<td><div class="row-actions">' +
+        '<button type="button" class="btn-ghost btn-aksi" data-aksi="salin" data-id="' + id + '" aria-label="Salin transaksi: ' + ket + '">Salin</button>' +
         '<button type="button" class="btn-ghost btn-aksi" data-aksi="ubah" data-id="' + id + '" aria-label="Ubah transaksi: ' + ket + '">Ubah</button>' +
         '<button type="button" class="btn-ghost btn-aksi btn-danger" data-aksi="hapus" data-id="' + id + '" aria-label="Hapus transaksi: ' + ket + '">Hapus</button>' +
         '</div></td>' +
@@ -101,9 +102,77 @@ export function renderTabel(): void {
   }
 }
 
+/* ---------- Ringkasan anggaran bulan terpilih ---------- */
+function renderRingkasAnggaran(): void {
+  const el = document.getElementById('anggaran-ringkas');
+  if (!el) return;
+  const f = bacaFilter();
+  const kunciKini = kunciBulan(new Date());
+  const periode = f.bulan === 'semua' ? kunciKini : f.bulan;
+  const awal = new Date(periode + '-01T00:00:00');
+  const kategori = Object.keys(data.anggaran).filter(function (k) { return data.anggaran[k] > 0; });
+  if (!kategori.length) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const total = kategori.reduce(function (a, k) { return a + data.anggaran[k]; }, 0);
+  const terpakaiKat: Record<string, number> = {};
+  data.transaksi.forEach(function (t) {
+    if (t.jenis === 'keluar' && t.tanggal.slice(0, 7) === periode) {
+      terpakaiKat[t.kategori] = (terpakaiKat[t.kategori] || 0) + t.jumlah;
+    }
+  });
+  let pakai = 0;
+  let lewat = 0;
+  let aman = 0;
+  kategori.forEach(function (k) {
+    const v = terpakaiKat[k] || 0;
+    pakai += v;
+    if (v > data.anggaran[k]) lewat++;
+    else aman++;
+  });
+  const sisa = total - pakai;
+  const pct = total > 0 ? Math.min(100, Math.round(pakai / total * 100)) : 0;
+
+  el.hidden = false;
+  el.innerHTML = '';
+  el.appendChild(buat('p', 'ringkas-periode', 'Anggaran ' + fmtBulan.format(awal)));
+
+  const grid = buat('div', 'ringkas-sel-grid');
+  const sel = function (label: string, nilai: string, kelas?: string): void {
+    const kotak = buat('div', 'ringkas-sel');
+    kotak.appendChild(buat('span', 'ringkas-label', label));
+    kotak.appendChild(buat('strong', 'ringkas-nilai' + (kelas ? ' ' + kelas : ''), nilai));
+    grid.appendChild(kotak);
+  };
+  sel('Total anggaran', fmtRupiah.format(total));
+  sel('Terpakai', fmtRupiah.format(pakai) + ' · ' + pct + '%', pakai > total ? 'lewat' : undefined);
+  if (sisa >= 0) sel('Sisa', fmtRupiah.format(sisa), 'sisa');
+  else sel('Lewat', fmtRupiah.format(Math.abs(sisa)), 'lewat');
+  el.appendChild(grid);
+
+  const bar = buat('div', 'ringkas-bar');
+  const isi = buat('span');
+  isi.style.setProperty('--w', pct + '%');
+  if (pakai > total) isi.className = 'lewat';
+  bar.appendChild(isi);
+  bar.setAttribute('aria-hidden', 'true');
+  el.appendChild(bar);
+
+  el.appendChild(buat(
+    'p',
+    'ringkas-ket' + (lewat > 0 ? ' lewat' : ''),
+    lewat > 0
+      ? lewat + ' kategori lewat anggaran · ' + aman + ' masih aman'
+      : aman + ' kategori masih di dalam anggaran'
+  ));
+}
+
 /* ---------- Kategori: titik-titik penghubung (motif buku) ---------- */
 export function renderKategori(): void {
   const ul = $('daftar-kategori');
+  renderRingkasAnggaran();
   const f = bacaFilter();
   const sumber = data.transaksi.filter(function (t) {
     return t.jenis === 'keluar' && (f.bulan === 'semua' || t.tanggal.slice(0, 7) === f.bulan);
@@ -157,6 +226,4 @@ export function renderKategori(): void {
     ul.appendChild(li);
   });
   $('kategori-kosong').hidden = keys.length > 0;
-  /* Saat kosong, CTA sudah ada di dalam empty state. */
-  $('btn-anggaran').hidden = keys.length === 0;
 }

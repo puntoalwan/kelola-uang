@@ -198,3 +198,23 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   menyesuaikan konteks (Atur Dana Darurat → Tujuan, Atur/Pilih Anggaran → Anggaran, Atur Aset → Kekayaan,
   Catat Pengeluaran → buka form transaksi). Teks tetap tabular dan animasi menghormati `prefers-reduced-motion`.
 
+## Revisi: nama pengguna, sapaan personal, Potret Bulan Ini, ringkasan anggaran/tujuan (Des 2026)
+- Form Daftar menambah isian wajib "Nama panggilan" (maks. 30 karakter, `autoComplete="nickname"`) yang dikirim
+  sebagai metadata Supabase (`options.data.nama`). Bar akun menampilkan "Halo, {nama}" dan tombol "Ubah Nama"
+  (atau "Isi Nama" untuk akun lama tanpa nama) yang membuka dialog native `#dialog-nama`; penyimpanan memakai
+  `supabase.auth.updateUser({ data: { nama } })` lalu memperbarui tampilan tanpa reload.
+- Banner sapaan `.sapa` di puncak tab Ringkasan: kotak inisial `.sapa-awal` (latar `--tanda-bg`), waktu + tanggal
+  panjang, judul "Halo, {nama}!", dan kalimat konteks yang dihitung ulang dari data (lewat anggaran, keluar hari
+  ini, sisa bulan, atau belum ada catatan). Aksi: tombol utama `+ Catat Pengeluaran` (membuka form transaksi)
+  dan tautan "Ubah/Isi nama". Di ≤640 px aksi turun menjadi baris penuh. Palet, font Inter, garis 1px, dan sudut
+  4px/3px tetap sama; tanpa gradien atau bayangan.
+- Panel `.wawasan` "Potret Bulan Ini" di bawah hero: grid 4 metrik (Total pengeluaran, Rata-rata per hari,
+  Proyeksi akhir bulan, Kategori terbesar) yang menjadi 2×2 di ≤860 px, ditambah grafik ritme 14 hari
+  `.wawasan-batang` (batang `--h` dari tinggi maksimum; hari tanpa pengeluaran tetap garis dasar 2px; batang
+  hari ini memakai lime dengan garis tinta). Mematuhi `prefers-reduced-motion`.
+- Ringkasan di dalam panel Anggaran (`.anggaran-ringkas`: total, terpakai, sisa/lewat, bar 6px) dan panel Tujuan
+  (`.tujuan-ringkas`: terkumpul dari target, persen, bar, jumlah tujuan tercapai). Keduanya memakai komponen
+  `.ringkas` yang sama (latar `--bg-soft`, border 1px) dan tersembunyi sampai ada data.
+- Tabel transaksi mendapat aksi "Salin" di samping "Ubah"/"Hapus"; dialog berjudul "Salin Transaksi" mengisi
+  ulang formulir dengan tanggal hari ini agar catatan berulang lebih cepat dibuat.
+

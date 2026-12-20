@@ -41,9 +41,9 @@ export function perbaruiJenis(jenis: string, terpilih?: string | null): void {
   $<HTMLSelectElement>('f-ke').setCustomValidity('');
 }
 
-/* ---------- Dialog tambah/ubah transaksi ---------- */
-export function bukaForm(t: Transaksi | null): void {
-  data.editId = t ? t.id : null;
+/* ---------- Dialog tambah/ubah/salin transaksi ---------- */
+export function bukaForm(t: Transaksi | null, salin?: boolean): void {
+  data.editId = t && !salin ? t.id : null;
   const jenis = t ? t.jenis : 'keluar';
   const radio = document.querySelector<HTMLInputElement>('#form-transaksi input[name="jenis"][value="' + jenis + '"]');
   if (radio) radio.checked = true;
@@ -53,10 +53,12 @@ export function bukaForm(t: Transaksi | null): void {
   perbaruiJenis(jenis, t ? t.kategori : null);
   $<HTMLInputElement>('f-jumlah').value = t ? String(t.jumlah) : '';
   $<HTMLInputElement>('f-keterangan').value = t ? t.keterangan : '';
-  $<HTMLInputElement>('f-tanggal').value = t ? t.tanggal : new Date().toISOString().slice(0, 10);
-  $('judul-form').textContent = t ? 'Ubah Transaksi' : 'Catat Transaksi';
-  $('desk-form').textContent = t ? 'Perbarui detail transaksi ini.' : 'Isi detail uang yang masuk atau keluar.';
-  $('btn-simpan').textContent = t ? 'Simpan Perubahan' : 'Simpan Transaksi';
+  $<HTMLInputElement>('f-tanggal').value = t && !salin ? t.tanggal : new Date().toISOString().slice(0, 10);
+  $('judul-form').textContent = salin ? 'Salin Transaksi' : t ? 'Ubah Transaksi' : 'Catat Transaksi';
+  $('desk-form').textContent = salin
+    ? 'Periksa detailnya lalu simpan sebagai catatan baru.'
+    : t ? 'Perbarui detail transaksi ini.' : 'Isi detail uang yang masuk atau keluar.';
+  $('btn-simpan').textContent = salin || !t ? 'Simpan Transaksi' : 'Simpan Perubahan';
   ['f-jumlah', 'f-keterangan', 'f-tanggal'].forEach(function (id) { syncAria($(id)); });
   $<HTMLDialogElement>('dialog-form').showModal();
   $('f-jumlah').focus();

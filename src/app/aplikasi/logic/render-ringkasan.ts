@@ -6,10 +6,85 @@ import { $, fmtRupiah, fmtBulat, fmtTanggal, fmtBulan, fmtKompak, kunciBulan, mo
 import type { Transaksi } from './tipe';
 
 let saldoEl: { render: (v: string) => void } | null = null;
+let namaPengguna = '';
 
 /* Dipasang di init: odometer membutuhkan elemen hero-saldo. */
 export function pasangSaldo(): void {
   saldoEl = makeBalance($('hero-saldo'));
+}
+
+/* Nama panggilan dari akun; dipakai banner sapaan di Ringkasan. */
+export function aturNama(nama: string): void {
+  namaPengguna = String(nama || '').trim().slice(0, 30);
+  if (document.getElementById('sapa-nama')) renderSapaan();
+}
+
+function salamWaktu(): string {
+  const jam = new Date().getHours();
+  return 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
+}
+
+function kunciHari(d: Date): string {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+const fmtSapaTanggal = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtPendekTanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+
+/* Banner sapaan: nama, konteks bulan berjalan, dan CTA catat pengeluaran. */
+export function renderSapaan(): void {
+  const elNama = document.getElementById('sapa-nama');
+  if (!elNama) return;
+  const nama = namaPengguna;
+  const kini = new Date();
+  const kunci = kunciBulan(kini);
+  const hariIni = kunciHari(kini);
+
+  $('sapa-waktu').textContent = salamWaktu() + ' · ' + fmtSapaTanggal.format(kini);
+  elNama.textContent = nama || 'Sobat Uang';
+  $('sapa-awal').textContent = nama ? nama.charAt(0).toUpperCase() : 'Rp';
+  const btnNama = document.getElementById('sapa-nama-ubah');
+  if (btnNama) btnNama.textContent = nama ? 'Ubah nama' : 'Isi nama';
+
+  let ket = '';
+  if (!nama) {
+    ket = 'Isi nama panggilanmu dulu, biar sapaan dan ringkasan di sini terasa milikmu sendiri.';
+  } else if (!data.transaksi.length) {
+    ket = 'Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.';
+  } else {
+    let masukBulan = 0;
+    let keluarBulan = 0;
+    let keluarHari = 0;
+    const perKategori: Record<string, number> = {};
+    data.transaksi.forEach(function (t) {
+      if (t.tanggal.slice(0, 7) === kunci) {
+        if (t.jenis === 'masuk') masukBulan += t.jumlah;
+        else if (t.jenis === 'keluar') {
+          keluarBulan += t.jumlah;
+          perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah;
+          if (t.tanggal === hariIni) keluarHari += t.jumlah;
+        }
+      }
+    });
+    let lewat = 0;
+    Object.keys(data.anggaran).forEach(function (k) {
+      if (data.anggaran[k] > 0 && (perKategori[k] || 0) > data.anggaran[k]) lewat++;
+    });
+    if (lewat > 0) {
+      ket = lewat + ' kategori sudah lewat anggaran bulan ini. Cek di tab Anggaran, ya.';
+    } else if (keluarHari > 0) {
+      ket = 'Hari ini sudah keluar ' + fmtRupiah.format(keluarHari) + '. Sisa uang bulan ini ' +
+        fmtRupiah.format(Math.max(0, masukBulan - keluarBulan)) + '.';
+    } else if (masukBulan > 0 && keluarBulan === 0) {
+      ket = 'Pemasukan bulan ini sudah tercatat, pengeluaran belum ada. Sisa ' +
+        fmtRupiah.format(masukBulan) + '.';
+    } else if (keluarBulan > 0) {
+      ket = 'Belum ada pengeluaran hari ini. Total pengeluaran bulan ini ' + fmtRupiah.format(keluarBulan) + '.';
+    } else {
+      ket = 'Belum ada catatan bulan ini. Yuk catat pengeluaran atau pemasukan pertamamu.';
+    }
+  }
+  $('sapa-ket').textContent = ket;
 }
 
 /* ---------- Filter ---------- */
@@ -353,6 +428,91 @@ export function renderGrafik(): void {
     tip.classList.remove('show');
     xLine.classList.remove('show');
   });
+}
+
+/* ---------- Potret bulan ini: ritme pengeluaran + proyeksi ---------- */
+export function renderWawasan(): void {
+  const body = document.getElementById('wawasan-batang');
+  if (!body) return;
+  const f = bacaFilter();
+  const kini = new Date();
+  const kunciKini = kunciBulan(kini);
+  const hariIni = kunciHari(kini);
+  const periode = f.bulan === 'semua' ? kunciKini : f.bulan;
+  const awalBulan = new Date(periode + '-01T00:00:00');
+  const tahun = awalBulan.getFullYear();
+  const bulan = awalBulan.getMonth();
+  const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+  const berjalan = periode === kunciKini ? kini.getDate() : (awalBulan <= kini ? jumlahHari : 0);
+
+  const perHari: Record<string, number> = {};
+  const perKategori: Record<string, number> = {};
+  let totalKeluar = 0;
+  let jumlahTrx = 0;
+  data.transaksi.forEach(function (t) {
+    if (t.jenis !== 'keluar' || t.tanggal.slice(0, 7) !== periode) return;
+    totalKeluar += t.jumlah;
+    jumlahTrx++;
+    perHari[t.tanggal] = (perHari[t.tanggal] || 0) + t.jumlah;
+    perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah;
+  });
+
+  const hariEfektif = Math.max(1, berjalan);
+  const rata = totalKeluar / hariEfektif;
+  const proyeksi = berjalan > 0 ? Math.round(rata * jumlahHari) : 0;
+
+  let kategoriTop = '';
+  let nilaiTop = 0;
+  Object.keys(perKategori).forEach(function (k) {
+    if (perKategori[k] > nilaiTop) { kategoriTop = k; nilaiTop = perKategori[k]; }
+  });
+
+  $('wawasan-periode').textContent = fmtBulan.format(awalBulan) +
+    (berjalan > 0 ? ' · ' + berjalan + ' hari berjalan' : ' · belum mulai');
+  $('wawasan-total').textContent = fmtRupiah.format(totalKeluar);
+  $('wawasan-total-ket').textContent = jumlahTrx > 0
+    ? 'dari ' + jumlahTrx + ' transaksi'
+    : 'belum ada pengeluaran';
+  $('wawasan-rata').textContent = fmtRupiah.format(Math.round(rata));
+  $('wawasan-rata-ket').textContent = 'dari ' + berjalan + ' hari berjalan';
+  $('wawasan-proyeksi').textContent = fmtRupiah.format(proyeksi);
+  $('wawasan-proyeksi-ket').textContent = totalKeluar > 0
+    ? 'jika ritme ' + fmtRupiah.format(Math.round(rata)) + '/hari bertahan'
+    : 'menunggu catatan pertama';
+  $('wawasan-kategori').textContent = kategoriTop || '—';
+  $('wawasan-kategori-ket').textContent = kategoriTop
+    ? fmtRupiah.format(nilaiTop) + ' · ' + Math.round(nilaiTop / totalKeluar * 100) + '% pengeluaran'
+    : 'belum ada pengeluaran';
+
+  const anchor = berjalan > 0 ? (periode === kunciKini ? kini.getDate() : jumlahHari) : jumlahHari;
+  const mulai = Math.max(1, anchor - 13);
+  const hariList: Array<{ kunci: string; hari: number; nilai: number }> = [];
+  let nilaiMaks = 0;
+  for (let h = mulai; h <= anchor; h++) {
+    const k = periode + '-' + String(h).padStart(2, '0');
+    const nilai = perHari[k] || 0;
+    if (nilai > nilaiMaks) nilaiMaks = nilai;
+    hariList.push({ kunci: k, hari: h, nilai: nilai });
+  }
+  body.innerHTML = '';
+  hariList.forEach(function (item) {
+    const bar = document.createElement('span');
+    const tinggi = item.nilai > 0 && nilaiMaks > 0
+      ? Math.max(6, Math.round(item.nilai / nilaiMaks * 100))
+      : 0;
+    bar.style.setProperty('--h', tinggi + '%');
+    bar.className = item.nilai > 0 ? 'isi' : '';
+    if (item.kunci === hariIni) bar.classList.add('kini');
+    bar.title = fmtPendekTanggal.format(new Date(item.kunci + 'T00:00:00')) + ' · ' +
+      fmtRupiah.format(item.nilai);
+    body.appendChild(bar);
+  });
+  const tanggalAwal = new Date(periode + '-' + String(mulai).padStart(2, '0') + 'T00:00:00');
+  const tanggalAkhir = new Date(periode + '-' + String(anchor).padStart(2, '0') + 'T00:00:00');
+  $('wawasan-awal').textContent = fmtPendekTanggal.format(tanggalAwal);
+  $('wawasan-akhir').textContent = fmtPendekTanggal.format(tanggalAkhir);
+  body.setAttribute('aria-label', 'Pengeluaran harian ' + fmtPendekTanggal.format(tanggalAwal) +
+    ' sampai ' + fmtPendekTanggal.format(tanggalAkhir) + ': total ' + fmtRupiah.format(totalKeluar) + '.');
 }
 
 /* ---------- Tren enam bulan ---------- */
