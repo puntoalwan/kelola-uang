@@ -1,0 +1,42 @@
+/* CSS bersama untuk halaman legal (/privasi dan /syarat). Tanpa @font-face — sudah ada di globals.css. */
+
+:root {
+  --ground: #FBFBF8; --bg-soft: #F1F1EA; --card: #FFFFFF; --ink: #0C0C0B; --muted: #6B6B63;
+  --line: #E3E3DA; --line-strong: #C7C7BC;
+  --accent: #C9F24D; --accent-bright: #D8FA6E; --accent-ink: #0C0C0B; --focus: #0C0C0B;
+  --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0A0A0A; --bg-soft: #171715; --card: #121211; --ink: #F5F5EF; --muted: #9A9A90;
+    --line: #262624; --line-strong: #3C3C39;
+    --accent: #D0F45E; --accent-bright: #DFFF80; --accent-ink: #0A0A0A; --focus: #D0F45E;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-text); line-height: 1.6; letter-spacing: -0.005em; }
+:where(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.wrap { width: min(46rem, 100% - 2rem); margin-inline: auto; }
+header.site { border-block-end: 1px solid var(--line); padding-block: 0.55rem; }
+header.site .wrap { display: flex; align-items: center; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1rem; min-block-size: 48px; }
+.brand .coin { inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: 2px; background: var(--ink); color: var(--accent); font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .brand .coin { background: var(--accent); color: var(--accent-ink); } }
+.spacer { flex: 1; }
+.kembali { color: var(--ink); font-weight: 600; font-size: 0.88rem; text-underline-offset: 4px; text-decoration-color: var(--line-strong); min-block-size: 48px; display: inline-flex; align-items: center; }
+main { padding-block: 2.5rem 3rem; }
+h1 { font-size: clamp(1.8rem, 1.3rem + 2.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.028em; margin: 0 0 0.5rem; text-wrap: balance; }
+.diperbarui { margin: 0 0 2rem; color: var(--muted); font-size: 0.86rem; font-family: ui-monospace, monospace; }
+h2 { font-size: 1.08rem; letter-spacing: -0.015em; margin: 1.9rem 0 0.5rem; }
+p, li { max-inline-size: 68ch; text-wrap: pretty; }
+p { margin: 0 0 0.8rem; color: var(--muted); }
+ul { margin: 0 0 0.9rem; padding-inline-start: 1.2rem; color: var(--muted); }
+li { margin-block-end: 0.35rem; }
+strong { color: var(--ink); font-weight: 600; }
+a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+a:hover { text-decoration-color: var(--ink); }
+code { font-family: ui-monospace, monospace; font-size: 0.86em; background: var(--bg-soft); padding: 0.1rem 0.3rem; border-radius: 2px; color: var(--ink); }
+footer.site { border-block-start: 1px solid var(--line); padding-block: 1.4rem 2rem; }
+footer.site .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+footer.site a { font-size: 0.86rem; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; } }

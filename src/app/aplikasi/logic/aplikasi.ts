@@ -1,0 +1,402 @@
+/* Logika utama: init() memasang seluruh pendengar dan render awal.
+   Dipanggil dari useEffect, hasilnya fungsi destroy untuk cleanup. */
+
+import { data } from './state';
+import { muatSemua, simpanTransaksi, tulisDaftar, simpanAnggaran, BATAS_BARIS } from './state';
+import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, type Transaksi, type Tujuan, type Aset, type Utang, type Anggaran } from './tipe';
+import { $, parseJumlah, uid, urutTerbaru, toast, syncAria, setReducedMotion, bacaReducedMotionSekarang, bersihkanTimer, fmtRupiah } from './util';
+import { dengar, lepasSemua } from './registry';
+import { pasangSaldo } from './render-ringkasan';
+import { render, renderTampilan, bacaFilter, terapkanFilter } from './render';
+import { renderKeuangan } from './render-keuangan';
+import { bukaForm, bukaHapus, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, isiKategori } from './dialog';
+import { initNavigasi, pindahLihat } from './navigasi';
+
+let timerCari: ReturnType<typeof setTimeout> | undefined;
+
+export function init(): () => void {
+  setReducedMotion(bacaReducedMotionSekarang());
+  pasangSaldo();
+  muatSemua();
+
+  bindFormTransaksi();
+  bindDialogHapus();
+  bindTujuan();
+  bindKekayaan();
+  bindAnggaran();
+  bindFilter();
+  bindValidasiGlobal();
+  initNavigasi();
+
+  render();
+
+  const jam = new Date().getHours();
+  $('hero-salam').textContent = 'Selamat ' + (jam < 4 ? 'malam' : jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 19 ? 'sore' : 'malam');
+
+  return function destroy(): void {
+    lepasSemua();
+    clearTimeout(timerCari);
+    timerCari = undefined;
+    bersihkanTimer();
+  };
+}
+
+/* ---------- Form transaksi + dialog ---------- */
+function bindFormTransaksi(): void {
+  dengar($<HTMLFormElement>('form-transaksi'), 'submit', function (e) {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const jumlahInput = $<HTMLInputElement>('f-jumlah');
+    const n = parseJumlah(jumlahInput.value);
+    jumlahInput.setCustomValidity(n ? '' : 'Jumlah tidak valid.');
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      ['f-jumlah', 'f-keterangan', 'f-tanggal'].forEach(function (id) { syncAria($(id)); });
+      return;
+    }
+    const jenis = form.querySelector<HTMLInputElement>('input[name="jenis"]:checked')!.value;
+    const dasar = {
+      jenis: jenis as 'masuk' | 'keluar',
+      jumlah: n,
+      keterangan: $<HTMLInputElement>('f-keterangan').value.trim(),
+      kategori: $<HTMLInputElement>('f-kategori').value.trim() || 'Lainnya',
+      tanggal: $<HTMLInputElement>('f-tanggal').value
+    };
+    if (data.editId) {
+      const idEdit = data.editId;
+      data.transaksi = data.transaksi.map(function (t: Transaksi) { return t.id === idEdit ? { ...t, ...dasar } : t; });
+      data.barisBaruId = idEdit;
+      toast('Transaksi diperbarui');
+    } else {
+      const baru = { ...dasar, id: uid() };
+      data.transaksi.push(baru);
+      data.barisBaruId = baru.id;
+      toast('Tercetak ke buku. Duit tercatat!');
+    }
+    if (simpanTransaksi()) render();
+    $<HTMLDialogElement>('dialog-form').close();
+  });
+
+  dengar($('btn-batal'), 'click', function () { $<HTMLDialogElement>('dialog-form').close(); });
+  dengar($<HTMLDialogElement>('dialog-form'), 'click', function (e) {
+    if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-form').close();
+  });
+  document.querySelectorAll<HTMLInputElement>('input[name="jenis"]').forEach(function (r) {
+    dengar(r, 'change', function () { isiKategori(r.value as 'masuk' | 'keluar'); });
+  });
+}
+
+/* ---------- Dialog hapus transaksi ---------- */
+function bindDialogHapus(): void {
+  dengar($('btn-hapus-batal'), 'click', function () { $<HTMLDialogElement>('dialog-hapus').close(); });
+  dengar($('btn-hapus-ya'), 'click', function () {
+    const id = data.hapusId;
+    data.transaksi = data.transaksi.filter(function (t) { return t.id !== id; });
+    if (simpanTransaksi()) render();
+    $<HTMLDialogElement>('dialog-hapus').close();
+    toast('Catatan dihapus dari buku');
+  });
+  dengar($<HTMLDialogElement>('dialog-hapus'), 'click', function (e) {
+    if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-hapus').close();
+  });
+}
+
+/* ---------- Tujuan: tombol, form, setoran ---------- */
+function bindTujuan(): void {
+  dengar($('btn-tujuan-baru'), 'click', function () { bukaDialogTujuan(null); });
+  dengar($('btn-tujuan-batal'), 'click', function () { $<HTMLDialogElement>('dialog-tujuan').close(); });
+  dengar($('btn-tujuan-hapus'), 'click', function () {
+    if (!data.ubahTujuanId) return;
+    const g = data.daftarTujuan.filter(function (x) { return x.id === data.ubahTujuanId; })[0];
+    data.daftarTujuan = data.daftarTujuan.filter(function (x) { return x.id !== data.ubahTujuanId; });
+    tulisDaftar(KUNCI_TUJUAN, data.daftarTujuan);
+    $<HTMLDialogElement>('dialog-tujuan').close();
+    renderKeuangan();
+    toast('Tujuan dihapus: ' + (g ? g.nama : ''));
+  });
+  dengar($<HTMLDialogElement>('dialog-tujuan'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-tujuan').close(); });
+
+  dengar($<HTMLFormElement>('form-tujuan'), 'submit', function (e) {
+    e.preventDefault();
+    const namaEl = $<HTMLInputElement>('g-nama'), targetEl = $<HTMLInputElement>('g-target'), kumpulEl = $<HTMLInputElement>('g-terkumpul'), tglEl = $<HTMLInputElement>('g-tenggat');
+    const nama = namaEl.value.trim();
+    const target = parseJumlah(targetEl.value);
+    const kumpul = kumpulEl.value.trim() === '' ? 0 : parseJumlah(kumpulEl.value);
+
+    namaEl.setCustomValidity(nama ? '' : 'Nama tujuan belum diisi.');
+    targetEl.setCustomValidity(target > 0 ? '' : 'Target harus lebih besar dari nol.');
+    kumpulEl.setCustomValidity(kumpul >= 0 ? '' : 'Terkumpul tidak boleh negatif.');
+    [namaEl, targetEl, kumpulEl].forEach(syncAria);
+    const form = e.currentTarget as HTMLFormElement;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    const idTujuan = data.ubahTujuanId;
+    const isi: Tujuan = { id: idTujuan || uid(), nama: nama, target: target, terkumpul: kumpul, tenggat: tglEl.value || '' };
+    if (idTujuan) {
+      data.daftarTujuan = data.daftarTujuan.map(function (x) { return x.id === idTujuan ? isi : x; });
+    } else {
+      data.daftarTujuan.push(isi);
+    }
+    if (!tulisDaftar(KUNCI_TUJUAN, data.daftarTujuan)) return;
+    $<HTMLDialogElement>('dialog-tujuan').close();
+    renderKeuangan();
+    toast(idTujuan ? 'Tujuan diperbarui' : 'Tujuan ditambahkan');
+  });
+
+  dengar($('btn-setor-batal'), 'click', function () { $<HTMLDialogElement>('dialog-setor').close(); });
+  dengar($<HTMLDialogElement>('dialog-setor'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-setor').close(); });
+  dengar($<HTMLFormElement>('form-setor'), 'submit', function (e) {
+    e.preventDefault();
+    const el = $<HTMLInputElement>('s-jumlah');
+    const n = parseJumlah(el.value);
+    el.setCustomValidity(n > 0 ? '' : 'Jumlah setoran harus lebih besar dari nol.');
+    syncAria(el);
+    const form = e.currentTarget as HTMLFormElement;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const id = data.setorTujuanId;
+    data.daftarTujuan = data.daftarTujuan.map(function (x) {
+      if (x.id !== id) return x;
+      x.terkumpul = (Number(x.terkumpul) || 0) + n;
+      return x;
+    });
+    if (!tulisDaftar(KUNCI_TUJUAN, data.daftarTujuan)) return;
+    $<HTMLDialogElement>('dialog-setor').close();
+    renderKeuangan();
+    toast('Setoran tercatat: ' + fmtRupiah.format(n));
+  });
+
+  dengar($('daftar-tujuan'), 'click', function (e) {
+    const target = e.target as Element;
+    const b = target.closest ? target.closest<HTMLButtonElement>('button[data-aksi]') : null;
+    if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.aksi === 'setor') bukaDialogSetor(id as string);
+    else if (b.dataset.aksi === 'ubah') bukaDialogTujuan(id);
+    else if (b.dataset.aksi === 'hapus') {
+      data.daftarTujuan = data.daftarTujuan.filter(function (x) { return x.id !== id; });
+      tulisDaftar(KUNCI_TUJUAN, data.daftarTujuan);
+      renderKeuangan();
+      toast('Tujuan dihapus');
+    }
+  });
+
+  /* Tombol target di hero membuka tab tujuan */
+  dengar($('btn-target'), 'click', function () {
+    pindahLihat('tujuan', true);
+  });
+}
+
+function fmtRupiahDari(n: number): string {
+  // pembungkus kecil agar tidak menambah import berulang
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+}
+
+
+/* ---------- Kekayaan: aset + utang ---------- */
+function bindKekayaan(): void {
+  dengar($('btn-aset-baru'), 'click', function () { bukaDialogAset(null); });
+  dengar($('btn-aset-batal'), 'click', function () { $<HTMLDialogElement>('dialog-aset').close(); });
+  dengar($<HTMLDialogElement>('dialog-aset'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-aset').close(); });
+  dengar($('btn-aset-hapus'), 'click', function () {
+    const id = data.ubahAsetId;
+    data.daftarAset = data.daftarAset.filter(function (x) { return x.id !== id; });
+    tulisDaftar(KUNCI_ASET, data.daftarAset);
+    $<HTMLDialogElement>('dialog-aset').close();
+    renderKeuangan();
+    toast('Aset dihapus');
+  });
+  dengar($('daftar-aset'), 'click', function (e) {
+    const target = e.target as Element;
+    const b = target.closest ? target.closest<HTMLButtonElement>('button[data-aset]') : null;
+    if (b) bukaDialogAset(b.dataset.aset);
+  });
+  dengar($<HTMLFormElement>('form-aset'), 'submit', function (e) {
+    e.preventDefault();
+    const namaEl = $<HTMLInputElement>('a-nama'), nilaiEl = $<HTMLInputElement>('a-nilai');
+    const nama = namaEl.value.trim(), nilai = parseJumlah(nilaiEl.value);
+    namaEl.setCustomValidity(nama ? '' : 'Nama aset belum diisi.');
+    nilaiEl.setCustomValidity(nilai > 0 ? '' : 'Nilai harus lebih besar dari nol.');
+    [namaEl, nilaiEl].forEach(syncAria);
+    const form = e.currentTarget as HTMLFormElement;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    const id = data.ubahAsetId;
+    const isi: Aset = { id: id || uid(), nama: nama, jenis: $<HTMLSelectElement>('a-jenis').value, nilai: nilai };
+    if (id) data.daftarAset = data.daftarAset.map(function (x) { return x.id === id ? isi : x; });
+    else data.daftarAset.push(isi);
+    if (!tulisDaftar(KUNCI_ASET, data.daftarAset)) return;
+    $<HTMLDialogElement>('dialog-aset').close();
+    renderKeuangan();
+    toast(id ? 'Aset diperbarui' : 'Aset ditambahkan');
+  });
+
+  dengar($('btn-utang-baru'), 'click', function () { bukaDialogUtang(null); });
+  dengar($('btn-utang-batal'), 'click', function () { $<HTMLDialogElement>('dialog-utang').close(); });
+  dengar($<HTMLDialogElement>('dialog-utang'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-utang').close(); });
+  dengar($('btn-utang-hapus'), 'click', function () {
+    const id = data.ubahUtangId;
+    data.daftarUtang = data.daftarUtang.filter(function (x) { return x.id !== id; });
+    tulisDaftar(KUNCI_UTANG, data.daftarUtang);
+    $<HTMLDialogElement>('dialog-utang').close();
+    renderKeuangan();
+    toast('Utang dihapus');
+  });
+  dengar($('daftar-utang'), 'click', function (e) {
+    const target = e.target as Element;
+    const b = target.closest ? target.closest<HTMLButtonElement>('button[data-utang]') : null;
+    if (b) bukaDialogUtang(b.dataset.utang);
+  });
+  dengar($<HTMLFormElement>('form-utang'), 'submit', function (e) {
+    e.preventDefault();
+    const namaEl = $<HTMLInputElement>('h-nama'), sisaEl = $<HTMLInputElement>('h-sisa'), cicilEl = $<HTMLInputElement>('h-cicilan');
+    const nama = namaEl.value.trim(), sisa = parseJumlah(sisaEl.value);
+    const cicil = cicilEl.value.trim() === '' ? 0 : parseJumlah(cicilEl.value);
+    namaEl.setCustomValidity(nama ? '' : 'Nama utang belum diisi.');
+    sisaEl.setCustomValidity(sisa > 0 ? '' : 'Sisa utang harus lebih besar dari nol.');
+    cicilEl.setCustomValidity(cicil >= 0 ? '' : 'Cicilan tidak boleh negatif.');
+    [namaEl, sisaEl, cicilEl].forEach(syncAria);
+    const form = e.currentTarget as HTMLFormElement;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    const id = data.ubahUtangId;
+    const isi: Utang = { id: id || uid(), nama: nama, sisa: sisa, cicilan: cicil };
+    if (id) data.daftarUtang = data.daftarUtang.map(function (x) { return x.id === id ? isi : x; });
+    else data.daftarUtang.push(isi);
+    if (!tulisDaftar(KUNCI_UTANG, data.daftarUtang)) return;
+    $<HTMLDialogElement>('dialog-utang').close();
+    renderKeuangan();
+    toast(id ? 'Utang diperbarui' : 'Utang ditambahkan');
+  });
+}
+
+/* ---------- Anggaran per kategori ---------- */
+function bindAnggaran(): void {
+  dengar($('btn-anggaran'), 'click', function () {
+    const wrap = $('daftar-input-anggaran');
+    wrap.innerHTML = '';
+    const daftar = KATEGORI_KELUAR.slice();
+    data.transaksi.forEach(function (t) {
+      if (t.jenis === 'keluar' && daftar.indexOf(t.kategori) === -1) daftar.push(t.kategori);
+    });
+    daftar.forEach(function (k, i) {
+      const label = document.createElement('label');
+      label.setAttribute('for', 'ang-' + i);
+      label.textContent = k;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'ang-' + i;
+      input.inputMode = 'decimal';
+      input.setAttribute('data-kat', k);
+      input.value = data.anggaran[k] ? String(data.anggaran[k]) : '';
+      input.placeholder = 'mis. 500.000';
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+    });
+    $<HTMLDialogElement>('dialog-anggaran').showModal();
+  });
+  dengar($('btn-anggaran-batal'), 'click', function () { $<HTMLDialogElement>('dialog-anggaran').close(); });
+  dengar($<HTMLDialogElement>('dialog-anggaran'), 'click', function (e) {
+    if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-anggaran').close();
+  });
+  dengar($<HTMLFormElement>('form-anggaran'), 'submit', function (e) {
+    e.preventDefault();
+    const baru: Anggaran = {};
+    $('daftar-input-anggaran').querySelectorAll<HTMLInputElement>('input').forEach(function (input) {
+      const n = parseJumlah(input.value);
+      const kat = input.getAttribute('data-kat');
+      if (n && kat) baru[kat] = n;
+    });
+    if (!simpanAnggaran(baru)) return;
+    data.anggaran = baru;
+    render();
+    $<HTMLDialogElement>('dialog-anggaran').close();
+    toast('Anggaran tersimpan');
+  });
+}
+
+/* ---------- Unduh CSV ---------- */
+function csvEscape(v: string): string {
+  return '"' + String(v).replace(/"/g, '""') + '"';
+}
+
+function bindCsv(): void {
+  dengar($('btn-csv'), 'click', function () {
+    const list = terapkanFilter(data.transaksi).sort(urutTerbaru);
+    if (list.length === 0) { toast('Belum ada catatan untuk diunduh'); return; }
+    const baris = ['Tanggal;Keterangan;Kategori;Jenis;Jumlah (Rp)'];
+    list.forEach(function (t) {
+      baris.push([
+        csvEscape(t.tanggal), csvEscape(t.keterangan), csvEscape(t.kategori),
+        csvEscape(t.jenis === 'masuk' ? 'Masuk' : 'Keluar'), String(t.jumlah)
+      ].join(';'));
+    });
+    const blob = new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const f = bacaFilter();
+    a.href = url;
+    a.download = 'kelola-uang-' + (f.bulan === 'semua' ? 'semua-bulan' : f.bulan) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('CSV diunduh (' + list.length + ' baris)');
+  });
+}
+
+/* ---------- Validasi global: sinkron aria-invalid ---------- */
+function bindValidasiGlobal(): void {
+  dengar(document, 'blur', function (e) { syncAria(e.target as HTMLElement); }, true);
+  dengar(document, 'input', function (e) {
+    const el = e.target as HTMLInputElement;
+    if (el.id === 'f-jumlah') el.setCustomValidity('');
+    if (el.hasAttribute && el.hasAttribute('aria-invalid')) syncAria(el);
+  });
+  dengar(document, 'invalid', function (e) { syncAria(e.target as HTMLElement); }, true);
+}
+
+/* ---------- Filter & aksi umum ---------- */
+function bindFilter(): void {
+  dengar($('tabel-body'), 'click', function (e) {
+    const target = e.target as Element;
+    const btn = target && target.closest ? target.closest<HTMLButtonElement>('button[data-aksi]') : null;
+    if (!btn) return;
+    const id = btn.getAttribute('data-id');
+    let t: Transaksi | undefined;
+    for (let i = 0; i < data.transaksi.length; i++) {
+      if (data.transaksi[i].id === id) { t = data.transaksi[i]; break; }
+    }
+    if (!t) return;
+    if (btn.getAttribute('data-aksi') === 'ubah') bukaForm(t);
+    else bukaHapus(t);
+  });
+
+  bindCsv();
+
+  dengar($<HTMLFormElement>('form-filter'), 'submit', function (e) {
+    e.preventDefault();
+    if (timerCari) clearTimeout(timerCari);
+    data.barisTampil = BATAS_BARIS;
+    render();
+  });
+  dengar($<HTMLSelectElement>('filter-bulan'), 'change', function () {
+    data.barisTampil = BATAS_BARIS;
+    render();
+  });
+  dengar($<HTMLSelectElement>('filter-jenis'), 'change', function () {
+    data.barisTampil = BATAS_BARIS;
+    render();
+  });
+  dengar($<HTMLInputElement>('filter-cari'), 'input', function () {
+    if (timerCari) clearTimeout(timerCari);
+    timerCari = setTimeout(function () {
+      data.barisTampil = BATAS_BARIS;
+      render();
+    }, 300);
+  });
+  dengar($('btn-muat-lagi'), 'click', function () {
+    data.barisTampil += BATAS_BARIS;
+    renderTampilan('transaksi');
+  });
+  dengar($('btn-tambah'), 'click', function () { bukaForm(null); });
+}

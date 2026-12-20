@@ -1,0 +1,151 @@
+/* Render panel: tabel buku transaksi + kategori pengeluaran */
+
+import { data, BATAS_BARIS } from './state';
+import { $, buat, esc, fmtRupiah, fmtBulat, fmtTanggal, fmtTanggalHarian, urutTerbaru } from './util';
+import { bacaFilter, terapkanFilter } from './render-ringkasan';
+import { bukaForm } from './dialog';
+
+/* ---------- Tabel buku besar ---------- */
+export function renderTabel(): void {
+  const tbody = $('tabel-body');
+  const list = terapkanFilter(data.transaksi).sort(urutTerbaru);
+
+  const grup: Record<string, typeof data.transaksi> = {};
+  const urutan: string[] = [];
+  list.forEach(function (t) {
+    if (!grup[t.tanggal]) { grup[t.tanggal] = []; urutan.push(t.tanggal); }
+    grup[t.tanggal].push(t);
+  });
+  urutan.sort(function (a, b) { return b.localeCompare(a); });
+
+  const batas = Math.min(data.barisTampil, list.length);
+  let ditampilkan = 0;
+  const html: string[] = [];
+
+  urutan.forEach(function (tanggal) {
+    if (ditampilkan >= batas) return;
+    let neto = 0;
+    grup[tanggal].forEach(function (t) {
+      neto += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
+    });
+
+    html.push(
+      '<tr class="hari"><th colspan="6" scope="rowgroup">' +
+      esc(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' · neto hari ini: ') +
+      '<span class="neto ' + (neto >= 0 ? 'masuk' : 'keluar') + '">' +
+      esc((neto >= 0 ? '+' : '−') + fmtRupiah.format(Math.abs(neto))) +
+      '</span></th></tr>'
+    );
+
+    grup[tanggal].forEach(function (t) {
+      if (ditampilkan >= batas) return;
+      ditampilkan++;
+      const masuk = t.jenis === 'masuk';
+      const ket = esc(t.keterangan);
+      const id = esc(t.id);
+
+      html.push(
+        '<tr' + (t.id === data.barisBaruId ? ' class="is-new"' : '') + '>' +
+        '<th scope="row">' + ket + '</th>' +
+        '<td>' + esc(fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'))) + '</td>' +
+        '<td><span class="badge ' + (masuk ? 'masuk' : 'keluar') + '">' + esc(t.kategori) + '</span></td>' +
+        '<td>' + (masuk ? 'Masuk' : 'Keluar') + '</td>' +
+        '<td class="amount ' + (masuk ? 'masuk' : 'keluar') + '">' + esc((masuk ? '+' : '−') + fmtRupiah.format(t.jumlah)) + '</td>' +
+        '<td><div class="row-actions">' +
+        '<button type="button" class="btn-ghost btn-aksi" data-aksi="ubah" data-id="' + id + '" aria-label="Ubah transaksi: ' + ket + '">Ubah</button>' +
+        '<button type="button" class="btn-ghost btn-aksi btn-danger" data-aksi="hapus" data-id="' + id + '" aria-label="Hapus transaksi: ' + ket + '">Hapus</button>' +
+        '</div></td>' +
+        '</tr>'
+      );
+    });
+  });
+  tbody.innerHTML = html.join('');
+  data.barisBaruId = null;
+
+  const info = $('tabel-info');
+  const more = $('tabel-more');
+  if (list.length > 0) {
+    info.hidden = false;
+    info.textContent = 'Menampilkan ' + fmtBulat.format(ditampilkan) + ' dari ' + fmtBulat.format(list.length) + ' transaksi';
+    more.hidden = list.length <= ditampilkan;
+    $('btn-muat-lagi').textContent = 'Tampilkan ' + fmtBulat.format(Math.min(BATAS_BARIS, list.length - ditampilkan)) + ' baris lagi';
+  } else {
+    info.hidden = true;
+    more.hidden = true;
+  }
+
+  const kosong = $('tabel-kosong');
+  kosong.hidden = list.length > 0;
+  kosong.textContent = '';
+  if (list.length === 0) {
+    kosong.appendChild(document.createTextNode(
+      data.transaksi.length > 0
+        ? 'Tidak ada catatan yang cocok dengan filter ini.'
+        : 'Bukunya masih kosong. Mulai dari satu catatan hari ini.'
+    ));
+    if (data.transaksi.length === 0) {
+      const tombol = buat('button', 'btn-stamp empty-aksi', 'Catat Transaksi Pertama');
+      tombol.type = 'button';
+      tombol.addEventListener('click', function () { bukaForm(null); });
+      kosong.appendChild(tombol);
+    }
+  }
+}
+
+/* ---------- Kategori: titik-titik penghubung (motif buku) ---------- */
+export function renderKategori(): void {
+  const ul = $('daftar-kategori');
+  const f = bacaFilter();
+  const sumber = data.transaksi.filter(function (t) {
+    return t.jenis === 'keluar' && (f.bulan === 'semua' || t.tanggal.slice(0, 7) === f.bulan);
+  });
+  const total: Record<string, number> = {};
+  let grand = 0;
+  sumber.forEach(function (t) {
+    total[t.kategori] = (total[t.kategori] || 0) + t.jumlah;
+    grand += t.jumlah;
+  });
+  const keys = Object.keys(total).sort(function (a, b) { return total[b] - total[a]; });
+  ul.innerHTML = '';
+  keys.forEach(function (k) {
+    const li = document.createElement('li');
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    const nama = document.createElement('span');
+    nama.textContent = k;
+    const dots = document.createElement('span');
+    dots.className = 'dots';
+    dots.setAttribute('aria-hidden', 'true');
+    const num = document.createElement('span');
+    num.className = 'num';
+    const ang = data.anggaran[k];
+    const persen = Math.round(total[k] / grand * 100);
+    const fill = document.createElement('span');
+    const bar = document.createElement('div');
+    bar.className = 'cat-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    if (ang) {
+      const lewat = total[k] > ang;
+      num.textContent = fmtRupiah.format(total[k]) + ' / ' + fmtRupiah.format(ang);
+      if (lewat) num.classList.add('lewat');
+      fill.style.setProperty('--w', Math.min(100, Math.round(total[k] / ang * 100)) + '%');
+      if (lewat) fill.classList.add('lewat');
+      const sisa = document.createElement('p');
+      sisa.className = 'cat-sisa' + (lewat ? ' lewat' : '');
+      sisa.textContent = lewat
+        ? 'Lewat anggaran ' + fmtRupiah.format(total[k] - ang)
+        : 'Sisa ' + fmtRupiah.format(ang - total[k]);
+      head.appendChild(nama); head.appendChild(dots); head.appendChild(num);
+      bar.appendChild(fill);
+      li.appendChild(head); li.appendChild(bar); li.appendChild(sisa);
+    } else {
+      num.textContent = fmtRupiah.format(total[k]) + ' (' + persen + '% dari total)';
+      fill.style.setProperty('--w', persen + '%');
+      head.appendChild(nama); head.appendChild(dots); head.appendChild(num);
+      bar.appendChild(fill);
+      li.appendChild(head); li.appendChild(bar);
+    }
+    ul.appendChild(li);
+  });
+  $('kategori-kosong').hidden = keys.length > 0;
+}

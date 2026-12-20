@@ -1,0 +1,48 @@
+/* CSS untuk halaman 404. Tanpa @font-face — sudah ada di globals.css. */
+
+:root {
+  --ground: #FBFBF8; --card: #FFFFFF; --ink: #0C0C0B; --muted: #6B6B63;
+  --line: #E3E3DA; --line-strong: #C7C7BC;
+  --accent: #C9F24D; --accent-bright: #D8FA6E; --accent-ink: #0C0C0B;
+  --focus: #0C0C0B;
+  --f-text: "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0A0A0A; --card: #121211; --ink: #F5F5EF; --muted: #9A9A90;
+    --line: #262624; --line-strong: #3C3C39;
+    --accent: #D0F45E; --accent-bright: #DFFF80; --accent-ink: #0A0A0A;
+    --focus: #D0F45E;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; display: grid; place-items: center;
+  background: var(--ground); color: var(--ink);
+  font-family: var(--f-text); line-height: 1.55; padding: 1.5rem;
+}
+:where(a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.kartu {
+  width: min(34rem, 100%); background: var(--card);
+  border: 1px solid var(--line-strong); border-radius: 4px;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+.kode { margin: 0; font-family: var(--f-num); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.1; letter-spacing: -0.022em; margin: 0.5rem 0 0.6rem; text-wrap: balance; }
+p { margin: 0 0 1.4rem; color: var(--muted); }
+.aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
+.btn-stamp {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0.65rem 1.15rem;
+  background: var(--accent); color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+  border-radius: 3px; text-decoration: none; font-weight: 700; font-size: 0.92rem;
+  transition: background-color 0.16s linear;
+}
+.btn-stamp:hover { background: var(--accent-bright); }
+.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font-weight: 600; font-size: 0.92rem; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+.link:hover { text-decoration-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+}
