@@ -53,6 +53,7 @@ export function renderTujuan(): void {
   const ul = $('daftar-tujuan');
   ul.innerHTML = '';
   $('tujuan-kosong').hidden = data.daftarTujuan.length > 0;
+  $('btn-tujuan-baru').hidden = data.daftarTujuan.length === 0;
   data.daftarTujuan.forEach(function (g) {
     const target = Math.max(0, Number(g.target) || 0);
     const kumpul = Math.max(0, Number(g.terkumpul) || 0);
@@ -224,7 +225,7 @@ export function renderKesehatan(): void {
   const adaAnggaran = Object.keys(data.anggaran).some(function (k) { return data.anggaran[k] > 0; });
   const belumLengkap = !adaKeluar && !adaAnggaran;
 
-  let skorTeks = '-';
+  let skorTeks = '—';
   let statusTeks = 'Data belum lengkap';
   let statusNada = 'kosong';
   let jumlahNyala = 0;

@@ -348,3 +348,41 @@ digantikan, bukan ditumpuk.
 - Pilihan M3 diambil dari `ui-ux-pro-max` (`material-you-md3-mobile`, Material 3 Expressive) dan
   aturan navigasi UX (status aktif terlihat, target 44px, ruang bawah tetap).
 
+## Revisi: Clean Ledger (editorial minimalis, Des 2026)
+
+Arahan pemilik: tampilan Material You terasa kurang cocok. Gaya baru harus terasa seperti
+produk fintech buatan tangan (kelas Wise/Stripe), bukan template: latar hangat, satu aksen,
+garis rambut, dan tipografi yang tenang.
+
+- Palet terang: ground `#F7F6F2`, surface `#FFFFFF`, bg-soft `#F1F0EA`, hairline `#E5E3DC`,
+  hairline kuat `#CFCCC3`, ink `#141413`, muted `#6E6D68`. Palet gelap: ground `#111214`,
+  surface `#181A1D`, bg-soft `#16181B`, hairline `#272A2F`, ink `#F3F4F6`, muted `#9CA3AF`.
+- Satu aksen: `#005A9C` terang / `#38BDF8` gelap, dipakai untuk aksi utama, tab aktif, dan
+  penanda fokus. Hijau `#15803D`/`#4ADE80` hanya untuk uang masuk, merah `#B91C1C`/`#F87171`
+  hanya untuk uang keluar, amber `#B45309`/`#FBBF24` hanya untuk status peringatan.
+  Lime `#bef264`/`#a3e635` dan hitam murni tidak dipakai lagi.
+- Bentuk: kartu 12px, elemen dalam 8px, tombol 8px, badge 4px, dialog 16px. Tidak ada
+  kartu-dalam-kartu bergaris; pemisah memakai hairline 1px, latar lembut, atau ruang kosong.
+  Elevasi sangat tipis dan hangat (`rgb(20 20 19 / ...)`), tanpa bayangan ganda.
+- Tipografi: Plus Jakarta Sans untuk antarmuka, IBM Plex Mono + `tabular-nums` untuk semua
+  angka uang dan skor. Inter tidak dimuat.
+- Navigasi: sidebar ramping 220px di desktop (badan konten digeser), bilah bawah penuh di
+  ponsel dengan tombol Catat bulat 52px yang naik melewati tepi bilah. Konten dan footer
+  mendapat ruang bawah `6.5rem + safe-area` agar baris total tidak tertutup. Tab aktif
+  memakai `aria-current="page"` yang disinkronkan hash rute, tanpa animasi pindah tab.
+- Header: sticky solid, hairline bawah, nama pengguna ringkas plus tombol Ubah Nama dan Keluar;
+  kartu sapaan duplikat dihapus. Skip-link hanya tampil saat fokus keyboard.
+- Ringkasan: saldo dan filter bulan di atas tanpa kotak; arus kas berupa baris metrik terbuka.
+  Skor kosong menampilkan `—` redup di samping `/ 100` (bukan blok solid). Empat pilar Kesehatan
+  menjadi grid 2x2 yang dipisah hairline; meteran 20 tick tetap.
+- Transaksi: baris saringan (Bulan, Jenis, Cari, Terapkan) terpisah dari grup utilitas
+  (Unduh CSV, Backup JSON, Impor JSON) dengan hairline di antaranya. Kolom Akun, Jenis, dan
+  Rupiah memakai tabular-nums agar sejajar.
+- Anggaran: tombol Atur Anggaran di kanan atas disembunyikan saat belum ada kategori; CTA tengah
+  menjadi satu-satunya aksi. Empty state Tujuan dan Anggaran diringkas, satu CTA jelas.
+- Sakelar tema memakai komponen Uiverse JustCode14 (`red-dingo-61`, MIT). Kelas di-scope ke
+  `.tema-sakelar*`; logika tema tetap (localStorage `kelola-uang-tema`, prefers-color-scheme,
+  sinkronisasi meta theme-color). Centang berarti mode gelap (bulan, bintang, awan).
+- Footer bersama `FooterSitus`: empat baris (nama produk, keterangan penyimpanan, tautan
+  Privasi/Layanan/GitHub, hak cipta 2026). Halaman login/daftar menyembunyikan tautan GitHub.
+

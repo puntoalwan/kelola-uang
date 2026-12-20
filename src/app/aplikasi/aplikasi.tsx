@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import ThemeToggle from '@/components/theme-toggle';
+import FooterSitus from '@/components/footer-situs';
 import { ambilSupabase, supabaseSiap } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
 import { samarkanEmail } from '@/lib/samarkan';
@@ -99,7 +100,7 @@ export default function Aplikasi() {
         <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
         <header className="site">
           <div className="wrap site-inner">
-            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span><span className="brand-teks">Kelola&nbsp;Uang</span></h1>
             <span className="spacer"></span>
             <ThemeToggle />
           </div>
@@ -120,18 +121,13 @@ export default function Aplikasi() {
         <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
         <header className="site">
           <div className="wrap site-inner">
-            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+            <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span><span className="brand-teks">Kelola&nbsp;Uang</span></h1>
             <span className="spacer"></span>
             <ThemeToggle />
           </div>
         </header>
         <AuthPanel onSelesai={setSesi} />
-        <footer className="site footer-auth">
-          <div className="wrap footer-inner">
-            <p>Catatan keuanganmu tersimpan di akunmu.</p>
-            <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
-          </div>
-        </footer>
+        <FooterSitus ringkas />
       </>
     );
   }
@@ -254,16 +250,10 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
       <header className="site">
         <div className="wrap site-inner">
-          <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+          <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span><span className="brand-teks">Kelola&nbsp;Uang</span></h1>
           <span className="spacer"></span>
-          <ThemeToggle />
-        </div>
-      </header>
-
-      <main id="konten-utama" className="wrap">
-        <div className="akun-bar">
-          <span className="akun-email" title={samarkanEmail(email)}><strong>{nama || samarkanEmail(email)}</strong></span>
-          <div className="akun-aksi">
+          <div className="header-akun">
+            <span className="header-nama" title={samarkanEmail(email)}>{nama || samarkanEmail(email)}</span>
             <button type="button" className="btn-keluar" onClick={bukaDialogNama}>
               {nama ? 'Ubah Nama' : 'Isi Nama'}
             </button>
@@ -271,7 +261,11 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               Keluar
             </button>
           </div>
+          <ThemeToggle />
         </div>
+      </header>
+
+      <main id="konten-utama" className="wrap">
         {statusMuat === 'memuat' && (
           <span className="visually-hidden" role="status">Memuat data akun…</span>
         )}
@@ -425,7 +419,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <div className="sehat-hero">
                 <p className="sehat-sebut">Skor</p>
                 <p className="sehat-skor">
-                  <span className="sehat-skor-angka" id="sehat-skor" data-kosong="true">-</span>
+                  <span className="sehat-skor-angka" id="sehat-skor" data-kosong="true">—</span>
                   <span className="sehat-skor-dari">
                     <span aria-hidden="true">/ </span>
                     <span className="visually-hidden">dari </span>
@@ -721,12 +715,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
         </ul>
       </nav>
 
-      <footer className="site">
-        <div className="wrap footer-inner">
-          <p>Catatan keuanganmu tersimpan di akunmu dan disinkronkan antar perangkat.</p>
-          <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
-        </div>
-      </footer>
+      <FooterSitus />
 
       <dialog id="dialog-form" aria-labelledby="judul-form">
         <form id="form-transaksi" noValidate>

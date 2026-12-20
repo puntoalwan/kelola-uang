@@ -598,7 +598,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         </h2>
         <p className="muted auth-sub">
           {tahap === 'masuk' && 'Catatanmu tersimpan di akun dan sinkron antar perangkat.'}
-          {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password. Kode verifikasi dikirim ke emailmu.'}
+          {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password.'}
           {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + samarkanEmail(emailVerifikasi) + '.'}
           {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
           {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
