@@ -240,6 +240,7 @@ export function renderKesehatan(): void {
     jumlahNyala = Math.round(h.skor / 100 * 20);
   }
   $('sehat-skor').textContent = skorTeks;
+  $('sehat-skor').dataset.kosong = String(belumLengkap);
   $('sehat-status').dataset.status = statusNada;
   $('sehat-status-teks').textContent = statusTeks;
   const garisTik = $('sehat-tik').children;

@@ -226,4 +226,5 @@ export function renderKategori(): void {
     ul.appendChild(li);
   });
   $('kategori-kosong').hidden = keys.length > 0;
+  $('btn-anggaran').hidden = keys.length === 0;
 }

@@ -229,9 +229,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             </div>
             <div className="sapa-aksi">
               <button type="button" id="sapa-catat" className="btn-stamp">+ Catat Pengeluaran</button>
-              <button type="button" id="sapa-nama-ubah" className="sapa-ubah" onClick={bukaDialogNama}>
-                {nama ? 'Ubah nama' : 'Isi nama'}
-              </button>
             </div>
           </section>
 
@@ -356,7 +353,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <div className="sehat-hero">
                 <p className="sehat-sebut">Skor</p>
                 <p className="sehat-skor">
-                  <span className="sehat-skor-angka" id="sehat-skor">—</span>
+                  <span className="sehat-skor-angka" id="sehat-skor" data-kosong="true">—</span>
                   <span className="sehat-skor-dari">
                     <span aria-hidden="true">/ </span>
                     <span className="visually-hidden">dari </span>
@@ -466,33 +463,37 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             <p className="muted">Setiap catatan tercetak di sini, yang terbaru di baris atas.</p>
 
             <search>
-              <form id="form-filter" className="filter-bar" aria-labelledby="filter-judul">
-                <h2 id="filter-judul" className="visually-hidden">Filter transaksi</h2>
-                <div className="field">
-                  <label htmlFor="filter-bulan">Bulan</label>
-                  <select id="filter-bulan" name="bulan" defaultValue="semua">
-                    <option value="semua">Semua bulan</option>
-                  </select>
+              <div className="buku-kontrol">
+                <form id="form-filter" className="filter-bar" aria-labelledby="filter-judul">
+                  <h2 id="filter-judul" className="visually-hidden">Filter transaksi</h2>
+                  <div className="field">
+                    <label htmlFor="filter-bulan">Bulan</label>
+                    <select id="filter-bulan" name="bulan" defaultValue="semua">
+                      <option value="semua">Semua bulan</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="filter-jenis">Jenis</label>
+                    <select id="filter-jenis" name="jenis" defaultValue="semua">
+                      <option value="semua">Semua jenis</option>
+                      <option value="masuk">Pemasukan</option>
+                      <option value="keluar">Pengeluaran</option>
+                      <option value="transfer">Transfer</option>
+                    </select>
+                  </div>
+                  <div className="field" style={{ flex: '2 1 14rem' }}>
+                    <label htmlFor="filter-cari">Cari keterangan</label>
+                    <input type="search" id="filter-cari" name="cari" placeholder="mis. belanja, gaji" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
+                  </div>
+                  <button type="submit">Terapkan</button>
+                </form>
+                <div className="filter-utilitas" role="group" aria-label="Unduh, cadangkan, dan pulihkan data">
+                  <button type="button" id="btn-csv">Unduh CSV</button>
+                  <button type="button" id="btn-backup">Backup JSON</button>
+                  <button type="button" id="btn-impor">Impor JSON</button>
                 </div>
-                <div className="field">
-                  <label htmlFor="filter-jenis">Jenis</label>
-                  <select id="filter-jenis" name="jenis" defaultValue="semua">
-                    <option value="semua">Semua jenis</option>
-                    <option value="masuk">Pemasukan</option>
-                    <option value="keluar">Pengeluaran</option>
-                    <option value="transfer">Transfer</option>
-                  </select>
-                </div>
-                <div className="field" style={{ flex: '2 1 14rem' }}>
-                  <label htmlFor="filter-cari">Cari keterangan</label>
-                  <input type="search" id="filter-cari" name="cari" placeholder="mis. belanja, gaji" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
-                </div>
-                <button type="submit">Terapkan</button>
-                <button type="button" id="btn-csv">Unduh CSV</button>
-                <button type="button" id="btn-backup">Backup JSON</button>
-                <button type="button" id="btn-impor">Impor JSON</button>
                 <input type="file" id="impor-json" accept=".json,application/json" hidden aria-hidden="true" tabIndex={-1} />
-              </form>
+              </div>
             </search>
 
             <div className="table-wrapper" role="region" aria-labelledby="tabel-caption" tabIndex={0}>

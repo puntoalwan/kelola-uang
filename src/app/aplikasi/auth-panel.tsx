@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, TouchEvent } from 'react';
+import type { FormEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { tandaiResetSandi } from '@/lib/auth-flow';
@@ -104,6 +104,7 @@ interface PropsSandi {
   required?: boolean;
   hint?: string;
   ukur?: boolean;
+  labelAksi?: ReactNode;
 }
 
 function SandiField({
@@ -117,12 +118,16 @@ function SandiField({
   required,
   hint,
   ukur,
+  labelAksi,
 }: PropsSandi) {
   const [tampak, setTampak] = useState(false);
   const idUkur = id + '-ukur';
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <div className="sandi-label">
+        <label htmlFor={id}>{label}</label>
+        {labelAksi}
+      </div>
       {hint && <span className="hint">{hint}</span>}
       <div className="sandi-wrap">
         <input
@@ -486,7 +491,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         </h2>
         <p className="muted auth-sub">
           {tahap === 'masuk' && 'Data keuangan tersimpan di akun Anda dan sinkron antar perangkat.'}
-          {tahap === 'daftar' && 'Cukup email dan password. Kode verifikasi dikirim ke email Anda.'}
+          {tahap === 'daftar' && 'Cukup nama panggilan, email, dan password. Kode verifikasi dikirim ke email Anda.'}
           {tahap === 'verifikasi' && 'Masukkan kode OTP dari email ' + emailVerifikasi + '.'}
           {tahap === 'lupa' && 'Kami kirim kode OTP ke email untuk mengatur ulang password.'}
           {tahap === 'reset' && 'Masukkan kode OTP dari email lalu buat password baru (minimal 8 karakter).'}
@@ -522,15 +527,15 @@ export default function AuthPanel({ onSelesai }: Props) {
               required
               value={sandi}
               onChange={setSandi}
+              labelAksi={
+                <button type="button" className="btn-link" onClick={() => pindah('lupa', 'kanan')}>
+                  Lupa password?
+                </button>
+              }
             />
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Memproses…' : 'Masuk'}
             </button>
-            <div className="auth-tautan auth-tautan--kanan">
-              <button type="button" className="btn-link" onClick={() => pindah('lupa', 'kanan')}>
-                Lupa password?
-              </button>
-            </div>
           </form>
         )}
 
@@ -713,7 +718,7 @@ export default function AuthPanel({ onSelesai }: Props) {
         </div>
 
         <p className="auth-kaki muted">
-          Dengan masuk, Anda menyetujui{' '}
+          {tahap === 'daftar' ? 'Dengan mendaftar' : 'Dengan masuk'}, Anda menyetujui{' '}
           <a href="/syarat">Ketentuan Layanan</a> dan{' '}
           <a href="/privasi">Kebijakan Privasi</a>.
         </p>

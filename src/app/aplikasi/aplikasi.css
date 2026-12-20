@@ -265,10 +265,18 @@
   .type-choice label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 
   /* ---------- Filter ---------- */
-  .filter-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; margin-block-end: 1.1rem; }
+  .buku-kontrol { display: grid; gap: 0.7rem; margin-block-end: 1.1rem; }
+  .filter-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
   .filter-bar .field { flex: 1 1 11rem; }
   .filter-bar .field + .field { margin-block-start: 0; }
-  .filter-bar button { align-self: end; }
+  .filter-bar button { align-self: end; white-space: nowrap; }
+  .filter-utilitas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .filter-utilitas button {
+    flex: 0 1 auto; min-block-size: 44px; padding: 0.4rem 0.85rem;
+    font-size: 0.82rem; font-weight: 600; color: var(--ink);
+    background: transparent; border: 1px solid var(--line-strong);
+  }
+  .filter-utilitas button:hover { background: var(--bg-soft); border-color: var(--ink); }
 
   .hero-salam {
     margin: 0 0 1.1rem;
@@ -931,7 +939,9 @@
   .lihat[hidden] { display: none; }
 
   /* ---- Navigasi: satu pohon, dua wujud ---- */
-  .nav-main { position: fixed; z-index: 50; }
+  .nav-main { position: fixed; z-index: 50; view-transition-name: nav-utama; }
+  /* Bilah & indikator tidak ikut crossfade View Transition: pill aktif langsung pindah ke tab baru. */
+  ::view-transition-group(nav-utama) { animation-duration: 0.001s; }
   .nav-main ul { list-style: none; margin: 0; padding: 0; display: flex; position: relative; }
   .nav-main li { display: contents; }
   .nav-main a {
@@ -990,9 +1000,9 @@
     .nav-indikator { display: none; }
   }
 
-  /* ---- Ruang aman di bawah bilah (setara pb-28 = 7rem) ---- */
+  /* ---- Ruang aman di bawah bilah (pb-28 mobile / pb-32 desktop) ---- */
   html { scroll-padding-block-end: calc(7.5rem + env(safe-area-inset-bottom, 0px)); }
-  main#konten-utama { padding-block-end: 7rem; }
+  main#konten-utama { padding-block-end: 7.5rem; }
   footer.site { padding-block-end: 8rem; border-block-start: 1px solid var(--line); margin-block-start: 0; }
   .footer-inner { border-block-start: 0; padding-block-start: 0; }
   .footer-inner p { font-size: 0.82rem; }
@@ -1000,7 +1010,7 @@
   .footer-inner a:hover { text-decoration-color: var(--ink); }
   @media (min-width: 720px) {
     html { scroll-padding-block-end: 8.5rem; }
-    main#konten-utama { padding-block-end: 7.5rem; }
+    main#konten-utama { padding-block-end: 8rem; }
     footer.site { padding-block-end: 8.5rem; }
   }
 
@@ -1162,6 +1172,12 @@
   .sehat-skor-angka {
     font-size: clamp(3.5rem, 2.6rem + 4.2vw, 5.4rem);
     font-weight: 700; letter-spacing: -0.045em;
+  }
+  /* Tanpa data: tanda hubung redup, bukan blok tebal raksasa yang tampak seperti bar solid. */
+  .sehat-skor-angka[data-kosong="true"] {
+    font-size: clamp(2rem, 1.65rem + 1.3vw, 2.65rem);
+    font-weight: 500; letter-spacing: -0.02em;
+    color: var(--muted); line-height: 1.05;
   }
   .sehat-skor-dari {
     font-size: 0.95rem; font-weight: 500; color: var(--muted);
@@ -1353,11 +1369,12 @@
   .badge.transfer { color: var(--muted); }
   td.amount.pindah { color: var(--muted); }
   #field-akun, #field-transfer { margin-block-start: 1rem; }
-  .filter-bar button { white-space: nowrap; }
 
   @media (max-width: 719px) {
     .ring-filter select { min-inline-size: 0; flex: 1; }
     .empty-aksi-row > button { flex: 1 1 auto; justify-content: center; }
+    .filter-utilitas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .filter-utilitas button { justify-content: center; padding-inline: 0.35rem; white-space: nowrap; }
   }
 
   /* Header rapat di layar sempit agar brand, tombol tema, dan aksi tetap satu baris */
@@ -1432,6 +1449,20 @@
   }
   .auth-tautan .btn-link:hover { background: transparent; color: var(--muted); text-decoration-color: var(--ink); }
   .auth-tautan .btn-link:disabled { opacity: 0.55; cursor: not-allowed; }
+  .sandi-label {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.5rem 0.75rem; inline-size: 100%;
+  }
+  .sandi-label > label { margin: 0; }
+  .sandi-label .btn-link {
+    display: inline-flex; align-items: center; flex: none;
+    margin: 0; padding: 0.3rem 0.1rem; min-block-size: 44px;
+    background: transparent; border: 0;
+    color: var(--ink); font-size: 0.8rem; font-weight: 600; line-height: 1.2;
+    text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-color: var(--line-strong); white-space: nowrap;
+  }
+  .sandi-label .btn-link:hover { background: transparent; color: var(--muted); text-decoration-color: var(--ink); }
   .auth-kaki {
     margin: 1.15rem 0 0; padding-block-start: 0.85rem;
     border-block-start: 1px solid var(--line); font-size: 0.76rem; line-height: 1.5;
@@ -1489,7 +1520,6 @@
     from { opacity: 0; translate: -28px 0; }
     to { opacity: 1; translate: 0 0; }
   }
-  .auth-tautan--kanan { justify-content: flex-end; }
 
   @media (max-width: 340px) {
     header.site .site-inner { gap: 0.3rem; }
@@ -1552,14 +1582,6 @@
     display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem;
   }
   .sapa-aksi .btn-stamp { white-space: nowrap; min-block-size: 44px; }
-  .sapa-ubah {
-    background: transparent; border: 0; padding: 0.3rem 0.2rem;
-    min-block-size: 36px; color: var(--muted);
-    font-size: 0.78rem; font-weight: 600;
-    text-decoration: underline; text-underline-offset: 3px;
-    text-decoration-color: var(--line-strong);
-  }
-  .sapa-ubah:hover { color: var(--ink); text-decoration-color: var(--ink); }
   @media (max-width: 640px) {
     .sapa { grid-template-columns: auto minmax(0, 1fr); padding: 0.9rem 1rem; }
     .sapa-aksi {

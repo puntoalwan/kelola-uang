@@ -43,8 +43,6 @@ export function renderSapaan(): void {
   $('sapa-waktu').textContent = salamWaktu() + ' · ' + fmtSapaTanggal.format(kini);
   elNama.textContent = nama || 'Sobat Uang';
   $('sapa-awal').textContent = nama ? nama.charAt(0).toUpperCase() : 'Rp';
-  const btnNama = document.getElementById('sapa-nama-ubah');
-  if (btnNama) btnNama.textContent = nama ? 'Ubah nama' : 'Isi nama';
 
   let ket = '';
   if (!nama) {

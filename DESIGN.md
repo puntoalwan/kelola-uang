@@ -235,3 +235,23 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   `aria-describedby`. Animasi ikut berhenti pada `prefers-reduced-motion`.
 - Placeholder "mis. Alwan" dihapus dari isian nama panggilan (form Daftar dan dialog Ubah Nama).
 
+## Revisi: konsistensi navigasi, skor kosong, kontrol buku transaksi, dan auth (Des 2026)
+- Navigasi `.nav-main` tetap `position: fixed` di bawah viewport (pill mengambang tengah ≥720 px, bilah penuh <720 px).
+  `.nav-indikator` selalu disinkronkan ke tautan `aria-current="page"` (klik, popstate, resize, dan
+  `prefers-reduced-motion` tidak lagi melewati penempatan indikator). Bilah nav memakai
+  `view-transition-name: nav-utama` dengan `::view-transition-group` 0,001 dtk agar pill tidak ikut
+  crossfade dan tertinggal di tab lama. Ruang bawah `main#konten-utama` 7,5 rem (mobile) / 8 rem (desktop),
+  footer 8/8,5 rem, `scroll-padding-block-end` 7,5/8,5 rem.
+- Skor Kesehatan Finansial saat "Data belum lengkap" menampilkan `—` redup berukuran sedang
+  (`#sehat-skor[data-kosong="true"]`, 2–2,65 rem, `--muted`) di sebelah `/ 100`, bukan tanda hubung
+  raksasa yang tampak seperti blok hitam/putih solid.
+- Buku Transaksi: `.buku-kontrol` memisahkan baris filter (`#form-filter`: Bulan, Jenis, Cari keterangan,
+  Terapkan) dari grup utilitas `.filter-utilitas` (Unduh CSV, Backup JSON, Impor JSON). Di ≤719 px tiga
+  tombol utilitas menjadi grid 3 kolom sama lebar, sehingga tidak ada tombol yang turun sendirian.
+- Tombol ganda dihapus: tautan "Ubah nama" di banner sapaan Ringkasan dihilangkan (cukup tombol "Ubah Nama"
+  di bar akun); tombol header "Atur Anggaran" (`#btn-anggaran`) disembunyikan saat empty state Anggaran
+  tampil (`keys.length === 0`) karena CTA utama sudah ada di tengah.
+- Auth: tab Daftar memakai "Dengan mendaftar, Anda menyetujui…" dan subjudul "Cukup nama panggilan, email,
+  dan password. Kode verifikasi dikirim ke email Anda."; tautan "Lupa password?" pindah ke baris label
+  Password (`.sandi-label`, tinggi sentuh 44 px) di atas input sehingga area bawah tombol Masuk lebih ringkas.
+

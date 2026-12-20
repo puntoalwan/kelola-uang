@@ -26,15 +26,11 @@ function tandai(el: HTMLElement | null): void {
 let indikator: HTMLElement | null = null;
 
 function indikatorKe(a?: HTMLAnchorElement): void {
-  if (!indikator || bacaReducedMotionSekarang()) return;
+  if (!indikator) return;
   const aktif = a || document.querySelector<HTMLAnchorElement>('.nav-main a[aria-current="page"]');
   if (!aktif) return;
-  const ul = document.querySelector<HTMLElement>('.nav-main ul');
-  if (!ul) return;
-  const w = getComputedStyle(ul).paddingInlineStart;
-  const pad = parseFloat(w) || 0;
   indikator.style.inlineSize = aktif.offsetWidth + 'px';
-  indikator.style.transform = 'translateX(' + (aktif.offsetLeft - pad) + 'px)';
+  indikator.style.transform = 'translateX(' + aktif.offsetLeft + 'px)';
 }
 
 function segarkan(): void {
