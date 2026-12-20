@@ -186,11 +186,6 @@ function bindTujuan(): void {
   });
 }
 
-function fmtRupiahDari(n: number): string {
-  // pembungkus kecil agar tidak menambah import berulang
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
-}
-
 
 /* ---------- Kekayaan: aset + utang ---------- */
 function bindKekayaan(): void {
