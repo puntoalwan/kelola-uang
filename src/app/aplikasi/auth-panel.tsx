@@ -37,6 +37,134 @@ function pesanError(error: { message?: string; code?: string } | null | undefine
   return error?.message || 'Terjadi kesalahan. Coba lagi.';
 }
 
+type TingkatSandi = 'lemah' | 'cukup' | 'kuat';
+
+function ukurSandi(nilai: string): { tingkat: TingkatSandi; isi: number } | null {
+  if (!nilai) return null;
+  const panjang = nilai.length;
+  const kelas = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(function (pola) {
+    return pola.test(nilai);
+  }).length;
+  let poin = 0;
+  if (panjang >= 8) poin++;
+  if (panjang >= 12) poin++;
+  if (kelas >= 2) poin++;
+  if (kelas >= 3) poin++;
+  if (kelas >= 4) poin++;
+  if (poin <= 2) return { tingkat: 'lemah', isi: 1 };
+  if (poin <= 4) return { tingkat: 'cukup', isi: 2 };
+  return { tingkat: 'kuat', isi: 3 };
+}
+
+function IkonMata({ coret }: { coret?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {coret ? (
+        <>
+          <path d="M3 3l18 18" />
+          <path d="M10.6 5.2A10.6 10.6 0 0 1 12 5c5 0 8.5 3.5 10 7-.5 1.2-1.4 2.6-2.6 3.8" />
+          <path d="M6.2 6.7C4.4 8 3 9.7 2 12c1.5 3.5 5 7 10 7 1.6 0 3-.4 4.3-1" />
+          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+        </>
+      ) : (
+        <>
+          <path d="M2 12c1.5-3.5 5-7 10-7s8.5 3.5 10 7c-1.5 3.5-5 7-10 7S3.5 15.5 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function MeterSandi({ id, nilai }: { id: string; nilai: string }) {
+  const hasil = ukurSandi(nilai);
+  const tingkat = hasil?.tingkat || '';
+  const isi = hasil?.isi || 0;
+  return (
+    <div className="sandi-ukur" data-tingkat={tingkat || undefined}>
+      <div className="sandi-ukur-batang" aria-hidden="true">
+        <span data-isi={isi >= 1 ? 'ya' : undefined} />
+        <span data-isi={isi >= 2 ? 'ya' : undefined} />
+        <span data-isi={isi >= 3 ? 'ya' : undefined} />
+      </div>
+      <p className="sandi-ukur-teks" id={id} aria-live="polite">
+        {hasil ? (
+          <>
+            Kekuatan password:{' '}
+            <strong key={tingkat} className="sandi-ukur-label">
+              {tingkat}
+            </strong>
+          </>
+        ) : (
+          'Ketik password untuk menilai kekuatannya.'
+        )}
+      </p>
+    </div>
+  );
+}
+
+interface PropsSandi {
+  id: string;
+  name: string;
+  label: string;
+  autoComplete: string;
+  value: string;
+  onChange: (nilai: string) => void;
+  minLength?: number;
+  required?: boolean;
+  hint?: string;
+  ukur?: boolean;
+}
+
+function SandiField({
+  id,
+  name,
+  label,
+  autoComplete,
+  value,
+  onChange,
+  minLength,
+  required,
+  hint,
+  ukur,
+}: PropsSandi) {
+  const [tampak, setTampak] = useState(false);
+  const idUkur = id + '-ukur';
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {hint && <span className="hint">{hint}</span>}
+      <div className="sandi-wrap">
+        <input
+          id={id}
+          name={name}
+          type={tampak ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          required={required}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck={false}
+          autoCapitalize="none"
+          aria-describedby={ukur ? idUkur : undefined}
+        />
+        <button
+          type="button"
+          className="sandi-mata"
+          aria-label={tampak ? 'Sembunyikan password' : 'Tampilkan password'}
+          aria-pressed={tampak}
+          aria-controls={id}
+          title={tampak ? 'Sembunyikan password' : 'Tampilkan password'}
+          onClick={() => setTampak((v) => !v)}
+        >
+          <IkonMata coret={tampak} />
+        </button>
+      </div>
+      {ukur && <MeterSandi id={idUkur} nilai={value} />}
+    </div>
+  );
+}
+
 export default function AuthPanel({ onSelesai }: Props) {
   const [tahap, setTahap] = useState<Tahap>('masuk');
   const [sibuk, setSibuk] = useState(false);
@@ -391,18 +519,15 @@ export default function AuthPanel({ onSelesai }: Props) {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <div className="field">
-              <label htmlFor="auth-sandi">Password</label>
-              <input
-                id="auth-sandi"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={sandi}
-                onChange={(e) => setSandi(e.target.value)}
-              />
-            </div>
+            <SandiField
+              id="auth-sandi"
+              name="password"
+              label="Password"
+              autoComplete="current-password"
+              required
+              value={sandi}
+              onChange={setSandi}
+            />
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Memproses…' : 'Masuk'}
             </button>
@@ -425,7 +550,6 @@ export default function AuthPanel({ onSelesai }: Props) {
                 type="text"
                 autoComplete="nickname"
                 maxLength={30}
-                placeholder="mis. Alwan"
                 required
                 value={namaDaftar}
                 onChange={(e) => setNamaDaftar(e.target.value)}
@@ -444,33 +568,28 @@ export default function AuthPanel({ onSelesai }: Props) {
                 onChange={(e) => setEmailDaftar(e.target.value)}
               />
             </div>
-            <div className="field">
-              <label htmlFor="auth-sandi-daftar">Password</label>
-              <span className="hint">Minimal 8 karakter.</span>
-              <input
-                id="auth-sandi-daftar"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                value={sandiDaftar}
-                onChange={(e) => setSandiDaftar(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="auth-sandi-daftar-ulang">Ulangi password</label>
-              <input
-                id="auth-sandi-daftar-ulang"
-                name="password-ulang"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                value={sandiDaftarUlang}
-                onChange={(e) => setSandiDaftarUlang(e.target.value)}
-              />
-            </div>
+            <SandiField
+              id="auth-sandi-daftar"
+              name="password"
+              label="Password"
+              hint="Minimal 8 karakter."
+              autoComplete="new-password"
+              minLength={8}
+              required
+              ukur
+              value={sandiDaftar}
+              onChange={setSandiDaftar}
+            />
+            <SandiField
+              id="auth-sandi-daftar-ulang"
+              name="password-ulang"
+              label="Ulangi password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={sandiDaftarUlang}
+              onChange={setSandiDaftarUlang}
+            />
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Memproses…' : 'Daftar dan kirim OTP'}
             </button>
@@ -553,33 +672,28 @@ export default function AuthPanel({ onSelesai }: Props) {
                 onChange={(e) => setOtpReset(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
             </div>
-            <div className="field">
-              <label htmlFor="auth-sandi-reset">Password baru</label>
-              <span className="hint">Minimal 8 karakter.</span>
-              <input
-                id="auth-sandi-reset"
-                name="password-baru"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                value={sandiReset}
-                onChange={(e) => setSandiReset(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="auth-sandi-reset-ulang">Ulangi password baru</label>
-              <input
-                id="auth-sandi-reset-ulang"
-                name="password-baru-ulang"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                value={sandiResetUlang}
-                onChange={(e) => setSandiResetUlang(e.target.value)}
-              />
-            </div>
+            <SandiField
+              id="auth-sandi-reset"
+              name="password-baru"
+              label="Password baru"
+              hint="Minimal 8 karakter."
+              autoComplete="new-password"
+              minLength={8}
+              required
+              ukur
+              value={sandiReset}
+              onChange={setSandiReset}
+            />
+            <SandiField
+              id="auth-sandi-reset-ulang"
+              name="password-baru-ulang"
+              label="Ulangi password baru"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={sandiResetUlang}
+              onChange={setSandiResetUlang}
+            />
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Menyimpan…' : 'Simpan password baru'}
             </button>

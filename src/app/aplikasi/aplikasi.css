@@ -1695,3 +1695,60 @@
   @media (max-width: 520px) {
     .ringkas-sel-grid { gap: 0.5rem 1.15rem; }
   }
+
+  /* ---- Input password: tombol mata + meter kekuatan ---- */
+  .sandi-wrap { position: relative; inline-size: 100%; display: flex; }
+  .sandi-wrap input { padding-inline-end: 2.9rem; }
+  .sandi-mata {
+    position: absolute; inset-block-start: 50%; inset-inline-end: 0.2rem;
+    translate: 0 -50%;
+    display: grid; place-items: center;
+    inline-size: 44px; block-size: 44px;
+    padding: 0; border: 0; background: transparent;
+    color: var(--muted); cursor: pointer;
+    border-radius: var(--r-btn);
+    transition: color 0.14s linear, background-color 0.14s linear;
+  }
+  .sandi-mata:hover { color: var(--ink); background: var(--bg-soft); }
+  .sandi-mata[aria-pressed="true"] { color: var(--ink); }
+  .sandi-mata svg {
+    inline-size: 20px; block-size: 20px;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .sandi-ukur { inline-size: 100%; margin-block-start: 0.4rem; }
+  .sandi-ukur-batang {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  }
+  .sandi-ukur-batang span {
+    block-size: 5px; border-radius: 1px;
+    background: var(--line);
+    transition: background-color 0.28s ease;
+  }
+  .sandi-ukur-batang span[data-isi="ya"] {
+    animation: sandiIsi 0.3s var(--ease) both;
+  }
+  .sandi-ukur[data-tingkat="lemah"] span[data-isi="ya"] { background: var(--red); }
+  .sandi-ukur[data-tingkat="cukup"] span[data-isi="ya"] { background: var(--warn); }
+  .sandi-ukur[data-tingkat="kuat"] span[data-isi="ya"] { background: var(--ok); }
+  .sandi-ukur-teks {
+    margin: 0.3rem 0 0;
+    font-size: 0.76rem; line-height: 1.4; color: var(--muted);
+  }
+  .sandi-ukur-label {
+    display: inline-block; font-weight: 700; text-transform: capitalize;
+    color: var(--ink);
+    animation: sandiPop 0.28s var(--ease);
+  }
+  .sandi-ukur[data-tingkat="lemah"] .sandi-ukur-label { color: var(--red); }
+  .sandi-ukur[data-tingkat="cukup"] .sandi-ukur-label { color: var(--warn); }
+  .sandi-ukur[data-tingkat="kuat"] .sandi-ukur-label { color: var(--ok); }
+  @keyframes sandiIsi {
+    from { transform: scaleX(0.15); opacity: 0.5; }
+    to { transform: scaleX(1); opacity: 1; }
+  }
+  @keyframes sandiPop {
+    from { opacity: 0.35; transform: translateY(2px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }

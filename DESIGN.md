@@ -218,3 +218,14 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Tabel transaksi mendapat aksi "Salin" di samping "Ubah"/"Hapus"; dialog berjudul "Salin Transaksi" mengisi
   ulang formulir dengan tanggal hari ini agar catatan berulang lebih cepat dibuat.
 
+## Revisi: tombol mata + meter kekuatan password (Des 2026)
+- Semua isian password (Masuk, Daftar + Ulangi, Reset + Ulangi) memakai komponen `SandiField` dengan tombol
+  mata `.sandi-mata` di dalam `.sandi-wrap` (44×44 px, `aria-pressed`, `aria-label` "Tampilkan/Sembunyikan
+  password") untuk berganti `type` password ↔ teks. Ikon garis SVG 20 px memakai `currentColor`.
+- Di bawah isian password baru (Daftar dan Reset) tampil `.sandi-ukur`: tiga batang 5 px yang menyala
+  bertahap dengan animasi `sandiIsi`, label beranimasi `sandiPop` setiap tingkat berubah, dan warna status
+  `--red` (lemah) / `--warn` (cukup) / `--ok` (kuat). Skor dihitung dari panjang (≥8, ≥12) dan keragaman kelas
+  karakter (huruf kecil/besar, angka, simbol); teks memakai `aria-live="polite"` dan dihubungkan lewat
+  `aria-describedby`. Animasi ikut berhenti pada `prefers-reduced-motion`.
+- Placeholder "mis. Alwan" dihapus dari isian nama panggilan (form Daftar dan dialog Ubah Nama).
+

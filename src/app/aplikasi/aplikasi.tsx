@@ -878,7 +878,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               name="nama"
               maxLength={30}
               autoComplete="nickname"
-              placeholder="mis. Alwan"
               value={namaInput}
               onChange={(e) => setNamaInput(e.target.value)}
             />
