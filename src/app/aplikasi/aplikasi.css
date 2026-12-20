@@ -1699,25 +1699,48 @@
   /* ---- Input password: tombol mata + meter kekuatan ---- */
   .sandi-wrap { position: relative; inline-size: 100%; display: flex; }
   .sandi-wrap input { padding-inline-end: 2.9rem; }
+  /* Sembunyikan kontrol bawaan browser supaya tidak menumpuk dengan tombol mata kita. */
+  .sandi-wrap input::-ms-reveal,
+  .sandi-wrap input::-ms-clear { display: none; }
+  .sandi-wrap input::-webkit-credentials-auto-fill-button,
+  .sandi-wrap input::-webkit-strong-password-auto-fill-button {
+    visibility: hidden !important; pointer-events: none; margin-inline-end: 0;
+  }
   .sandi-mata {
     position: absolute; z-index: 1;
     inset-block: 0; inset-inline-end: 0.2rem; margin-block: auto;
     display: grid; place-items: center;
-    inline-size: 44px; block-size: 44px;
+    inline-size: 44px; block-size: 44px; min-block-size: 44px;
     padding: 0; border: 0; background: transparent;
-    color: var(--muted); cursor: pointer;
+    color: var(--ink); cursor: pointer;
     border-radius: var(--r-btn);
-    transition: color 0.14s linear, background-color 0.14s linear;
+    box-shadow: none;
+    translate: 0 0; transform: none;
+    transition: none;
   }
-  /* Tombol global bergeser 1px saat ditekan; di sini jangan, agar klik mouse tidak lari. */
-  .sandi-mata:active { translate: none; transform: none; }
-  .sandi-mata:hover { color: var(--ink); background: var(--bg-soft); }
-  .sandi-mata[aria-pressed="true"] { color: var(--ink); }
+  /* Posisi, ukuran, dan warna ikon tidak berubah saat hover/ditekan. */
+  .sandi-mata:hover,
+  .sandi-mata:active,
+  .sandi-mata[aria-pressed="true"] {
+    background: transparent; color: var(--ink); border-color: transparent;
+    translate: none !important; transform: none;
+  }
   .sandi-mata svg {
+    display: block;
     inline-size: 20px; block-size: 20px;
     fill: none; stroke: currentColor; stroke-width: 1.7;
     stroke-linecap: round; stroke-linejoin: round;
   }
+  .sandi-ikon {
+    grid-area: 1 / 1;
+    display: grid; place-items: center;
+    inline-size: 20px; block-size: 20px;
+    transition: opacity 0.18s ease, transform 0.22s var(--ease);
+  }
+  .sandi-ikon[data-aktif="false"] {
+    opacity: 0; transform: scale(0.7) rotate(-14deg); pointer-events: none;
+  }
+  .sandi-ikon[data-aktif="true"] { opacity: 1; transform: none; }
 
   .sandi-ukur { inline-size: 100%; margin-block-start: 0.4rem; }
   .sandi-ukur-batang {

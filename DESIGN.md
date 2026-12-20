@@ -222,6 +222,12 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Semua isian password (Masuk, Daftar + Ulangi, Reset + Ulangi) memakai komponen `SandiField` dengan tombol
   mata `.sandi-mata` di dalam `.sandi-wrap` (44×44 px, `aria-pressed`, `aria-label` "Tampilkan/Sembunyikan
   password") untuk berganti `type` password ↔ teks. Ikon garis SVG 20 px memakai `currentColor`.
+- Tombol mata diposisikan tetap di tengah kanan input (`inset-block: 0; margin-block: auto`), tanpa
+  `translate`/`transform` saat hover atau ditekan (memakai `!important` pada `translate` agar tidak ditimpa
+  aturan global `button:active`), dan warna/latar ikon tidak berubah antar keadaan. Dua ikon (mata terbuka
+  dan mata bercoret) ditumpuk di sel grid yang sama (`.sandi-ikon`) lalu bersilang dengan transisi opasitas
+  dan rotasi kecil, sehingga ikon tidak bergeser. Kontrol bawaan browser (`::-ms-reveal`, `::-ms-clear`,
+  `::-webkit-credentials-auto-fill-button`) disembunyikan agar tidak menumpuk dengan tombol mata aplikasi.
 - Di bawah isian password baru (Daftar dan Reset) tampil `.sandi-ukur`: tiga batang 5 px yang menyala
   bertahap dengan animasi `sandiIsi`, label beranimasi `sandiPop` setiap tingkat berubah, dan warna status
   `--red` (lemah) / `--warn` (cukup) / `--ok` (kuat). Skor dihitung dari panjang (≥8, ≥12) dan keragaman kelas

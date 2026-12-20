@@ -59,19 +59,9 @@ function ukurSandi(nilai: string): { tingkat: TingkatSandi; isi: number } | null
 function IkonMata({ coret }: { coret?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {coret ? (
-        <>
-          <path d="M3 3l18 18" />
-          <path d="M10.6 5.2A10.6 10.6 0 0 1 12 5c5 0 8.5 3.5 10 7-.5 1.2-1.4 2.6-2.6 3.8" />
-          <path d="M6.2 6.7C4.4 8 3 9.7 2 12c1.5 3.5 5 7 10 7 1.6 0 3-.4 4.3-1" />
-          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-        </>
-      ) : (
-        <>
-          <path d="M2 12c1.5-3.5 5-7 10-7s8.5 3.5 10 7c-1.5 3.5-5 7-10 7S3.5 15.5 2 12Z" />
-          <circle cx="12" cy="12" r="3" />
-        </>
-      )}
+      <path d="M2 12c1.5-3.5 5-7 10-7s8.5 3.5 10 7c-1.5 3.5-5 7-10 7S3.5 15.5 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {coret && <path d="M4 4l16 16" />}
     </svg>
   );
 }
@@ -157,7 +147,12 @@ function SandiField({
           title={tampak ? 'Sembunyikan password' : 'Tampilkan password'}
           onClick={() => setTampak((v) => !v)}
         >
-          <IkonMata coret={tampak} />
+          <span className="sandi-ikon" data-aktif={!tampak}>
+            <IkonMata />
+          </span>
+          <span className="sandi-ikon" data-aktif={tampak}>
+            <IkonMata coret />
+          </span>
         </button>
       </div>
       {ukur && <MeterSandi id={idUkur} nilai={value} />}
