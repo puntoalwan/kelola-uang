@@ -24,6 +24,7 @@ export function init(): () => void {
   bindTujuan();
   bindKekayaan();
   bindAnggaran();
+  bindKesehatan();
   bindFilter();
   bindValidasiGlobal();
   initNavigasi();
@@ -331,6 +332,21 @@ function bindAnggaran(): void {
     render();
     $<HTMLDialogElement>('dialog-anggaran').close();
     toast('Anggaran tersimpan');
+  });
+}
+
+/* ---------- Kartu Kesehatan Finansial: pindah tab / buka form ---------- */
+function bindKesehatan(): void {
+  dengar($('panel-kesehatan'), 'click', function (e) {
+    const target = e.target as Element;
+    const pemicu = target.closest ? target.closest<HTMLElement>('[data-pindah], #sehat-aksi') : null;
+    if (!pemicu) return;
+    if (pemicu.id === 'sehat-aksi' && pemicu.dataset.aksi === 'catat') {
+      bukaForm(null);
+      return;
+    }
+    const tab = pemicu.dataset.pindah;
+    if (tab) pindahLihat(tab, true);
   });
 }
 

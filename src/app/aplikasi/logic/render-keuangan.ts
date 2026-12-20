@@ -106,7 +106,7 @@ export function renderKekayaan(): void {
 }
 
 /* ---------- Skor kesehatan finansial ---------- */
-function tingkatSkor(nilai: number, maks: number): string {
+function tingkatSkor(nilai: number, maks: number): 'baik' | 'sedang' | 'buruk' {
   const r = maks > 0 ? nilai / maks : 0;
   return r >= 0.75 ? 'baik' : r >= 0.4 ? 'sedang' : 'buruk';
 }
@@ -129,8 +129,8 @@ function hitungKesehatan(): {
     nama: 'Dana darurat',
     nilai: p1, maks: 25,
     ket: keluarRata > 0
-      ? (bulanDarurat >= 6 ? 'Aman: ' + bulanDarurat.toFixed(1) + ' bulan pengeluaran' : 'Baru ' + bulanDarurat.toFixed(1) + ' bulan dari 6 bulan ideal')
-      : 'Belum ada pengeluaran tercatat'
+      ? bulanDarurat.toFixed(1) + ' / 6 bln ideal'
+      : 'Belum ada pengeluaran'
   });
 
   const rasioCicilan = masukBulan > 0 ? cicilan / masukBulan : 0;
@@ -141,8 +141,8 @@ function hitungKesehatan(): {
     nama: 'Beban cicilan',
     nilai: p2, maks: 25,
     ket: masukBulan > 0
-      ? Math.round(rasioCicilan * 100) + '% dari pemasukan bulan ini'
-      : (cicilan > 0 ? 'Cicilan ada, pemasukan bulan ini belum tercatat' : 'Belum ada cicilan')
+      ? Math.round(rasioCicilan * 100) + '% dari pemasukan'
+      : (cicilan > 0 ? 'Cicilan ada, pemasukan belum tercatat' : 'Belum ada cicilan')
   });
 
   const sisaRasio = masukBulan > 0 ? (masukBulan - keluarBulan) / masukBulan : 0;
@@ -171,8 +171,8 @@ function hitungKesehatan(): {
     nama: 'Disiplin anggaran',
     nilai: p4, maks: 25,
     ket: kategoriBeranggaran.length
-      ? patuh + ' dari ' + kategoriBeranggaran.length + ' kategori masih di dalam anggaran'
-      : 'Belum ada anggaran kategori'
+      ? patuh + ' dari ' + kategoriBeranggaran.length + ' kategori di dalam anggaran'
+      : 'Belum ada anggaran'
   });
 
   const skor = bagian.reduce(function (a, b) { return a + b.nilai; }, 0);
@@ -185,55 +185,78 @@ export function renderKesehatan(): void {
   const adaAnggaran = Object.keys(data.anggaran).some(function (k) { return data.anggaran[k] > 0; });
   const belumLengkap = !adaKeluar && !adaAnggaran;
 
-  if (belumLengkap) {
-    /* Tanpa pengeluaran dan anggaran, skor tinggi akan menyesatkan. */
-    $('sehat-skor').textContent = '—';
-    $('sehat-bar').style.setProperty('--w', '0%');
-    $('sehat-label').textContent = 'Data belum lengkap';
-    $('sehat-ket').textContent = 'Skor butuh catatan pengeluaran dan anggaran per kategori. Keduanya belum ada.';
-    $('sehat-rincian').innerHTML = '';
-    const p = document.querySelector('.sehat-saran');
-    if (p) p.textContent = 'Mulai dari yang kecil: catat pengeluaran hari ini, lalu atur anggaran di tab Anggaran. Skornya akan terisi sendiri begitu keduanya ada.';
-    return;
+  let skorTeks = '—';
+  let statusTeks = 'Data belum lengkap';
+  let statusNada = 'kosong';
+  let jumlahNyala = 0;
+  if (!belumLengkap) {
+    skorTeks = String(h.skor);
+    statusTeks = h.skor >= 80 ? 'Sehat' : h.skor >= 60 ? 'Cukup Sehat' : h.skor >= 40 ? 'Perlu Perhatian' : 'Rapuh';
+    statusNada = h.skor >= 80 ? 'baik' : h.skor >= 60 ? 'cukup' : h.skor >= 40 ? 'perhatian' : 'rapuh';
+    jumlahNyala = Math.round(h.skor / 100 * 20);
+  }
+  $('sehat-skor').textContent = skorTeks;
+  $('sehat-status').dataset.status = statusNada;
+  $('sehat-status-teks').textContent = statusTeks;
+  const garisTik = $('sehat-tik').children;
+  for (let i = 0; i < garisTik.length; i++) {
+    garisTik[i].classList.toggle('nyala', i < jumlahNyala);
   }
 
-  $('sehat-skor').textContent = String(h.skor);
-  $('sehat-bar').style.setProperty('--w', h.skor + '%');
-  $('sehat-ket').textContent = 'Dihitung dari catatan Anda sendiri: dana darurat, cicilan, sisa uang, dan disiplin anggaran.';
-  const label = h.skor >= 80 ? 'Sehat' : h.skor >= 60 ? 'Cukup sehat' : h.skor >= 40 ? 'Perlu perhatian' : 'Rapuh';
-  $('sehat-label').textContent = label + ' · ' + h.skor + ' dari 100';
-
-  const ul = $('sehat-rincian');
-  ul.innerHTML = '';
-  h.bagian.forEach(function (b) {
-    const li = buat('li');
-    li.appendChild(buat('span', 'titik ' + tingkatSkor(b.nilai, b.maks)));
-    const info = buat('span');
-    info.appendChild(buat('strong', null, b.nama));
-    info.appendChild(buat('span', 'muted', ' · ' + b.ket));
-    li.appendChild(info);
-    li.appendChild(buat('span', 'nilai', b.nilai + '/' + b.maks));
-    ul.appendChild(li);
+  const kartu: Array<{ id: string; b: BagianKesehatan }> = [
+    { id: 'darurat', b: h.bagian[0] },
+    { id: 'cicilan', b: h.bagian[1] },
+    { id: 'sisa', b: h.bagian[2] },
+    { id: 'anggaran', b: h.bagian[3] }
+  ];
+  kartu.forEach(function (item) {
+    $('sehat-nilai-' + item.id).textContent = String(item.b.nilai);
+    $('sehat-ket-' + item.id).textContent = item.b.ket;
+    $('sehat-titik-' + item.id).dataset.status = tingkatSkor(item.b.nilai, item.b.maks);
   });
 
-  let saran;
-  if (h.kas === 0 && h.keluarRata === 0) {
+  let saran: string;
+  let aksiTeks: string;
+  let aksiTab = '';
+  let aksiCatat = false;
+  if (belumLengkap) {
+    saran = 'Mulai dari yang kecil: catat pengeluaran hari ini, lalu atur anggaran per kategori. Skornya akan terisi sendiri.';
+    aksiTeks = 'Catat Pengeluaran';
+    aksiCatat = true;
+  } else if (h.kas === 0 && h.keluarRata === 0) {
     saran = 'Tambahkan aset "Kas & tabungan" lalu catat pengeluaran beberapa hari, skornya akan langsung terisi.';
+    aksiTeks = 'Atur Aset';
+    aksiTab = 'kekayaan';
   } else if (h.skor >= 80) {
     saran = 'Kondisi Anda rapi. Jaga dengan memeriksa anggaran tiap awal bulan, dan pertimbangkan menaikkan porsi tabungan.';
+    aksiTeks = 'Periksa Anggaran';
+    aksiTab = 'anggaran';
   } else if (h.kas < h.keluarRata * 3) {
-    saran = 'Prioritas pertama dana darurat. Sisihkan ' + fmtRupiah.format(Math.ceil(Math.max(0, h.keluarRata * 6 - h.kas) / 12)) + ' per bulan agar enam bulan pengeluaran tercapai dalam setahun.';
+    saran = 'Prioritas pertama dana darurat: sisihkan ' + fmtRupiah.format(Math.ceil(Math.max(0, h.keluarRata * 6 - h.kas) / 12)) + '/bln untuk target 6 bulan dalam setahun.';
+    aksiTeks = 'Atur Dana Darurat';
+    aksiTab = 'tujuan';
   } else if (h.rasioCicilan > 0.3) {
     saran = 'Cicilan memakan ' + Math.round(h.rasioCicilan * 100) + '% pemasukan. Tahan di bawah 30%: kurangi cicilan baru atau tambah pemasukan tetap.';
+    aksiTeks = 'Tinjau Utang';
+    aksiTab = 'kekayaan';
   } else if (h.sisaRasio < 0.1) {
     saran = 'Uang yang tersisa bulan ini kurang dari 10%. Periksa kategori terbesar di tab Anggaran, biasanya di situ letak kebocorannya.';
+    aksiTeks = 'Lihat Anggaran';
+    aksiTab = 'anggaran';
   } else if (h.totalAnggaran && h.patuh < h.totalAnggaran) {
     saran = (h.totalAnggaran - h.patuh) + ' kategori lewat anggaran bulan ini. Kecilkan nominalnya atau turunkan pengeluaran minggu depan.';
+    aksiTeks = 'Sesuaikan Anggaran';
+    aksiTab = 'anggaran';
   } else {
     saran = 'Tetapkan anggaran per kategori supaya sisa uang tiap bulan bisa diprediksi, bukan tebak-tebakan.';
+    aksiTeks = 'Atur Anggaran';
+    aksiTab = 'anggaran';
   }
-  const p = document.querySelector('.sehat-saran');
-  if (p) p.textContent = saran;
+  $('sehat-saran').textContent = saran;
+  $('sehat-aksi-teks').textContent = aksiTeks;
+  const tombolAksi = $('sehat-aksi');
+  tombolAksi.dataset.aksi = aksiCatat ? 'catat' : 'pindah';
+  tombolAksi.dataset.pindah = aksiTab;
 }
 
 /* ---------- Ringkasan: tujuan terdekat ---------- */

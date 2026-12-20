@@ -20,6 +20,9 @@ import AuthPanel from './auth-panel';
 /* Gaya CSS custom property --w untuk lebar batang (digunakan logika vanilla). */
 const barNol = { '--w': '0%' } as CSSProperties;
 
+/* Dua puluh garis tick untuk meteran skor Kesehatan Finansial. */
+const TIK_SEHAT = Array.from({ length: 20 }, (_, i) => i);
+
 export default function Aplikasi() {
   const [sesi, setSesi] = useState<Session | null | undefined>(supabase ? undefined : null);
 
@@ -216,19 +219,120 @@ function AplikasiInti({ userId, email, onKeluar }: PropsInti) {
             </section>
           </div>
 
-          <section className="panel kesehatan" aria-labelledby="sehat-judul">
-            <h2 id="sehat-judul">Kesehatan Finansial</h2>
-            <p className="muted">Dihitung dari data Anda sendiri: dana darurat, cicilan, sisa uang, dan disiplin anggaran.</p>
-            <div className="sehat-utama">
-              <p className="sehat-skor" id="sehat-skor">0</p>
-              <div>
-                <p className="sehat-label" id="sehat-label">Belum cukup data</p>
-                <div className="sehat-bar" aria-hidden="true"><span id="sehat-bar" style={barNol}></span></div>
-                <p className="muted" id="sehat-ket">Isi aset, utang, dan catat transaksi agar skornya akurat.</p>
+          <section className="panel kesehatan" id="panel-kesehatan" aria-labelledby="sehat-judul">
+            <div className="sehat-kepala">
+              <h2 id="sehat-judul">Kesehatan Finansial</h2>
+              <span className="sehat-status" id="sehat-status" data-status="kosong">
+                <span className="sehat-status-titik" aria-hidden="true"></span>
+                <span id="sehat-status-teks">Data belum lengkap</span>
+              </span>
+            </div>
+
+            <div className="sehat-bento">
+              <div className="sehat-hero">
+                <p className="sehat-sebut">Skor</p>
+                <p className="sehat-skor">
+                  <span className="sehat-skor-angka" id="sehat-skor">—</span>
+                  <span className="sehat-skor-dari">
+                    <span aria-hidden="true">/ </span>
+                    <span className="visually-hidden">dari </span>
+                    100
+                  </span>
+                </p>
+                <div className="sehat-tik" id="sehat-tik" aria-hidden="true">
+                  {TIK_SEHAT.map((i) => (
+                    <span key={i} className="sehat-tik-garis" style={{ '--i': i } as CSSProperties}></span>
+                  ))}
+                </div>
+                <p className="sehat-hero-ket">4 pilar · 25 poin per pilar</p>
+              </div>
+
+              <div className="sehat-grid">
+                <article className="sehat-kartu sehat-kartu--pilih">
+                  <div className="sehat-kartu-atas">
+                    <h3 className="sehat-kartu-nama">
+                      <span className="sehat-titik" id="sehat-titik-darurat" data-status="buruk" aria-hidden="true"></span>
+                      Dana Darurat
+                    </h3>
+                    <p className="sehat-kartu-nilai">
+                      <strong id="sehat-nilai-darurat">0</strong>
+                      <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
+                      <span className="visually-hidden"> dari 25</span>
+                    </p>
+                  </div>
+                  <p className="sehat-kartu-ket" id="sehat-ket-darurat">Belum ada pengeluaran</p>
+                  <button
+                    type="button"
+                    className="sehat-kartu-pilih"
+                    data-pindah="tujuan"
+                    aria-label="Dana Darurat: buka tab Tujuan"
+                  >
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </article>
+
+                <article className="sehat-kartu">
+                  <div className="sehat-kartu-atas">
+                    <h3 className="sehat-kartu-nama">
+                      <span className="sehat-titik" id="sehat-titik-cicilan" data-status="sedang" aria-hidden="true"></span>
+                      Beban Cicilan
+                    </h3>
+                    <p className="sehat-kartu-nilai">
+                      <strong id="sehat-nilai-cicilan">12</strong>
+                      <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
+                      <span className="visually-hidden"> dari 25</span>
+                    </p>
+                  </div>
+                  <p className="sehat-kartu-ket" id="sehat-ket-cicilan">Belum ada cicilan</p>
+                </article>
+
+                <article className="sehat-kartu">
+                  <div className="sehat-kartu-atas">
+                    <h3 className="sehat-kartu-nama">
+                      <span className="sehat-titik" id="sehat-titik-sisa" data-status="buruk" aria-hidden="true"></span>
+                      Sisa Uang Bulan Ini
+                    </h3>
+                    <p className="sehat-kartu-nilai">
+                      <strong id="sehat-nilai-sisa">0</strong>
+                      <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
+                      <span className="visually-hidden"> dari 25</span>
+                    </p>
+                  </div>
+                  <p className="sehat-kartu-ket" id="sehat-ket-sisa">Pemasukan bulan ini belum tercatat</p>
+                </article>
+
+                <article className="sehat-kartu sehat-kartu--pilih">
+                  <div className="sehat-kartu-atas">
+                    <h3 className="sehat-kartu-nama">
+                      <span className="sehat-titik" id="sehat-titik-anggaran" data-status="sedang" aria-hidden="true"></span>
+                      Disiplin Anggaran
+                    </h3>
+                    <p className="sehat-kartu-nilai">
+                      <strong id="sehat-nilai-anggaran">12</strong>
+                      <span className="sehat-kartu-maks" aria-hidden="true">/25</span>
+                      <span className="visually-hidden"> dari 25</span>
+                    </p>
+                  </div>
+                  <p className="sehat-kartu-ket" id="sehat-ket-anggaran">Belum ada anggaran</p>
+                  <button
+                    type="button"
+                    className="sehat-kartu-pilih"
+                    data-pindah="anggaran"
+                    aria-label="Disiplin Anggaran: buka tab Anggaran"
+                  >
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </article>
               </div>
             </div>
-            <ul className="sehat-rincian" id="sehat-rincian"></ul>
-            <p className="sehat-saran"></p>
+
+            <div className="sehat-kaki">
+              <p className="sehat-saran" id="sehat-saran">Catat pengeluaran dan atur anggaran per kategori agar skor terisi.</p>
+              <button type="button" className="btn-stamp sehat-aksi" id="sehat-aksi">
+                <span id="sehat-aksi-teks">Catat Pengeluaran</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </section>
         </div>
 

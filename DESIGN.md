@@ -183,3 +183,18 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   snapshot cloud/lokal yang isinya persis data contoh bawaan (7 transaksi contoh, anggaran/tujuan/aset/utang
   kosong) dianggap belum pernah diisi pengguna lalu dinolkan, sehingga akun lama yang belum mengisi ikut bersih.
 
+## Revisi: kartu Kesehatan Finansial gaya bento editorial (Des 2026)
+- Kartu `.kesehatan` kini berupa bento asimetris 2 kolom di desktop (hero skor 1/3 + grid metrik 2/3) dan
+  satu kolom di layar sempit. Header hanya memuat judul dan pill status (`.sehat-status` dengan `data-status`
+  `baik`/`cukup`/`perhatian`/`rapuh`/`kosong`); kalimat pengantar yang dulu terduplikasi dihapus.
+- Hero skor (`.sehat-hero`): angka besar `62` + `/ 100`, lalu meter 20 garis vertikal (`.sehat-tik-garis`)
+  yang menyala proporsional dengan skor; tanpa donut/gauge melingkar. Latar `var(--bg-soft)` dengan border
+  1px, angka memakai `var(--f-num)` dan `tabular-nums`.
+- Empat sub-kartu metrik (Dana Darurat, Beban Cicilan, Sisa Uang Bulan Ini, Disiplin Anggaran) memakai border
+  1px + latar kontras tipis, angka `nilai/25` di pojok kanan atas, label singkat di bawah, dan titik status
+  (`--ok`, `--warn`, `--red`) yang mengikuti `light-dark()` tema. Kartu Dana Darurat dan Disiplin Anggaran
+  memakai tombol overlay `.sehat-kartu-pilih` (satu-satunya area klik) untuk pindah ke tab Tujuan/Anggaran.
+- Footer kartu (`.sehat-kaki`) adalah callout bar: teks saran di kiri, tombol `.btn-stamp` di kanan yang
+  menyesuaikan konteks (Atur Dana Darurat → Tujuan, Atur/Pilih Anggaran → Anggaran, Atur Aset → Kekayaan,
+  Catat Pengeluaran → buka form transaksi). Teks tetap tabular dan animasi menghormati `prefers-reduced-motion`.
+
