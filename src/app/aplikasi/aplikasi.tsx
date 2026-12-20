@@ -230,7 +230,13 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       try {
         adaCloud = await siapkanSinkron(userId);
       } catch (err) {
-        console.error('Gagal memuat data akun:', err);
+        const pesanGalat =
+          err instanceof Error
+            ? err.message
+            : err && typeof err === 'object' && 'message' in err
+              ? String((err as { message?: unknown }).message)
+              : String(err);
+        console.error('Gagal memuat data akun:', pesanGalat);
         if (!batal) {
           setGalatMuat(pesanError(err as { code?: string; message?: string } | null | undefined, 'muat'));
           setStatusMuat('galat');
