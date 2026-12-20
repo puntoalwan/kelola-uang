@@ -2,11 +2,11 @@
 
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#F7F6F2, #111214); --card: light-dark(#FFFFFF, #181A1D);
-  --ink: light-dark(#141413, #F3F4F6); --muted: light-dark(#6E6D68, #9CA3AF);
-  --line: light-dark(#E5E3DC, #272A2F); --line-strong: light-dark(#CFCCC3, #3A3F45);
-  --accent: light-dark(#005A9C, #38BDF8); --accent-bright: light-dark(#00497E, #7DD3FC);
-  --accent-ink: light-dark(#FFFFFF, #04222F); --focus: light-dark(#005A9C, #38BDF8);
+  --ground: light-dark(#F8F9FF, #111318); --card: light-dark(#ECEDF4, #1D2024);
+  --ink: light-dark(#1A1C1E, #E2E2E9); --muted: light-dark(#43474E, #C3C7CF);
+  --line: light-dark(#C3C7CF, #43474E); --line-strong: light-dark(#73777F, #8D9199);
+  --accent: light-dark(#0B57D0, #AAC7FF); --accent-bright: light-dark(#0842A0, #C6DBFF);
+  --accent-ink: light-dark(#FFFFFF, #002F65); --focus: light-dark(#0B57D0, #AAC7FF);
   --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -22,7 +22,7 @@ body {
 :where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .kartu {
   width: min(34rem, 100%); background: var(--card);
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 0; border-radius: 28px;
   padding: clamp(1.5rem, 5vw, 2.5rem);
 }
 h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.1; letter-spacing: -0.022em; margin: 0 0 0.6rem; text-wrap: balance; }
@@ -33,11 +33,11 @@ p { margin: 0 0 1.4rem; color: var(--muted); }
   min-height: 48px; padding: 0.65rem 1.3rem;
   background: var(--accent); color: var(--accent-ink);
   border: 1px solid transparent;
-  border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.92rem;
+  border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.92rem;
   transition: background-color 0.16s var(--ease);
 }
 .btn-stamp:hover { background: var(--accent-bright); }
-.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; font-size: 0.92rem; padding-inline: 0.6rem; border-radius: 8px; text-decoration: none; }
+.link { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 700; font-size: 0.92rem; padding-inline: 0.6rem; border-radius: 999px; text-decoration: none; }
 .link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }

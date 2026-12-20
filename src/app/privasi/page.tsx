@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme-toggle";
-import FooterSitus from "@/components/footer-situs";
 import "../legal.css";
 
 export const metadata: Metadata = {
@@ -75,7 +74,13 @@ export default function HalamanPrivasi() {
         <h2>Kontak</h2>
         <p>Pertanyaan tentang privasi dapat dikirim lewat <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
       </main>
-      <FooterSitus />
+      <footer className="site">
+        <nav className="wrap" aria-label="Tautan informasi">
+          <Link href="/">Halaman depan</Link>
+          <Link href="/aplikasi">Aplikasi</Link>
+          <Link href="/syarat">Ketentuan Layanan</Link>
+        </nav>
+      </footer>
     </>
   );
 }

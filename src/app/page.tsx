@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme-toggle";
-import FooterSitus from "@/components/footer-situs";
 import Demo from "./demo";
 import NavIndikator from "./nav-indikator";
 import "./page.css";
@@ -222,7 +221,17 @@ export default function Beranda() {
       {/* Navigasi bawah + scroll-spy (client component) */}
       <NavIndikator />
 
-      <FooterSitus />
+      <footer className="site">
+        <div className="wrap">
+          <nav className="footer-links" aria-label="Tautan informasi">
+            <Link href="/privasi">Kebijakan Privasi</Link>
+            <Link href="/syarat">Ketentuan Layanan</Link>
+          </nav>
+          <p>
+            Kelola Uang. Data di akunmu, sinkron antar perangkat.
+          </p>
+        </div>
+      </footer>
     </>
   );
 }

@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 type Tema = "light" | "dark";
 
 const KUNCI_SIMPAN = "kelola-uang-tema";
-const WARNA_TEMA: Record<Tema, string> = { light: "#F7F6F2", dark: "#111214" };
+const WARNA_TEMA: Record<Tema, string> = { light: "#F8F9FF", dark: "#111318" };
 
 function bacaTema(): Tema {
   const atribut = document.documentElement.dataset.theme;

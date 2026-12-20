@@ -7,12 +7,12 @@
   --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Bayangan tipis dan tirai dialog, dipakai bersama halaman dan aplikasi. */
-  --shade-18: rgb(20 20 19 / 0.18);
-  --shade-35: rgb(20 20 19 / 0.35);
-  --shade-40: rgb(20 20 19 / 0.4);
-  --shade-45: rgb(20 20 19 / 0.45);
-  --shade-50: rgb(20 20 19 / 0.5);
-  --shade-55: rgb(20 20 19 / 0.55);
+  --shade-18: rgb(0 0 0 / 0.18);
+  --shade-35: rgb(20 12 4 / 0.35);
+  --shade-40: rgb(0 0 0 / 0.4);
+  --shade-45: rgb(0 0 0 / 0.45);
+  --shade-50: rgb(0 0 0 / 0.5);
+  --shade-55: rgb(0 0 0 / 0.55);
   --backdrop-dialog: rgb(30 21 10 / 0.55);
   --backdrop-modal: rgb(12 12 11 / 0.55);
 }
@@ -123,16 +123,3 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
   outline: 3px solid var(--focus, currentColor);
   outline-offset: 3px;
 }
-
-/* Footer bersama semua halaman: empat baris, tautan sejajar. */
-.footer-situs { border-block-start: 1px solid var(--line); padding-block: 2.25rem; }
-.footer-situs__isi { display: grid; gap: 0.2rem; }
-.footer-situs p { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
-.footer-situs p.footer-situs__nama { color: var(--ink); font-weight: 600; }
-.footer-situs__tautan { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.35rem; }
-.footer-situs__tautan a {
-  display: inline-flex; align-items: center; min-block-size: 44px;
-  color: var(--ink); font-weight: 600;
-  text-underline-offset: 3px; text-decoration-color: var(--line-strong);
-}
-.footer-situs__tautan a:hover { text-decoration-color: var(--ink); }
