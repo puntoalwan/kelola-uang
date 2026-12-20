@@ -1700,8 +1700,8 @@
   .sandi-wrap { position: relative; inline-size: 100%; display: flex; }
   .sandi-wrap input { padding-inline-end: 2.9rem; }
   .sandi-mata {
-    position: absolute; inset-block-start: 50%; inset-inline-end: 0.2rem;
-    translate: 0 -50%;
+    position: absolute; z-index: 1;
+    inset-block: 0; inset-inline-end: 0.2rem; margin-block: auto;
     display: grid; place-items: center;
     inline-size: 44px; block-size: 44px;
     padding: 0; border: 0; background: transparent;
@@ -1709,6 +1709,8 @@
     border-radius: var(--r-btn);
     transition: color 0.14s linear, background-color 0.14s linear;
   }
+  /* Tombol global bergeser 1px saat ditekan; di sini jangan, agar klik mouse tidak lari. */
+  .sandi-mata:active { translate: none; transform: none; }
   .sandi-mata:hover { color: var(--ink); background: var(--bg-soft); }
   .sandi-mata[aria-pressed="true"] { color: var(--ink); }
   .sandi-mata svg {
