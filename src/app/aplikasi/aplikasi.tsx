@@ -643,7 +643,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       <footer className="site">
         <div className="wrap footer-inner">
           <p>Kelola Uang, buku tabungan digital Anda. Data tersimpan di akun Anda dan disinkronkan antar perangkat.</p>
-          <p>Huruf: Inter untuk teks, judul, dan angka.</p>
           <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a> · <a href="https://github.com/puntoalwan/kelola-uang">Kode di GitHub</a></p>
         </div>
       </footer>

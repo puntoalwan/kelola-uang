@@ -13,16 +13,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Font self-hosted: berkas ber-hash, aman di-cache permanen.
-        source: "/fonts/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
         source: "/icon-192.png",
         headers: [
           { key: "Cache-Control", value: "public, max-age=604800" },

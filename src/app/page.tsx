@@ -287,7 +287,6 @@ export default function Beranda() {
             Kelola Uang, buku tabungan digital. Data tersimpan di akun Anda dan
             sinkron antar perangkat.
           </p>
-          <p>Huruf: Inter (400–800), disajikan dari situs ini.</p>
         </div>
       </footer>
     </>

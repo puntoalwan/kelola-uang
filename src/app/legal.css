@@ -1,4 +1,4 @@
-/* CSS bersama untuk halaman legal (/privasi dan /syarat). Tanpa @font-face — sudah ada di globals.css. */
+/* CSS bersama untuk halaman legal (/privasi dan /syarat). Font dari next/font (variabel di globals.css). */
 
 :root {
   color-scheme: light dark;
@@ -8,7 +8,7 @@
   --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
   --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
   --tanda-bg: light-dark(#0C0C0B, #D0F45E); --tanda-ink: light-dark(#C9F24D, #0A0A0A);
-  --f-text: "Inter", system-ui, sans-serif;
+  --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

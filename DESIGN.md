@@ -113,11 +113,13 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   uang masuk memakai tinta, bukan hijau.
 - Mode gelap: latar #0A0A0A, permukaan #171715, kartu #121211, tinta #F5F5EF, redup #9A9A90,
   garis #262624 dan #3C3C39, lime #D0F45E, merah #FF7A5E.
-- Huruf: Inter variable (400-800) untuk teks, judul, angka saldo, dan tabel; angka selalu
-  tabular (`font-variant-numeric: tabular-nums`), jadi kolom uang sejajar dan odometer tidak
-  goyang. Self-host di `public/fonts/` sebagai WOFF2 latin, `font-display: swap`, tanpa
-  permintaan ke Google Fonts. Revisi Des 2026: menggantikan Plus Jakarta Sans + IBM Plex Mono
-  agar senada dengan aplikasi keuangan/fintech umum.
+- Huruf: Plus Jakarta Sans (400–700) untuk seluruh teks antarmuka, judul, label, dan tombol;
+  IBM Plex Mono (400–700) untuk semua angka keuangan (saldo, total, nominal tabel, grafik,
+  skor, ringkasan) dengan `font-variant-numeric: tabular-nums`, jadi kolom uang sejajar dan
+  odometer tidak goyang. Dimuat lewat `next/font/google` (diunduh saat build lalu di-host
+  sendiri di `/_next/static/media/`), `font-display: swap`, tanpa permintaan ke Google Fonts
+  saat runtime. (Revisi Des 2026: kembali ke Plus Jakarta Sans + IBM Plex Mono setelah
+  sempat memakai Inter.)
 - Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Elevasi diganti garis 1px; bayangan hanya
   pada dialog dan bilah navigasi mengambang. Tidak ada gradasi, blur, atau pola titik.
 - Kontras terukur (WCAG AA): tinta/latar 18,88:1; redup/latar 5,18:1; redup/kartu 5,37:1;
@@ -206,7 +208,7 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Banner sapaan `.sapa` di puncak tab Ringkasan: kotak inisial `.sapa-awal` (latar `--tanda-bg`), waktu + tanggal
   panjang, judul "Halo, {nama}!", dan kalimat konteks yang dihitung ulang dari data (lewat anggaran, keluar hari
   ini, sisa bulan, atau belum ada catatan). Aksi: tombol utama `+ Catat Pengeluaran` (membuka form transaksi)
-  dan tautan "Ubah/Isi nama". Di ≤640 px aksi turun menjadi baris penuh. Palet, font Inter, garis 1px, dan sudut
+  dan tautan "Ubah/Isi nama". Di ≤640 px aksi turun menjadi baris penuh. Palet, tipografi, garis 1px, dan sudut
   4px/3px tetap sama; tanpa gradien atau bayangan.
 - Panel `.wawasan` "Potret Bulan Ini" di bawah hero: grid 4 metrik (Total pengeluaran, Rata-rata per hari,
   Proyeksi akhir bulan, Kategori terbesar) yang menjadi 2×2 di ≤860 px, ditambah grafik ritme 14 hari
@@ -254,4 +256,20 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Auth: tab Daftar memakai "Dengan mendaftar, Anda menyetujui…" dan subjudul "Cukup nama panggilan, email,
   dan password. Kode verifikasi dikirim ke email Anda."; tautan "Lupa password?" pindah ke baris label
   Password (`.sandi-label`, tinggi sentuh 44 px) di atas input sehingga area bawah tombol Masuk lebih ringkas.
+
+## Revisi: tipografi Plus Jakarta Sans + IBM Plex Mono (Des 2026)
+- Inter dan berkas `public/fonts/inter-400-800-latin.woff2` dihapus. `src/app/layout.tsx` kini memuat
+  Plus Jakarta Sans dan IBM Plex Mono lewat `next/font/google` (subset latin, bobot 400/500/600/700,
+  `display: swap`) dan meneruskannya sebagai variabel CSS `--font-plus-jakarta` dan
+  `--font-ibm-plex-mono`; `--f-text`/`--f-disp` menunjuk Plus Jakarta Sans, `--f-num` menunjuk
+  IBM Plex Mono dengan fallback monospace. Font diunduh saat build lalu di-host sendiri di
+  `/_next/static/media/`, jadi browser tidak memanggil Google Fonts saat halaman dibuka.
+- Seluruh teks antarmuka, judul, label, tombol, badge, tab, dan nama kategori memakai Plus Jakarta Sans.
+  Semua angka keuangan (saldo utama, total masuk/keluar, nominal tabel, angka grafik, skor kesehatan
+  finansial, total aset/utang, ringkasan angka, serta input nominal `input[inputmode="decimal"]`)
+  memakai IBM Plex Mono + `font-variant-numeric: tabular-nums`. Angka non-keuangan (tahun, nomor langkah,
+  kode 404) tetap memakai Plus Jakarta Sans.
+- Footer halaman depan dan aplikasi tidak lagi mencantumkan nama/kredit font. Header cache `/fonts/*`
+  di `next.config.ts` dihapus, `public/sw.js` naik ke `kelola-uang-v5` dan hanya meng-cache `/_next/static/*`.
+  Palet, tema, dan alur autentikasi/sinkronisasi tidak berubah.
 

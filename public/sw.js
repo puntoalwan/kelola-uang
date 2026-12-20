@@ -4,13 +4,13 @@
  * Strategi:
  * - Precache halaman inti saat install: /, /aplikasi, /manifest.json.
  * - Halaman navigasi: network-first, cache dipakai sebagai cadangan offline.
- * - Aset /_next/static/* dan /fonts/*: stale-while-revalidate (cache dulu,
+ * - Aset /_next/static/*: stale-while-revalidate (cache dulu,
  *   perbarui di latar belakang) karena namanya ber-hash dan lama tersimpan.
  * - Route dinamis lain tidak di-cache.
  *
  * Naikkan VERSI saat aset precache berubah agar cache lama terhapus di activate.
  */
-const VERSI = "kelola-uang-v4";
+const VERSI = "kelola-uang-v5";
 
 const ASET_PRECACHE = [
   "/",
@@ -69,12 +69,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  /* Aset statis ber-hash: /_next/static/* dan /fonts/*.
+  /* Aset statis ber-hash: /_next/static/* (termasuk berkas font next/font).
      Stale-while-revalidate: jawab dari cache bila ada, sambil memperbarui
      cache dari jaringan di latar belakang. */
-  const statis =
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/fonts/");
+  const statis = url.pathname.startsWith("/_next/static/");
   if (!statis) return;
 
   event.respondWith(

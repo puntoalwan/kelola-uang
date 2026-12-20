@@ -1,6 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
+
+// Tipografi: Plus Jakarta Sans untuk antarmuka, IBM Plex Mono untuk angka keuangan.
+// next/font mengunduh berkas saat build lalu menyajikannya dari domain sendiri.
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
 
 const SITE_URL = "https://kelola-uang-eta.vercel.app";
 
@@ -50,7 +67,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html
+      lang="id"
+      className={`${plusJakarta.variable} ${ibmPlexMono.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: skripTema }} />
         {children}

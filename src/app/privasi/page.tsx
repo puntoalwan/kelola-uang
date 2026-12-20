@@ -49,7 +49,7 @@ export default function HalamanPrivasi() {
         <ul>
           <li>Tidak ada permintaan nomor telepon, nomor rekening, atau data kartu pembayaran.</li>
           <li>Tidak ada cookie iklan, layanan analitik, piksel pelacak, atau widget pihak ketiga.</li>
-          <li>Huruf Inter disajikan dari domain ini, bukan dari Google Fonts.</li>
+          <li>Huruf antarmuka diunduh saat proses build lalu disajikan dari domain ini; browser tidak menghubungi Google Fonts saat membuka halaman.</li>
         </ul>
 
         <h2>Layanan pihak ketiga</h2>

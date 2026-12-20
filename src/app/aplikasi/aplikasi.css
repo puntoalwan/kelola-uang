@@ -120,16 +120,17 @@
   .hero-balance {
     display: flex; align-items: baseline; gap: 0.1em;
     margin: 0;
-    font-family: var(--f-disp);
-    font-weight: 800;
+    font-family: var(--f-num);
+    font-weight: 600;
     font-size: clamp(2.4rem, 0.9rem + 8vw, 6.4rem);
     line-height: 0.95;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
     color: var(--ink);
     margin-left: -0.05em;
   }
   .hero-balance .rp {
-    font-size: 0.4em; font-weight: 700; letter-spacing: -0.01em;
+    font-size: 0.4em; font-weight: 500; letter-spacing: -0.01em;
     color: var(--accent);
     line-height: 1;
   }
@@ -240,6 +241,8 @@
   }
   @media (pointer: coarse) { input, select { min-block-size: 52px; } }
   input:hover, select:hover { border-color: var(--accent); }
+  /* Kolom nominal rupiah: IBM Plex Mono agar digit sejajar saat diketik. */
+  input[inputmode="decimal"] { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
 
   .error-msg {
     display: none;
@@ -649,10 +652,11 @@
 
 
   /* =========================================================================
-     Lapis "Bersih": hitam-putih, satu aksen lime, garis 1px, angka tabular Inter.
+     Lapis "Bersih": hitam-putih, satu aksen lime, garis 1px, angka tabular.
      Tujuan tiap keputusan:
      - Garis 1px menggantikan bayangan: struktur terlihat tanpa elevasi palsu.
-     - Angka tabular Inter: kolom uang sejajar di buku besar, odometer tidak goyang.
+     - Angka keuangan memakai IBM Plex Mono + tabular-nums: kolom uang sejajar di
+       buku besar, odometer tidak goyang.
      - Lime hanya untuk aksi utama, penanda aktif, dan cincin fokus. Di atas
        kertas putih lime tidak terbaca sebagai isian tipis, jadi isian grafik
        memakai tinta, bukan lime.
@@ -691,9 +695,9 @@
     --tanda-ink: light-dark(#C9F24D, #0A0A0A);
     --tip-ink: light-dark(#FFFFFF, #0A0A0A);
 
-    --f-text: "Inter", system-ui, sans-serif;
-    --f-disp: "Inter", system-ui, sans-serif;
-    --f-num: "Inter", system-ui, sans-serif;
+    --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-disp: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
     --r-card: 4px;
     --r-btn: 3px;
@@ -729,17 +733,17 @@
     inline-size: 1.75rem; block-size: 1.75rem;
     border-radius: 2px;
     background: var(--tanda-bg); color: var(--tanda-ink);
-    font-family: var(--f-num); font-size: 0.72rem; font-weight: 600;
+    font-family: var(--f-text); font-size: 0.72rem; font-weight: 600;
     box-shadow: none; animation: none;
   }
 
-  /* ---- Saldo: satu titik fokus, angka tabular Inter ---- */
+  /* ---- Saldo: satu titik fokus, angka tabular IBM Plex Mono ---- */
   .hero { border-block-end: 1px solid var(--line); padding-block: 1.5rem 1.75rem; }
   .hero::before { content: none; }
   .hero-salam { font-weight: 500; font-size: 0.9rem; color: var(--muted); margin-block-end: 1.4rem; }
   .hero-label {
     display: flex; align-items: center; gap: 0.45rem;
-    font-family: var(--f-num); font-size: 0.7rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.7rem; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.12em;
     color: var(--muted);
   }
@@ -862,7 +866,7 @@
   }
   thead th {
     background: var(--bg-soft);
-    font-family: var(--f-num); font-size: 0.67rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.67rem; font-weight: 600;
     letter-spacing: 0.09em; text-transform: uppercase;
     color: var(--muted);
   }
@@ -883,7 +887,7 @@
   td.amount.out { color: var(--red); }
   .badge {
     border: 1px solid currentColor; border-radius: var(--r-stamp);
-    font-family: var(--f-num); font-size: 0.66rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.66rem; font-weight: 600;
     letter-spacing: 0.06em; text-transform: uppercase;
     padding: 0.1rem 0.35rem;
   }
@@ -894,7 +898,7 @@
   .cat-bar { block-size: 6px; border-radius: 0; background: var(--bg-soft); overflow: hidden; }
   .cat-bar > span { background: var(--ink); border-radius: 0; transition: inline-size 0.45s var(--ease); }
   .cat-bar > span.lewat { background: var(--red); }
-  .cat-sisa { font-family: var(--f-num); font-size: 0.76rem; }
+  .cat-sisa { font-family: var(--f-num); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
   #blok-target .bar-track { block-size: 6px; border-radius: 0; background: var(--bg-soft); }
   #blok-target .bar-track > span { background: var(--ink); border-radius: 0; }
   .cat-list { max-inline-size: none; }
@@ -904,8 +908,8 @@
   .tren-batang.masuk { background: var(--ink); }
   .tren-batang.keluar { background: var(--line-strong); }
   .tren-grup.kini { background: var(--bg-soft); border-radius: 2px; }
-  .tren-label { font-family: var(--f-num); font-size: 0.68rem; font-weight: 500; }
-  .tren-ket { font-family: var(--f-num); font-size: 0.72rem; }
+  .tren-label { font-family: var(--f-text); font-size: 0.68rem; font-weight: 600; }
+  .tren-ket { font-family: var(--f-text); font-size: 0.72rem; }
   .tren-ket .k-masuk i { background: var(--ink); }
   .tren-ket .k-keluar i { background: var(--line-strong); }
 
@@ -913,8 +917,8 @@
   .grafik-wrap .titik { fill: var(--ink); }
   .grafik-wrap .garis-nol { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
   .grafik-wrap .garis-x { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
-  .grafik-wrap .teks-grid { font-family: var(--f-num); font-size: 11px; font-weight: 400; }
-  .grafik-wrap .label-akhir { fill: var(--ink); font-family: var(--f-num); font-weight: 600; }
+  .grafik-wrap .teks-grid { font-family: var(--f-num); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .grafik-wrap .label-akhir { fill: var(--ink); font-family: var(--f-num); font-weight: 600; font-variant-numeric: tabular-nums; }
   .grafik-tip {
     background: var(--ink); color: var(--tip-ink);
     border-radius: 2px; font-family: var(--f-num);
@@ -1060,7 +1064,7 @@
     background: var(--ink); border-radius: 0;
     transition: inline-size 0.45s var(--ease);
   }
-  .tujuan-meta { margin: 0; font-family: var(--f-num); font-size: 0.76rem; color: var(--muted); }
+  .tujuan-meta { margin: 0; font-family: var(--f-num); font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tujuan-saran { margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--ink); font-weight: 500; }
   .tujuan-aksi { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-block-start: 0.65rem; }
   .tujuan-aksi button { font-size: 0.78rem; min-block-size: 44px; padding: 0.3rem 0.7rem; }
@@ -1087,7 +1091,7 @@
   }
   .kekayaan-list li:last-child { border-block-end: 0; }
   .kekayaan-list .nama { font-weight: 600; font-size: 0.9rem; }
-  .kekayaan-list .jenis { font-family: var(--f-num); font-size: 0.7rem; color: var(--muted); }
+  .kekayaan-list .jenis { font-family: var(--f-text); font-size: 0.7rem; color: var(--muted); }
   .kekayaan-list .num { margin-inline-start: auto; font-weight: 600; font-size: 0.88rem; white-space: nowrap; }
   .kekayaan-list .ubah { border: 0; background: transparent; color: var(--muted); font-size: 0.76rem; padding: 0.25rem 0.4rem; min-block-size: 44px; min-inline-size: 44px; }
   .kekayaan-list .ubah:hover { color: var(--ink); background: var(--bg-soft); }
@@ -1156,7 +1160,7 @@
   }
   .sehat-sebut {
     display: flex; align-items: center; gap: 0.45rem; margin: 0;
-    font-family: var(--f-num); font-size: 0.68rem; font-weight: 600;
+    font-family: var(--f-text); font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
   }
   .sehat-sebut::before {
@@ -1199,7 +1203,7 @@
   }
   .sehat-hero-ket {
     margin: auto 0 0; padding-block-start: 0.15rem;
-    font-family: var(--f-num); font-size: 0.7rem;
+    font-family: var(--f-text); font-size: 0.7rem;
     letter-spacing: 0.01em; color: var(--muted);
   }
 
@@ -1223,7 +1227,7 @@
   .sehat-kartu-nama {
     display: inline-flex; align-items: center; gap: 0.42rem;
     margin: 0.16rem 0 0; min-inline-size: 0;
-    font-family: var(--f-num); font-size: 0.7rem; font-weight: 600;
+    font-family: var(--f-text); font-size: 0.7rem; font-weight: 700;
     letter-spacing: 0.085em; text-transform: uppercase;
     line-height: 1.35; color: var(--ink);
   }
@@ -1257,7 +1261,7 @@
     display: flex; align-items: flex-end; justify-content: flex-end; gap: 0;
     border: 0; border-radius: inherit;
     background: transparent; color: var(--muted);
-    font-family: var(--f-num); font-size: 0.9rem; font-weight: 500; line-height: 1;
+    font-family: var(--f-text); font-size: 0.9rem; font-weight: 600; line-height: 1;
     cursor: pointer;
   }
   .sehat-kartu-pilih:hover { background: transparent; border-color: transparent; }
@@ -1306,7 +1310,7 @@
 
   .empty-state { font-size: 0.9rem; }
   .empty-state .empty-aksi { margin-block-start: 0.6rem; }
-  .tabel-info { margin: 0.6rem 0 0; font-family: var(--f-num); font-size: 0.76rem; }
+  .tabel-info { margin: 0.6rem 0 0; font-family: var(--f-text); font-size: 0.76rem; }
   .tabel-info[hidden] { display: none; }
   .tabel-more { display: flex; justify-content: center; padding-block-start: 0.6rem; }
   .tabel-more[hidden] { display: none; }
@@ -1322,7 +1326,7 @@
     margin-block-start: 1rem;
   }
   .ring-filter label {
-    font-family: var(--f-num); font-size: 0.68rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
     white-space: nowrap;
   }
@@ -1538,7 +1542,7 @@
   /* =========================================================================
      Sapaan personal + Potret bulan ini + Ringkasan anggaran/tujuan.
      Bahasa visual sama dengan lapis "Bersih": garis 1px, sudut 4px, lime hanya
-     untuk aksen utama, angka tabular Inter.
+     untuk aksen utama, angka keuangan tabular.
      ========================================================================= */
   .akun-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 
@@ -1559,13 +1563,13 @@
     inline-size: 3rem; block-size: 3rem;
     background: var(--tanda-bg); color: var(--tanda-ink);
     border-radius: var(--r-stamp);
-    font-family: var(--f-num); font-size: 1.3rem; font-weight: 700;
+    font-family: var(--f-text); font-size: 1.3rem; font-weight: 700;
     line-height: 1;
   }
   .sapa-isi { min-inline-size: 0; }
   .sapa-waktu {
     margin: 0 0 0.2rem;
-    font-family: var(--f-num); font-size: 0.68rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   }
   .sapa-judul {
@@ -1606,16 +1610,17 @@
   .wawasan-sel:first-child { border-inline-start: 0; padding-inline-start: 0; }
   .wawasan-label {
     margin: 0;
-    font-family: var(--f-num); font-size: 0.66rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.66rem; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   }
   .wawasan-angka {
     margin: 0.3rem 0 0.15rem;
     font-family: var(--f-num); font-size: clamp(1rem, 1.7vw, 1.22rem);
-    font-weight: 700; letter-spacing: -0.02em; line-height: 1.2;
+    font-weight: 600; letter-spacing: -0.01em; line-height: 1.2;
+    font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .wawasan-angka--kategori { font-size: 1rem; }
+  .wawasan-angka--kategori { font-size: 1rem; font-family: var(--f-text); letter-spacing: -0.02em; }
   .wawasan-ket {
     margin: 0; font-size: 0.74rem; line-height: 1.4; color: var(--muted);
   }
@@ -1644,6 +1649,7 @@
     display: flex; justify-content: space-between; gap: 0.5rem;
     margin-block-start: 0.35rem;
     font-family: var(--f-num); font-size: 0.68rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   @media (max-width: 860px) {
     .wawasan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1665,7 +1671,7 @@
   }
   .ringkas-periode {
     margin: 0 0 0.55rem;
-    font-family: var(--f-num); font-size: 0.68rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   }
   .ringkas-kepala {
@@ -1680,6 +1686,7 @@
   .ringkas-persen {
     font-family: var(--f-num); font-size: 1.15rem; font-weight: 700;
     letter-spacing: -0.02em; color: var(--ink);
+    font-variant-numeric: tabular-nums;
   }
   .ringkas-sel-grid {
     display: flex; flex-wrap: wrap; gap: 0.55rem 1.75rem;
@@ -1687,7 +1694,7 @@
   }
   .ringkas-sel { display: flex; flex-direction: column; min-inline-size: 0; }
   .ringkas-label {
-    font-family: var(--f-num); font-size: 0.64rem; font-weight: 500;
+    font-family: var(--f-text); font-size: 0.64rem; font-weight: 600;
     letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
   }
   .ringkas-nilai {

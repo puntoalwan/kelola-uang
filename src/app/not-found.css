@@ -1,4 +1,4 @@
-/* CSS untuk halaman 404. Tanpa @font-face — sudah ada di globals.css. */
+/* CSS untuk halaman 404. Font dari next/font (variabel di globals.css). */
 
 :root {
   color-scheme: light dark;
@@ -7,7 +7,8 @@
   --line: light-dark(#E3E3DA, #262624); --line-strong: light-dark(#C7C7BC, #3C3C39);
   --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
   --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
-  --f-text: "Inter", system-ui, sans-serif; --f-num: "Inter", system-ui, sans-serif;
+  --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -24,7 +25,7 @@ body {
   border: 1px solid var(--line-strong); border-radius: 4px;
   padding: clamp(1.5rem, 5vw, 2.5rem);
 }
-.kode { margin: 0; font-family: var(--f-num); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+.kode { margin: 0; font-family: var(--f-text); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
 h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.1; letter-spacing: -0.022em; margin: 0.5rem 0 0.6rem; text-wrap: balance; }
 p { margin: 0 0 1.4rem; color: var(--muted); }
 .aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
