@@ -3,10 +3,13 @@
 export interface Transaksi {
   id: string;
   tanggal: string; // YYYY-MM-DD
-  jenis: 'masuk' | 'keluar';
+  jenis: 'masuk' | 'keluar' | 'transfer';
   jumlah: number;
   keterangan: string;
   kategori: string;
+  akun?: string;  // sumber dana untuk masuk/keluar
+  dari?: string;  // transfer: akun asal
+  ke?: string;    // transfer: akun tujuan
 }
 
 export interface Anggaran {
@@ -51,6 +54,8 @@ export const KUNCI_TARGET_LAMA = 'kelola-uang-target-v1';
 
 export const KATEGORI_KELUAR = ['Makanan & Minuman', 'Belanja', 'Transportasi', 'Tagihan & Utilitas', 'Hiburan', 'Kesehatan', 'Pendidikan', 'Lainnya'];
 export const KATEGORI_MASUK = ['Gaji', 'Bonus', 'Usaha', 'Hadiah', 'Lainnya'];
+export const DAFTAR_AKUN = ['Tunai', 'Bank', 'E-Wallet'] as const;
+export type NamaAkun = (typeof DAFTAR_AKUN)[number];
 
 export const LIHAT = ['ringkasan', 'transaksi', 'anggaran', 'tujuan', 'kekayaan'] as const;
 export type NamaLihat = (typeof LIHAT)[number];

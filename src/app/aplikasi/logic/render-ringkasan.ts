@@ -33,19 +33,25 @@ export function terapkanFilter(list: Transaksi[]): Transaksi[] {
 
 export function isiPilihanBulan(): void {
   const sel = $<HTMLSelectElement>('filter-bulan');
-  const nilai = sel.value;
+  const ring = $<HTMLSelectElement>('ring-bulan');
   const bulan: Record<string, boolean> = {};
   data.transaksi.forEach(function (t) { bulan[t.tanggal.slice(0, 7)] = true; });
   const keys = Object.keys(bulan).sort().reverse();
-  sel.innerHTML = '<option value="semua">Semua bulan</option>';
-  keys.forEach(function (k) {
-    const opt = document.createElement('option');
-    opt.value = k;
-    opt.textContent = fmtBulan.format(new Date(k + '-01T00:00:00'));
-    sel.appendChild(opt);
+  const opsi = '<option value="semua">Semua bulan</option>';
+  [sel, ring].forEach(function (s) {
+    const nilai = s.value;
+    s.innerHTML = opsi;
+    keys.forEach(function (k) {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = fmtBulan.format(new Date(k + '-01T00:00:00'));
+      s.appendChild(opt);
+    });
+    if (nilai && (nilai === 'semua' || keys.indexOf(nilai) !== -1)) s.value = nilai;
+    else if (!nilai && keys.length) s.value = keys[0];
   });
-  if (nilai && (nilai === 'semua' || keys.indexOf(nilai) !== -1)) sel.value = nilai;
-  else if (!nilai && keys.length) sel.value = keys[0];
+  /* Dua pilihan bulan (Ringkasan & Transaksi) selalu berbagi satu nilai. */
+  if (ring.value !== sel.value) ring.value = sel.value;
 }
 
 /* ---------- Render stat hero ---------- */
@@ -54,9 +60,12 @@ export function renderStat(): void {
   const terpilih = terapkanFilter(data.transaksi);
   let masuk = 0, keluar = 0;
   terpilih.forEach(function (t) {
-    if (t.jenis === 'masuk') masuk += t.jumlah; else keluar += t.jumlah;
+    if (t.jenis === 'masuk') masuk += t.jumlah;
+    else if (t.jenis === 'keluar') keluar += t.jumlah;
   });
+  /* Transfer hanya pindah antar akun: tidak menggerakkan saldo. */
   const saldo = data.transaksi.reduce(function (acc, t) {
+    if (t.jenis === 'transfer') return acc;
     return acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
   }, 0);
   if (saldoEl) saldoEl.render(fmtBulat.format(saldo));
@@ -81,7 +90,8 @@ function renderBanding(f: { bulan: string }, masuk: number, keluar: number): voi
   let masukLalu = 0, keluarLalu = 0;
   data.transaksi.forEach(function (t) {
     if (t.tanggal.slice(0, 7) === kunciLalu) {
-      if (t.jenis === 'masuk') masukLalu += t.jumlah; else keluarLalu += t.jumlah;
+      if (t.jenis === 'masuk') masukLalu += t.jumlah;
+      else if (t.jenis === 'keluar') keluarLalu += t.jumlah;
     }
   });
   if (masukLalu === 0 && keluarLalu === 0) { el.hidden = true; return; }
@@ -113,25 +123,68 @@ function selisih(pct: number, membaik: boolean): string {
   return '<span class="' + kelas + '">' + Math.abs(pct) + '% ' + (pct > 0 ? 'naik' : 'turun') + '</span>';
 }
 
+/* Kerangka grafik saat belum ada data: garis grid tipis + garis putus-putus
+   sebagai "telah terisi nanti", tetap informatif secara visual. */
+function gambarKerangka(body: HTMLElement): void {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 640, H = 220, PL = 52, PR = 14, PT = 16, PB = 28;
+  const Y = function (t: number) { return PT + (H - PT - PB) * t; };
+  body.innerHTML = '';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('class', 'grafik-kerangka');
+  svg.setAttribute('aria-hidden', 'true');
+  for (let g = 0; g <= 4; g++) {
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', String(PL)); line.setAttribute('x2', String(W - PR));
+    line.setAttribute('y1', String(Y(g / 4))); line.setAttribute('y2', String(Y(g / 4)));
+    line.setAttribute('class', 'garis-grid');
+    svg.appendChild(line);
+  }
+  const jalan = document.createElementNS(NS, 'line');
+  jalan.setAttribute('x1', String(PL)); jalan.setAttribute('x2', String(W - PR));
+  jalan.setAttribute('y1', String(Y(0.5))); jalan.setAttribute('y2', String(Y(0.5)));
+  jalan.setAttribute('class', 'garis-kerangka');
+  svg.appendChild(jalan);
+  [0.18, 0.5, 0.82].forEach(function (t) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', String(PL + (W - PL - PR) * t));
+    c.setAttribute('cy', String(Y(0.5)));
+    c.setAttribute('r', '4');
+    c.setAttribute('class', 'titik-kerangka');
+    svg.appendChild(c);
+  });
+  body.appendChild(svg);
+}
+
 /* ---------- Grafik aliran saldo ---------- */
 export function renderGrafik(): void {
   const f = bacaFilter();
   const body = $('grafik-body');
   const kosong = $('grafik-kosong');
+  const teks = $('grafik-kosong-teks');
   const sumber = data.transaksi.filter(function (t) {
     return f.bulan === 'semua' || t.tanggal.slice(0, 7) === f.bulan;
   });
-  if (sumber.length === 0) { body.innerHTML = ''; kosong.hidden = false; return; }
+  if (sumber.length === 0) {
+    gambarKerangka(body);
+    teks.textContent = 'Belum ada catatan pada periode ini. Grafiknya menunggu catatan pertama Anda.';
+    kosong.hidden = false;
+    $('btn-kosong-contoh').hidden = data.transaksi.length > 0;
+    return;
+  }
 
   const perHari: Record<string, number> = {};
   sumber.forEach(function (t) {
+    if (t.jenis === 'transfer') return;
     perHari[t.tanggal] = (perHari[t.tanggal] || 0) + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
   });
   const tanggal = Object.keys(perHari).sort();
   let berjalan = 0;
   if (f.bulan !== 'semua') {
     berjalan = data.transaksi.reduce(function (acc, t) {
-      return t.tanggal.slice(0, 7) < f.bulan ? acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah) : acc;
+      if (t.jenis === 'transfer' || t.tanggal.slice(0, 7) >= f.bulan) return acc;
+      return acc + (t.jenis === 'masuk' ? t.jumlah : -t.jumlah);
     }, 0);
   }
   const poin = tanggal.map(function (k) {
@@ -139,9 +192,10 @@ export function renderGrafik(): void {
     return { t: k, v: berjalan };
   });
   if (poin.length < 2) {
-    body.innerHTML = '';
+    gambarKerangka(body);
+    teks.textContent = 'Belum cukup titik untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.';
     kosong.hidden = false;
-    kosong.textContent = 'Belum cukup titik untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.';
+    $('btn-kosong-contoh').hidden = data.transaksi.length > 0;
     return;
   }
   kosong.hidden = true;
@@ -314,7 +368,8 @@ export function renderTren(): void {
     let m = 0, kk = 0;
     data.transaksi.forEach(function (t) {
       if (t.tanggal.slice(0, 7) === k) {
-        if (t.jenis === 'masuk') m += t.jumlah; else kk += t.jumlah;
+        if (t.jenis === 'masuk') m += t.jumlah;
+        else if (t.jenis === 'keluar') kk += t.jumlah;
       }
     });
     return { k: k, masuk: m, keluar: kk };

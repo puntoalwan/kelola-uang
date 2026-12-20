@@ -24,13 +24,33 @@ export function isiKategori(jenis: 'masuk' | 'keluar', terpilih?: string | null)
   if (terpilih) $<HTMLInputElement>('f-kategori').value = terpilih;
 }
 
+/* Satu sumber kebenaran tampilan isian saat jenis berganti. */
+export function perbaruiJenis(jenis: string, terpilih?: string | null): void {
+  const transfer = jenis === 'transfer';
+  $('field-akun').hidden = transfer;
+  $('field-transfer').hidden = !transfer;
+  $('field-kategori').hidden = transfer;
+  const kat = $<HTMLInputElement>('f-kategori');
+  if (transfer) {
+    kat.value = 'Transfer';
+  } else if (jenis === 'masuk' || jenis === 'keluar') {
+    if (terpilih) kat.value = terpilih;
+    else if (kat.value === 'Transfer') kat.value = '';
+    isiKategori(jenis);
+  }
+  $<HTMLSelectElement>('f-ke').setCustomValidity('');
+}
+
 /* ---------- Dialog tambah/ubah transaksi ---------- */
 export function bukaForm(t: Transaksi | null): void {
   data.editId = t ? t.id : null;
   const jenis = t ? t.jenis : 'keluar';
   const radio = document.querySelector<HTMLInputElement>('#form-transaksi input[name="jenis"][value="' + jenis + '"]');
   if (radio) radio.checked = true;
-  isiKategori(jenis, t ? t.kategori : null);
+  $<HTMLSelectElement>('f-akun').value = t && t.akun ? t.akun : 'Tunai';
+  $<HTMLSelectElement>('f-dari').value = t && t.dari ? t.dari : 'Tunai';
+  $<HTMLSelectElement>('f-ke').value = t && t.ke ? t.ke : 'Bank';
+  perbaruiJenis(jenis, t ? t.kategori : null);
   $<HTMLInputElement>('f-jumlah').value = t ? String(t.jumlah) : '';
   $<HTMLInputElement>('f-keterangan').value = t ? t.keterangan : '';
   $<HTMLInputElement>('f-tanggal').value = t ? t.tanggal : new Date().toISOString().slice(0, 10);

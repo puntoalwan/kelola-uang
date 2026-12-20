@@ -26,11 +26,12 @@ export function renderTabel(): void {
     if (ditampilkan >= batas) return;
     let neto = 0;
     grup[tanggal].forEach(function (t) {
+      if (t.jenis === 'transfer') return;
       neto += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
     });
 
     html.push(
-      '<tr class="hari"><th colspan="6" scope="rowgroup">' +
+      '<tr class="hari"><th colspan="7" scope="rowgroup">' +
       esc(fmtTanggalHarian.format(new Date(tanggal + 'T00:00:00')) + ' · neto hari ini: ') +
       '<span class="neto ' + (neto >= 0 ? 'masuk' : 'keluar') + '">' +
       esc((neto >= 0 ? '+' : '−') + fmtRupiah.format(Math.abs(neto))) +
@@ -40,17 +41,25 @@ export function renderTabel(): void {
     grup[tanggal].forEach(function (t) {
       if (ditampilkan >= batas) return;
       ditampilkan++;
+      const transfer = t.jenis === 'transfer';
       const masuk = t.jenis === 'masuk';
       const ket = esc(t.keterangan);
       const id = esc(t.id);
+      const akun = transfer
+        ? esc((t.dari || 'Tunai') + ' → ' + (t.ke || 'Bank'))
+        : esc(t.akun || 'Tunai');
+      const jenisTeks = transfer ? 'Transfer' : masuk ? 'Masuk' : 'Keluar';
+      const kelasJumlah = transfer ? 'pindah' : masuk ? 'masuk' : 'keluar';
+      const tandaJumlah = transfer ? '' : masuk ? '+' : '−';
 
       html.push(
         '<tr' + (t.id === data.barisBaruId ? ' class="is-new"' : '') + '>' +
         '<th scope="row">' + ket + '</th>' +
         '<td>' + esc(fmtTanggal.format(new Date(t.tanggal + 'T00:00:00'))) + '</td>' +
-        '<td><span class="badge ' + (masuk ? 'masuk' : 'keluar') + '">' + esc(t.kategori) + '</span></td>' +
-        '<td>' + (masuk ? 'Masuk' : 'Keluar') + '</td>' +
-        '<td class="amount ' + (masuk ? 'masuk' : 'keluar') + '">' + esc((masuk ? '+' : '−') + fmtRupiah.format(t.jumlah)) + '</td>' +
+        '<td><span class="badge ' + (transfer ? 'transfer' : masuk ? 'masuk' : 'keluar') + '">' + esc(t.kategori) + '</span></td>' +
+        '<td>' + akun + '</td>' +
+        '<td>' + jenisTeks + '</td>' +
+        '<td class="amount ' + kelasJumlah + '">' + tandaJumlah + esc(fmtRupiah.format(t.jumlah)) + '</td>' +
         '<td><div class="row-actions">' +
         '<button type="button" class="btn-ghost btn-aksi" data-aksi="ubah" data-id="' + id + '" aria-label="Ubah transaksi: ' + ket + '">Ubah</button>' +
         '<button type="button" class="btn-ghost btn-aksi btn-danger" data-aksi="hapus" data-id="' + id + '" aria-label="Hapus transaksi: ' + ket + '">Hapus</button>' +
@@ -148,4 +157,6 @@ export function renderKategori(): void {
     ul.appendChild(li);
   });
   $('kategori-kosong').hidden = keys.length > 0;
+  /* Saat kosong, CTA sudah ada di dalam empty state. */
+  $('btn-anggaran').hidden = keys.length === 0;
 }

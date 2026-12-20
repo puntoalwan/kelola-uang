@@ -2,14 +2,14 @@
    Dipanggil dari useEffect, hasilnya fungsi destroy untuk cleanup. */
 
 import { data } from './state';
-import { muatSemua, simpanTransaksi, tulisDaftar, simpanAnggaran, BATAS_BARIS } from './state';
-import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, type Transaksi, type Tujuan, type Aset, type Utang, type Anggaran } from './tipe';
+import { muatSemua, simpanTransaksi, tulisDaftar, simpanAnggaran, isiContoh, BATAS_BARIS } from './state';
+import { KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KATEGORI_KELUAR, DAFTAR_AKUN, type Transaksi, type Tujuan, type Aset, type Utang, type Anggaran } from './tipe';
 import { $, parseJumlah, uid, urutTerbaru, toast, syncAria, setReducedMotion, bacaReducedMotionSekarang, bersihkanTimer, fmtRupiah } from './util';
 import { dengar, lepasSemua } from './registry';
 import { pasangSaldo } from './render-ringkasan';
 import { render, renderTampilan, bacaFilter, terapkanFilter } from './render';
 import { renderKeuangan } from './render-keuangan';
-import { bukaForm, bukaHapus, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, isiKategori } from './dialog';
+import { bukaForm, bukaHapus, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
 import { initNavigasi, pindahLihat } from './navigasi';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
@@ -54,14 +54,36 @@ function bindFormTransaksi(): void {
       ['f-jumlah', 'f-keterangan', 'f-tanggal'].forEach(function (id) { syncAria($(id)); });
       return;
     }
-    const jenis = form.querySelector<HTMLInputElement>('input[name="jenis"]:checked')!.value;
-    const dasar = {
-      jenis: jenis as 'masuk' | 'keluar',
-      jumlah: n,
-      keterangan: $<HTMLInputElement>('f-keterangan').value.trim(),
-      kategori: $<HTMLInputElement>('f-kategori').value.trim() || 'Lainnya',
-      tanggal: $<HTMLInputElement>('f-tanggal').value
-    };
+    const jenis = (form.querySelector<HTMLInputElement>('input[name="jenis"]:checked')!.value) as 'masuk' | 'keluar' | 'transfer';
+    const tanggal = $<HTMLInputElement>('f-tanggal').value;
+    let dasar: Omit<Transaksi, 'id'>;
+    if (jenis === 'transfer') {
+      const dari = $<HTMLSelectElement>('f-dari').value;
+      const ke = $<HTMLSelectElement>('f-ke');
+      if (dari === ke.value) {
+        ke.setCustomValidity('Akun asal dan tujuan tidak boleh sama.');
+        form.reportValidity();
+        return;
+      }
+      dasar = {
+        jenis: jenis,
+        jumlah: n,
+        keterangan: $<HTMLInputElement>('f-keterangan').value.trim() || ('Transfer ' + dari + ' → ' + ke.value),
+        kategori: 'Transfer',
+        tanggal: tanggal,
+        dari: dari,
+        ke: ke.value
+      };
+    } else {
+      dasar = {
+        jenis: jenis,
+        jumlah: n,
+        keterangan: $<HTMLInputElement>('f-keterangan').value.trim(),
+        kategori: $<HTMLInputElement>('f-kategori').value.trim() || 'Lainnya',
+        tanggal: tanggal,
+        akun: $<HTMLSelectElement>('f-akun').value
+      };
+    }
     if (data.editId) {
       const idEdit = data.editId;
       data.transaksi = data.transaksi.map(function (t: Transaksi) { return t.id === idEdit ? { ...t, ...dasar } : t; });
@@ -82,7 +104,7 @@ function bindFormTransaksi(): void {
     if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-form').close();
   });
   document.querySelectorAll<HTMLInputElement>('input[name="jenis"]').forEach(function (r) {
-    dengar(r, 'change', function () { isiKategori(r.value as 'masuk' | 'keluar'); });
+    dengar(r, 'change', function () { perbaruiJenis(r.value); });
   });
 }
 
@@ -265,30 +287,33 @@ function bindKekayaan(): void {
 }
 
 /* ---------- Anggaran per kategori ---------- */
-function bindAnggaran(): void {
-  dengar($('btn-anggaran'), 'click', function () {
-    const wrap = $('daftar-input-anggaran');
-    wrap.innerHTML = '';
-    const daftar = KATEGORI_KELUAR.slice();
-    data.transaksi.forEach(function (t) {
-      if (t.jenis === 'keluar' && daftar.indexOf(t.kategori) === -1) daftar.push(t.kategori);
-    });
-    daftar.forEach(function (k, i) {
-      const label = document.createElement('label');
-      label.setAttribute('for', 'ang-' + i);
-      label.textContent = k;
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.id = 'ang-' + i;
-      input.inputMode = 'decimal';
-      input.setAttribute('data-kat', k);
-      input.value = data.anggaran[k] ? String(data.anggaran[k]) : '';
-      input.placeholder = 'mis. 500.000';
-      wrap.appendChild(label);
-      wrap.appendChild(input);
-    });
-    $<HTMLDialogElement>('dialog-anggaran').showModal();
+function bukaDialogAnggaran(): void {
+  const wrap = $('daftar-input-anggaran');
+  wrap.innerHTML = '';
+  const daftar = KATEGORI_KELUAR.slice();
+  data.transaksi.forEach(function (t) {
+    if (t.jenis === 'keluar' && daftar.indexOf(t.kategori) === -1) daftar.push(t.kategori);
   });
+  daftar.forEach(function (k, i) {
+    const label = document.createElement('label');
+    label.setAttribute('for', 'ang-' + i);
+    label.textContent = k;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'ang-' + i;
+    input.inputMode = 'decimal';
+    input.setAttribute('data-kat', k);
+    input.value = data.anggaran[k] ? String(data.anggaran[k]) : '';
+    input.placeholder = 'mis. 500.000';
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+  });
+  $<HTMLDialogElement>('dialog-anggaran').showModal();
+}
+
+function bindAnggaran(): void {
+  dengar($('btn-anggaran'), 'click', bukaDialogAnggaran);
+  dengar($('btn-kat-anggaran'), 'click', bukaDialogAnggaran);
   dengar($('btn-anggaran-batal'), 'click', function () { $<HTMLDialogElement>('dialog-anggaran').close(); });
   dengar($<HTMLDialogElement>('dialog-anggaran'), 'click', function (e) {
     if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-anggaran').close();
@@ -309,34 +334,144 @@ function bindAnggaran(): void {
   });
 }
 
-/* ---------- Unduh CSV ---------- */
+/* ---------- Unduh CSV + backup/impor JSON ---------- */
 function csvEscape(v: string): string {
   return '"' + String(v).replace(/"/g, '""') + '"';
+}
+
+function unduhBerkas(isi: string, nama: string, tipe: string): void {
+  const blob = new Blob([isi], { type: tipe });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function bindCsv(): void {
   dengar($('btn-csv'), 'click', function () {
     const list = terapkanFilter(data.transaksi).sort(urutTerbaru);
     if (list.length === 0) { toast('Belum ada catatan untuk diunduh'); return; }
-    const baris = ['Tanggal;Keterangan;Kategori;Jenis;Jumlah (Rp)'];
+    const baris = ['Tanggal;Keterangan;Kategori;Akun;Jenis;Jumlah (Rp)'];
     list.forEach(function (t) {
+      const akun = t.jenis === 'transfer'
+        ? (t.dari || 'Tunai') + ' → ' + (t.ke || 'Bank')
+        : (t.akun || 'Tunai');
       baris.push([
         csvEscape(t.tanggal), csvEscape(t.keterangan), csvEscape(t.kategori),
-        csvEscape(t.jenis === 'masuk' ? 'Masuk' : 'Keluar'), String(t.jumlah)
+        csvEscape(akun),
+        csvEscape(t.jenis === 'transfer' ? 'Transfer' : t.jenis === 'masuk' ? 'Masuk' : 'Keluar'),
+        String(t.jumlah)
       ].join(';'));
     });
-    const blob = new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
     const f = bacaFilter();
-    a.href = url;
-    a.download = 'kelola-uang-' + (f.bulan === 'semua' ? 'semua-bulan' : f.bulan) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    unduhBerkas('\uFEFF' + baris.join('\r\n'),
+      'kelola-uang-' + (f.bulan === 'semua' ? 'semua-bulan' : f.bulan) + '.csv',
+      'text/csv;charset=utf-8');
     toast('CSV diunduh (' + list.length + ' baris)');
   });
+}
+
+/* Backup JSON: satu paket seluruh isi localStorage aplikasi. */
+function backupJSON(): void {
+  const kosong = data.transaksi.length === 0 &&
+    Object.keys(data.anggaran).length === 0 &&
+    data.daftarTujuan.length === 0 && data.daftarAset.length === 0 && data.daftarUtang.length === 0;
+  if (kosong) { toast('Belum ada data untuk di-backup'); return; }
+  const paket = {
+    app: 'kelola-uang',
+    versi: 1,
+    tanggal: new Date().toISOString(),
+    transaksi: data.transaksi,
+    anggaran: data.anggaran,
+    tujuan: data.daftarTujuan,
+    aset: data.daftarAset,
+    utang: data.daftarUtang
+  };
+  unduhBerkas(JSON.stringify(paket, null, 2),
+    'kelola-uang-backup-' + new Date().toISOString().slice(0, 10) + '.json',
+    'application/json');
+  toast('Backup JSON diunduh');
+}
+
+interface PaketBackup {
+  app?: unknown; transaksi?: unknown; anggaran?: unknown;
+  tujuan?: unknown; aset?: unknown; utang?: unknown;
+}
+
+/* Impor JSON: validasi ketat, ganti seluruh data, lalu simpan ulang. */
+function imporJSON(file: File): void {
+  const baca = new FileReader();
+  baca.onload = function () {
+    try {
+      const p = JSON.parse(String(baca.result)) as PaketBackup;
+      if (!p || p.app !== 'kelola-uang' || !Array.isArray(p.transaksi)) throw new Error('format');
+
+      const bersih: Transaksi[] = [];
+      (p.transaksi as unknown[]).forEach(function (r) {
+        const x = (r || {}) as Partial<Transaksi>;
+        const jenis = x.jenis === 'masuk' || x.jenis === 'keluar' || x.jenis === 'transfer' ? x.jenis : null;
+        const jumlah = Number(x.jumlah);
+        const tanggal = typeof x.tanggal === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.tanggal) ? x.tanggal : null;
+        if (!jenis || !tanggal || !(jumlah > 0)) throw new Error('baris tidak valid');
+        const isi: Transaksi = {
+          id: typeof x.id === 'string' && x.id ? x.id : uid(),
+          tanggal: tanggal,
+          jenis: jenis,
+          jumlah: Math.round(jumlah),
+          keterangan: String(x.keterangan || '').slice(0, 80) || 'Tanpa keterangan',
+          kategori: String(x.kategori || '').slice(0, 40) || (jenis === 'transfer' ? 'Transfer' : 'Lainnya')
+        };
+        if (jenis === 'transfer') {
+          isi.dari = DAFTAR_AKUN.indexOf((x.dari || 'Tunai') as 'Tunai') !== -1 ? (x.dari as 'Tunai') : 'Tunai';
+          isi.ke = DAFTAR_AKUN.indexOf((x.ke || 'Bank') as 'Tunai') !== -1 ? (x.ke as 'Tunai') : 'Bank';
+        } else {
+          isi.akun = DAFTAR_AKUN.indexOf((x.akun || 'Tunai') as 'Tunai') !== -1 ? (x.akun as 'Tunai') : 'Tunai';
+        }
+        bersih.push(isi);
+      });
+
+      const anggaran: Anggaran = {};
+      if (p.anggaran && typeof p.anggaran === 'object') {
+        Object.keys(p.anggaran as Record<string, unknown>).forEach(function (k) {
+          const n = Number((p.anggaran as Record<string, unknown>)[k]);
+          if (n > 0) anggaran[k] = Math.round(n);
+        });
+      }
+      const daftar = function (v: unknown): Record<string, unknown>[] {
+        return Array.isArray(v) ? v.filter(function (x) { return !!x && typeof x === 'object'; }) as Record<string, unknown>[] : [];
+      };
+      const tujuan: Tujuan[] = daftar(p.tujuan).map(function (x) {
+        return { id: String(x.id || uid()), nama: String(x.nama || 'Tanpa nama').slice(0, 40), target: Math.max(0, Math.round(Number(x.target) || 0)), terkumpul: Math.max(0, Math.round(Number(x.terkumpul) || 0)), tenggat: /^\d{4}-\d{2}-\d{2}$/.test(String(x.tenggat || '')) ? String(x.tenggat) : '' };
+      });
+      const aset: Aset[] = daftar(p.aset).map(function (x) {
+        return { id: String(x.id || uid()), nama: String(x.nama || 'Tanpa nama').slice(0, 40), jenis: String(x.jenis || 'Lainnya'), nilai: Math.max(0, Math.round(Number(x.nilai) || 0)) };
+      });
+      const utang: Utang[] = daftar(p.utang).map(function (x) {
+        return { id: String(x.id || uid()), nama: String(x.nama || 'Tanpa nama').slice(0, 40), sisa: Math.max(0, Math.round(Number(x.sisa) || 0)), cicilan: Math.max(0, Math.round(Number(x.cicilan) || 0)) };
+      });
+
+      data.transaksi = bersih;
+      data.anggaran = anggaran;
+      data.daftarTujuan = tujuan;
+      data.daftarAset = aset;
+      data.daftarUtang = utang;
+      simpanTransaksi();
+      simpanAnggaran(anggaran);
+      tulisDaftar(KUNCI_TUJUAN, tujuan);
+      tulisDaftar(KUNCI_ASET, aset);
+      tulisDaftar(KUNCI_UTANG, utang);
+      data.barisTampil = BATAS_BARIS;
+      render();
+      toast('Data dipulihkan: ' + bersih.length + ' catatan');
+    } catch {
+      toast('Berkas JSON tidak dikenali. Gunakan berkas hasil Backup JSON.');
+    }
+  };
+  baca.readAsText(file);
 }
 
 /* ---------- Validasi global: sinkron aria-invalid ---------- */
@@ -345,6 +480,7 @@ function bindValidasiGlobal(): void {
   dengar(document, 'input', function (e) {
     const el = e.target as HTMLInputElement;
     if (el.id === 'f-jumlah') el.setCustomValidity('');
+    if (el.id === 'f-ke' || el.id === 'f-dari') el.setCustomValidity('');
     if (el.hasAttribute && el.hasAttribute('aria-invalid')) syncAria(el);
   });
   dengar(document, 'invalid', function (e) { syncAria(e.target as HTMLElement); }, true);
@@ -368,6 +504,33 @@ function bindFilter(): void {
 
   bindCsv();
 
+  /* Filter bulan Ringkasan berbagi nilai dengan filter Transaksi. */
+  dengar($<HTMLSelectElement>('ring-bulan'), 'change', function () {
+    $<HTMLSelectElement>('filter-bulan').value = $<HTMLSelectElement>('ring-bulan').value;
+    data.barisTampil = BATAS_BARIS;
+    render();
+  });
+
+  /* Tombol cepat di dalam empty state. */
+  dengar($('btn-kosong-catat'), 'click', function () { bukaForm(null); });
+  dengar($('btn-kosong-contoh'), 'click', function () {
+    isiContoh();
+    render();
+    toast('Contoh data dimuat');
+  });
+  dengar($('btn-kat-catat'), 'click', function () { bukaForm(null); });
+  dengar($('btn-tujuan-kosong'), 'click', function () { bukaDialogTujuan(null); });
+
+  /* Backup & impor JSON. */
+  dengar($('btn-backup'), 'click', backupJSON);
+  dengar($('btn-impor'), 'click', function () { $<HTMLInputElement>('impor-json').click(); });
+  dengar($<HTMLInputElement>('impor-json'), 'change', function () {
+    const el = $<HTMLInputElement>('impor-json');
+    const file = el.files && el.files[0];
+    if (file) imporJSON(file);
+    el.value = '';
+  });
+
   dengar($<HTMLFormElement>('form-filter'), 'submit', function (e) {
     e.preventDefault();
     if (timerCari) clearTimeout(timerCari);
@@ -375,6 +538,7 @@ function bindFilter(): void {
     render();
   });
   dengar($<HTMLSelectElement>('filter-bulan'), 'change', function () {
+    $<HTMLSelectElement>('ring-bulan').value = $<HTMLSelectElement>('filter-bulan').value;
     data.barisTampil = BATAS_BARIS;
     render();
   });

@@ -124,3 +124,19 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   navigasi bergeser, View Transitions bila tersedia. Semua berhenti saat prefers-reduced-motion.
 - Halaman depan, aplikasi, 404, privasi, syarat, ikon, dan gambar berbagi memakai palet yang sama.
 
+## Revisi: navigasi, sumber dana, dan empty state (Des 2026)
+- Navigasi mengambang dikunci `position: fixed` di bawah layar (`z-index: 50`), tautan `white-space: nowrap`
+  agar ikon+teks Pill aktif tidak terpotong, dan indikator dipindah ke dalam `<li>` agar HTML valid.
+  Layout utama memakai padding bawah 7rem (pb-28) + footer 8/8.5rem, jadi bilah tidak menimpa konten.
+- Ringkasan punya filter Periode bulan sendiri (`#ring-bulan`) yang berbagi nilai dengan filter Transaksi.
+- Grafik Aliran Saldo saat kosong menampilkan kerangka SVG tipis (grid + garis putus-putus + titik redup)
+  dan dua tombol cepat: Catat Transaksi Pertama / Muat contoh data.
+- Kesehatan Finansial menampilkan "Data belum lengkap" dan skor `—` bila belum ada catatan pengeluaran
+  maupun anggaran; skor tidak lagi tampak tinggi dari data kosong.
+- Transaksi punya atribut `akun` (Tunai / Bank / E-Wallet) dan jenis `transfer` (`dari` → `ke`) yang
+  tidak menggerakkan saldo, tren, grafik, maupun skor. Kolom Akun ditambahkan di tabel & CSV.
+- Filter Transaksi menyediakan Backup JSON (satu paket transaksi, anggaran, tujuan, aset, utang) dan Impor JSON
+  dengan validasi ketat; data lama dinormalkan otomatis (akun default Tunai, transfer default Tunai → Bank).
+- Empty state Anggaran & Tujuan: ikon garis sederhana + pesan + CTA langsung (Atur Anggaran / Catat Pengeluaran,
+  Buat Tujuan Pertama), ruang vertikal seimbang mobile–desktop.
+

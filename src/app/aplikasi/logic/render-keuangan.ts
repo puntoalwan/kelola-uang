@@ -181,8 +181,25 @@ function hitungKesehatan(): {
 
 export function renderKesehatan(): void {
   const h = hitungKesehatan();
+  const adaKeluar = data.transaksi.some(function (t) { return t.jenis === 'keluar'; });
+  const adaAnggaran = Object.keys(data.anggaran).some(function (k) { return data.anggaran[k] > 0; });
+  const belumLengkap = !adaKeluar && !adaAnggaran;
+
+  if (belumLengkap) {
+    /* Tanpa pengeluaran dan anggaran, skor tinggi akan menyesatkan. */
+    $('sehat-skor').textContent = '—';
+    $('sehat-bar').style.setProperty('--w', '0%');
+    $('sehat-label').textContent = 'Data belum lengkap';
+    $('sehat-ket').textContent = 'Skor butuh catatan pengeluaran dan anggaran per kategori. Keduanya belum ada.';
+    $('sehat-rincian').innerHTML = '';
+    const p = document.querySelector('.sehat-saran');
+    if (p) p.textContent = 'Mulai dari yang kecil: catat pengeluaran hari ini, lalu atur anggaran di tab Anggaran. Skornya akan terisi sendiri begitu keduanya ada.';
+    return;
+  }
+
   $('sehat-skor').textContent = String(h.skor);
   $('sehat-bar').style.setProperty('--w', h.skor + '%');
+  $('sehat-ket').textContent = 'Dihitung dari catatan Anda sendiri: dana darurat, cicilan, sisa uang, dan disiplin anggaran.';
   const label = h.skor >= 80 ? 'Sehat' : h.skor >= 60 ? 'Cukup sehat' : h.skor >= 40 ? 'Perlu perhatian' : 'Rapuh';
   $('sehat-label').textContent = label + ' · ' + h.skor + ' dari 100';
 

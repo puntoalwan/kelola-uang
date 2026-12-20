@@ -27,6 +27,13 @@ export default function Aplikasi() {
 
       <main id="konten-utama" className="wrap">
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
+          <div className="ring-filter">
+            <label htmlFor="ring-bulan">Periode</label>
+            <select id="ring-bulan" name="ring-bulan" defaultValue="semua">
+              <option value="semua">Semua bulan</option>
+            </select>
+          </div>
+
           <section className="hero" aria-labelledby="hero-judul">
             <div className="hero-kiri">
               <p className="hero-salam" id="hero-salam">Selamat siang</p>
@@ -67,7 +74,13 @@ export default function Aplikasi() {
               <h2 id="grafik-judul">Aliran Saldo</h2>
               <p className="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
               <div className="grafik-wrap" id="grafik-body"></div>
-              <p id="grafik-kosong" className="muted" hidden>Belum cukup data untuk menggambar grafik pada periode ini. Catat beberapa hari lagi.</p>
+              <div id="grafik-kosong" className="grafik-kosong" hidden>
+                <p id="grafik-kosong-teks" className="muted">Belum cukup data untuk menggambar grafik pada periode ini.</p>
+                <div className="empty-aksi-row">
+                  <button type="button" id="btn-kosong-catat" className="btn-stamp">Catat Transaksi Pertama</button>
+                  <button type="button" id="btn-kosong-contoh" className="btn-line">Muat contoh data</button>
+                </div>
+              </div>
             </section>
 
             <section className="panel" aria-labelledby="tren-judul">
@@ -117,6 +130,7 @@ export default function Aplikasi() {
                     <option value="semua">Semua jenis</option>
                     <option value="masuk">Pemasukan</option>
                     <option value="keluar">Pengeluaran</option>
+                    <option value="transfer">Transfer</option>
                   </select>
                 </div>
                 <div className="field" style={{ flex: '2 1 14rem' }}>
@@ -125,6 +139,9 @@ export default function Aplikasi() {
                 </div>
                 <button type="submit">Terapkan</button>
                 <button type="button" id="btn-csv">Unduh CSV</button>
+                <button type="button" id="btn-backup">Backup JSON</button>
+                <button type="button" id="btn-impor">Impor JSON</button>
+                <input type="file" id="impor-json" accept=".json,application/json" hidden aria-hidden="true" tabIndex={-1} />
               </form>
             </search>
 
@@ -136,6 +153,7 @@ export default function Aplikasi() {
                     <th scope="col">Keterangan</th>
                     <th scope="col">Tanggal</th>
                     <th scope="col">Kategori</th>
+                    <th scope="col">Akun</th>
                     <th scope="col">Jenis</th>
                     <th scope="col">Jumlah</th>
                     <th scope="col">Aksi</th>
@@ -157,7 +175,17 @@ export default function Aplikasi() {
             <h2 id="kategori-judul">Ke Mana Uang Pergi</h2>
             <p className="muted">Pengeluaran bulan terpilih, dari yang terbesar.</p>
             <ul className="cat-list" id="daftar-kategori"></ul>
-            <p id="kategori-kosong" className="muted" hidden>Belum ada pengeluaran bulan ini. Dompet sedang beristirahat.</p>
+            <div id="kategori-kosong" className="empty-state" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3a9 9 0 1 0 9 9h-9V3Z" />
+                <path d="M14 3v7h7a7 7 0 0 0-7-7Z" />
+              </svg>
+              <p>Belum ada pengeluaran bulan ini. Begitu ada catatan, kategori terbesar langsung tampil di sini.</p>
+              <div className="empty-aksi-row">
+                <button type="button" id="btn-kat-anggaran" className="btn-stamp">Atur Anggaran</button>
+                <button type="button" id="btn-kat-catat" className="btn-line">Catat Pengeluaran</button>
+              </div>
+            </div>
             <button type="button" id="btn-anggaran" className="btn-kecil">Atur anggaran per kategori</button>
           </section>
         </div>
@@ -172,7 +200,17 @@ export default function Aplikasi() {
               <button type="button" id="btn-tujuan-baru" className="btn-stamp">+ Tujuan Baru</button>
             </div>
             <ul className="tujuan-list" id="daftar-tujuan"></ul>
-            <p id="tujuan-kosong" className="empty-state" hidden>Belum ada tujuan. Mulai dari dana darurat: enam kali pengeluaran bulanan Anda.</p>
+            <div id="tujuan-kosong" className="empty-state" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+              </svg>
+              <p>Belum ada tujuan. Mulai dari dana darurat: enam kali pengeluaran bulanan Anda.</p>
+              <div className="empty-aksi-row">
+                <button type="button" id="btn-tujuan-kosong" className="btn-stamp">Buat Tujuan Pertama</button>
+              </div>
+            </div>
           </section>
         </div>
 
@@ -221,7 +259,7 @@ export default function Aplikasi() {
 
       <nav className="nav-main" aria-label="Navigasi utama">
         <ul>
-          <span className="nav-indikator" aria-hidden="true"></span>
+          <li aria-hidden="true"><span className="nav-indikator"></span></li>
           <li><a href="#ringkasan" aria-current="page">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
             <span>Ringkasan</span>
@@ -263,6 +301,7 @@ export default function Aplikasi() {
             <div className="type-choice">
               <label><input type="radio" name="jenis" value="keluar" defaultChecked /> Pengeluaran</label>
               <label><input type="radio" name="jenis" value="masuk" /> Pemasukan</label>
+              <label><input type="radio" name="jenis" value="transfer" /> Transfer</label>
             </div>
           </fieldset>
 
@@ -282,7 +321,7 @@ export default function Aplikasi() {
           </div>
 
           <div className="form-grid">
-            <div className="field">
+            <div className="field" id="field-kategori">
               <label htmlFor="f-kategori">Kategori</label>
               <input type="text" id="f-kategori" name="kategori" list="opsi-kategori" maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="pilih atau tulis sendiri" />
               <datalist id="opsi-kategori"></datalist>
@@ -291,6 +330,34 @@ export default function Aplikasi() {
               <label htmlFor="f-tanggal">Tanggal</label>
               <input type="date" id="f-tanggal" name="tanggal" data-error="f-tanggal-error" required />
               <div id="f-tanggal-error" className="error-msg">Pilih tanggal transaksi.</div>
+            </div>
+          </div>
+
+          <div className="field" id="field-akun">
+            <label htmlFor="f-akun">Sumber dana / Akun</label>
+            <select id="f-akun" name="akun" defaultValue="Tunai">
+              <option value="Tunai">Tunai</option>
+              <option value="Bank">Bank</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+
+          <div className="form-grid" id="field-transfer" hidden>
+            <div className="field">
+              <label htmlFor="f-dari">Dari akun</label>
+              <select id="f-dari" name="dari" defaultValue="Tunai">
+                <option value="Tunai">Tunai</option>
+                <option value="Bank">Bank</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-ke">Ke akun</label>
+              <select id="f-ke" name="ke" defaultValue="Bank">
+                <option value="Tunai">Tunai</option>
+                <option value="Bank">Bank</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
             </div>
           </div>
 

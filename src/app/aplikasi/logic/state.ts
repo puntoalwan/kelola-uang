@@ -23,18 +23,19 @@ export const data = {
 export const BATAS_BARIS = 25;
 
 /* ---------- Transaksi ---------- */
-function seedContoh(): void {
+export function isiContoh(): void {
   const hari = function (mundur: number) {
     const d = new Date(); d.setDate(d.getDate() - mundur);
     return d.toISOString().slice(0, 10);
   };
   data.transaksi = [
-    { id: uid(), tanggal: hari(0),  jenis: 'masuk',  jumlah: 4500000, keterangan: 'Gaji bulanan',           kategori: 'Gaji' },
-    { id: uid(), tanggal: hari(1),  jenis: 'keluar', jumlah: 350000,  keterangan: 'Belanja mingguan',       kategori: 'Belanja' },
-    { id: uid(), tanggal: hari(2),  jenis: 'keluar', jumlah: 60000,   keterangan: 'Kopi sore',              kategori: 'Makanan & Minuman' },
-    { id: uid(), tanggal: hari(4),  jenis: 'keluar', jumlah: 250000,  keterangan: 'Isi listrik',            kategori: 'Tagihan & Utilitas' },
-    { id: uid(), tanggal: hari(6),  jenis: 'masuk',  jumlah: 500000,  keterangan: 'Jualan kue ulang tahun', kategori: 'Usaha' },
-    { id: uid(), tanggal: hari(9),  jenis: 'keluar', jumlah: 120000,  keterangan: 'Nonton bareng keluarga', kategori: 'Hiburan' }
+    { id: uid(), tanggal: hari(0),  jenis: 'masuk',    jumlah: 4500000, keterangan: 'Gaji bulanan',           kategori: 'Gaji',   akun: 'Bank' },
+    { id: uid(), tanggal: hari(1),  jenis: 'keluar',   jumlah: 350000,  keterangan: 'Belanja mingguan',       kategori: 'Belanja', akun: 'E-Wallet' },
+    { id: uid(), tanggal: hari(2),  jenis: 'keluar',   jumlah: 60000,   keterangan: 'Kopi sore',              kategori: 'Makanan & Minuman', akun: 'Tunai' },
+    { id: uid(), tanggal: hari(3),  jenis: 'transfer', jumlah: 500000,  keterangan: 'Isi dompet tunai',       kategori: 'Transfer', dari: 'Bank', ke: 'Tunai' },
+    { id: uid(), tanggal: hari(4),  jenis: 'keluar',   jumlah: 250000,  keterangan: 'Isi listrik',            kategori: 'Tagihan & Utilitas', akun: 'Bank' },
+    { id: uid(), tanggal: hari(6),  jenis: 'masuk',    jumlah: 500000,  keterangan: 'Jualan kue ulang tahun', kategori: 'Usaha',  akun: 'Tunai' },
+    { id: uid(), tanggal: hari(9),  jenis: 'keluar',   jumlah: 120000,  keterangan: 'Nonton bareng keluarga', kategori: 'Hiburan', akun: 'E-Wallet' }
   ];
   simpanTransaksi();
 }
@@ -43,10 +44,21 @@ export function load(): void {
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { data.transaksi = JSON.parse(raw) || []; return; }
+    if (raw) {
+      const list = JSON.parse(raw);
+      data.transaksi = Array.isArray(list) ? list : [];
+    }
   } catch { /* storage tidak tersedia */ }
-  data.transaksi = [];
-  if (!raw) seedContoh();
+  if (!raw) isiContoh();
+  /* Normalkan data lama: akun wajib ada, transfer wajib punya asal-tujuan. */
+  data.transaksi.forEach(function (t: Transaksi) {
+    if (t.jenis === 'transfer') {
+      if (!t.dari) t.dari = 'Tunai';
+      if (!t.ke) t.ke = 'Bank';
+    } else if (!t.akun) {
+      t.akun = 'Tunai';
+    }
+  });
 }
 
 export function simpanTransaksi(): boolean {
