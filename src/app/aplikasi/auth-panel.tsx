@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent, TouchEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { tandaiResetSandi } from '@/lib/auth-flow';
@@ -59,10 +59,75 @@ export default function AuthPanel({ onSelesai }: Props) {
   const [sandiReset, setSandiReset] = useState('');
   const [sandiResetUlang, setSandiResetUlang] = useState('');
 
-  function pindah(t: Tahap): void {
+  const [arah, setArah] = useState<'kanan' | 'kiri'>('kanan');
+  const [tinggi, setTinggi] = useState<number | null>(null);
+  const isiRef = useRef<HTMLDivElement | null>(null);
+  const tabRef = useRef<Record<'masuk' | 'daftar', HTMLButtonElement | null>>({
+    masuk: null,
+    daftar: null,
+  });
+  const sentuhRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Tinggi kartu mengikuti konten yang aktif supaya perpindahan tab terasa mengalir.
+  useEffect(function () {
+    const el = isiRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(function () {
+      setTinggi(el.offsetHeight + 12);
+    });
+    ro.observe(el);
+    return function () {
+      ro.disconnect();
+    };
+  }, [tahap]);
+
+  function pindah(t: Tahap, arahBaru?: 'kanan' | 'kiri'): void {
+    if (arahBaru) setArah(arahBaru);
     setTahap(t);
     setError('');
     setInfo('');
+  }
+
+  function pilihUtama(t: 'masuk' | 'daftar'): void {
+    if (t === tahap) return;
+    const urutan: Record<'masuk' | 'daftar', number> = { masuk: 0, daftar: 1 };
+    const sekarang = tahap === 'daftar' ? 1 : 0;
+    pindah(t, urutan[t] >= sekarang ? 'kanan' : 'kiri');
+  }
+
+  function tombolTab(e: KeyboardEvent<HTMLDivElement>): void {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (tahap !== 'masuk' && tahap !== 'daftar') return;
+    e.preventDefault();
+    const tujuan = tahap === 'masuk' ? 'daftar' : 'masuk';
+    pilihUtama(tujuan);
+    tabRef.current[tujuan]?.focus();
+  }
+
+  function mulaiSentuh(e: TouchEvent<HTMLDivElement>): void {
+    if (tahap !== 'masuk' && tahap !== 'daftar') {
+      sentuhRef.current = null;
+      return;
+    }
+    const sasaran = e.target as HTMLElement | null;
+    if (sasaran && sasaran.closest('input, textarea, select, button, a')) {
+      sentuhRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    sentuhRef.current = { x: t.clientX, y: t.clientY };
+  }
+
+  function akhirSentuh(e: TouchEvent<HTMLDivElement>): void {
+    const awal = sentuhRef.current;
+    sentuhRef.current = null;
+    if (!awal || (tahap !== 'masuk' && tahap !== 'daftar')) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - awal.x;
+    const dy = t.clientY - awal.y;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const tujuan = dx < 0 ? 'daftar' : 'masuk';
+    pilihUtama(tujuan);
   }
 
   async function masuk(e: FormEvent<HTMLFormElement>): Promise<void> {
@@ -220,6 +285,65 @@ export default function AuthPanel({ onSelesai }: Props) {
     <main id="konten-utama" className="wrap auth-wrap">
       <section className="auth-kartu" aria-labelledby="auth-judul">
         <p className="auth-label">Akun Kelola Uang</p>
+
+        {(tahap === 'masuk' || tahap === 'daftar') && (
+          <div
+            className="auth-tabs"
+            role="tablist"
+            aria-label="Masuk atau daftar akun"
+            onKeyDown={tombolTab}
+          >
+            <span className="auth-tabs-thumb" data-aktif={tahap} aria-hidden="true" />
+            <button
+              ref={(el) => {
+                tabRef.current.masuk = el;
+              }}
+              type="button"
+              role="tab"
+              id="tab-masuk"
+              className="auth-tab"
+              aria-selected={tahap === 'masuk'}
+              aria-controls="auth-panel"
+              tabIndex={tahap === 'masuk' ? 0 : -1}
+              onClick={() => pilihUtama('masuk')}
+            >
+              Masuk
+            </button>
+            <button
+              ref={(el) => {
+                tabRef.current.daftar = el;
+              }}
+              type="button"
+              role="tab"
+              id="tab-daftar"
+              className="auth-tab"
+              aria-selected={tahap === 'daftar'}
+              aria-controls="auth-panel"
+              tabIndex={tahap === 'daftar' ? 0 : -1}
+              onClick={() => pilihUtama('daftar')}
+            >
+              Daftar
+            </button>
+          </div>
+        )}
+
+        <div
+          className="auth-isi"
+          style={tinggi !== null ? { blockSize: tinggi + 'px' } : undefined}
+          onTouchStart={mulaiSentuh}
+          onTouchEnd={akhirSentuh}
+        >
+          <div
+            key={tahap}
+            ref={isiRef}
+            id="auth-panel"
+            role="tabpanel"
+            aria-labelledby={
+              tahap === 'masuk' ? 'tab-masuk' : tahap === 'daftar' ? 'tab-daftar' : 'auth-judul'
+            }
+            className="auth-layar"
+            data-arah={arah}
+          >
         <h2 id="auth-judul" className="auth-judul">
           {tahap === 'masuk' && 'Masuk ke buku Anda'}
           {tahap === 'daftar' && 'Buat akun baru'}
@@ -272,11 +396,8 @@ export default function AuthPanel({ onSelesai }: Props) {
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Memproses…' : 'Masuk'}
             </button>
-            <div className="auth-tautan">
-              <button type="button" className="btn-link" onClick={() => pindah('daftar')}>
-                Daftar akun baru
-              </button>
-              <button type="button" className="btn-link" onClick={() => pindah('lupa')}>
+            <div className="auth-tautan auth-tautan--kanan">
+              <button type="button" className="btn-link" onClick={() => pindah('lupa', 'kanan')}>
                 Lupa password?
               </button>
             </div>
@@ -328,11 +449,6 @@ export default function AuthPanel({ onSelesai }: Props) {
             <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
               {sibuk ? 'Memproses…' : 'Daftar dan kirim OTP'}
             </button>
-            <div className="auth-tautan">
-              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
-                Sudah punya akun? Masuk
-              </button>
-            </div>
           </form>
         )}
 
@@ -361,7 +477,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               <button type="button" className="btn-link" onClick={kirimUlangDaftar} disabled={sibuk}>
                 Kirim ulang kode
               </button>
-              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+              <button type="button" className="btn-link" onClick={() => pindah('masuk', 'kiri')}>
                 Kembali ke masuk
               </button>
             </div>
@@ -387,7 +503,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               {sibuk ? 'Mengirim…' : 'Kirim kode OTP'}
             </button>
             <div className="auth-tautan">
-              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+              <button type="button" className="btn-link" onClick={() => pindah('masuk', 'kiri')}>
                 Kembali ke masuk
               </button>
             </div>
@@ -448,17 +564,19 @@ export default function AuthPanel({ onSelesai }: Props) {
                 className="btn-link"
                 onClick={() => {
                   setEmailLupa(emailReset);
-                  pindah('lupa');
+                  pindah('lupa', 'kiri');
                 }}
               >
                 Kirim ulang kode OTP
               </button>
-              <button type="button" className="btn-link" onClick={() => pindah('masuk')}>
+              <button type="button" className="btn-link" onClick={() => pindah('masuk', 'kiri')}>
                 Kembali ke masuk
               </button>
             </div>
           </form>
         )}
+          </div>
+        </div>
 
         <p className="auth-kaki muted">
           Dengan masuk, Anda menyetujui{' '}

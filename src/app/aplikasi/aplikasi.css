@@ -1265,6 +1265,59 @@
   }
   .auth-kaki a { color: var(--ink); text-underline-offset: 3px; }
 
+  /* ---- Tab Masuk/Daftar: indikator geser + layar yang meluncur ---- */
+  .auth-tabs {
+    position: relative;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding: 3px; margin: 0.15rem 0 1.05rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    isolation: isolate;
+  }
+  .auth-tabs-thumb {
+    position: absolute; z-index: 0;
+    inset-block: 3px; inset-inline-start: 3px;
+    inline-size: calc(50% - 3px);
+    background: var(--ink);
+    border-radius: 2px;
+    pointer-events: none;
+    transition: translate 0.32s var(--ease);
+  }
+  .auth-tabs-thumb[data-aktif="daftar"] { translate: 100% 0; }
+  .auth-tab {
+    position: relative; z-index: 1;
+    justify-content: center;
+    min-block-size: 44px; padding: 0.3rem 0.6rem;
+    border: 0; border-radius: 2px;
+    background: transparent; color: var(--muted);
+    font-size: 0.86rem; font-weight: 600;
+    transition: color 0.2s var(--ease);
+  }
+  .auth-tab:hover { background: transparent; color: var(--ink); }
+  .auth-tab:active { transform: none; translate: none; }
+  .auth-tab[aria-selected="true"],
+  .auth-tab[aria-selected="true"]:hover { color: var(--ground); }
+  .auth-tab:focus-visible { outline-offset: -3px; }
+
+  .auth-isi {
+    margin: -6px; padding: 6px;
+    overflow: clip;
+    transition: block-size 0.32s var(--ease);
+  }
+  .auth-layar { min-inline-size: 0; }
+  .auth-layar[data-arah="kanan"] { animation: authGeserKanan 0.34s var(--ease) both; }
+  .auth-layar[data-arah="kiri"] { animation: authGeserKiri 0.34s var(--ease) both; }
+  @keyframes authGeserKanan {
+    from { opacity: 0; translate: 28px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes authGeserKiri {
+    from { opacity: 0; translate: -28px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .auth-tautan--kanan { justify-content: flex-end; }
+
   @media (max-width: 340px) {
     header.site .site-inner { gap: 0.3rem; }
     header.site h1.brand { font-size: 0.86rem; }

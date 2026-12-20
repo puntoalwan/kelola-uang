@@ -172,4 +172,10 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   baris di layar sempit karena tidak menambah tombol di header.
 - Teks produk, metadata, manifest, Kebijakan Privasi, dan Ketentuan Layanan diperbarui: data kini tersimpan di
   akun (Supabase) dan sinkron antar perangkat; OTP dikirim lewat email (template `{{ .Token }}`).
+- Kartu auth memakai tab tersegmen **Masuk / Daftar** (`.auth-tabs`) di atas judul: indikator `.auth-tabs-thumb`
+  bergeser dengan `translate` 0.32s, layar aktif `.auth-layar` masuk dari kanan/kiri dengan animasi 0.34s
+  sesuai arah, dan tinggi wadah `.auth-isi` diukur lewat `ResizeObserver` + transisi `block-size` agar
+  perpindahan form tidak melonjak. Di layar sentuh, geser horizontal pada isi kartu (≥56 px, di luar input/tombol)
+  mengganti tab. Tab mendukung keyboard panah kiri/kanan dan `role="tab"`/`tabpanel`; animasi ikut berhenti
+  pada `prefers-reduced-motion`.
 
