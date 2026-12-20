@@ -994,8 +994,13 @@
   /* Layar sempit: tiap tab vertikal, ikon di atas label seperti versi mobile sebelumnya. */
   @media (max-width: 560px) {
     .nav-main { padding-inline: 0.5rem; }
-    .nav-main ul { gap: 1px; padding: 3px 3px 5px; }
+    /* Empat tab berbagi lebar sama persis; tombol Catat tetap selebar ikonnya. */
+    .nav-main ul {
+      display: flex; inline-size: 100%; max-inline-size: 100%;
+      gap: 1px; padding: 3px 3px 5px;
+    }
     .nav-main a {
+      flex: 1 1 0; min-inline-size: 0;
       flex-direction: column; gap: 0.12rem;
       padding: 0.4rem 0.2rem; font-size: 0.66rem; line-height: 1.15;
     }
@@ -1003,6 +1008,7 @@
 
     /* Tombol Catat jadi bulat dan menonjol ke atas bilah, seperti versi mobile sebelumnya. */
     .nav-main .nav-catat {
+      flex: 0 0 auto;
       flex-direction: column; gap: 0.1rem;
       padding: 0; min-block-size: 0;
       border: 0; border-radius: 0; background: none; box-shadow: none;
