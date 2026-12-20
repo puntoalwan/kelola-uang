@@ -259,12 +259,12 @@
   }
   .nav-main a {
     position: relative; z-index: 1;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.84rem;
-    min-block-size: 48px; min-inline-size: 48px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.8rem;
+    min-block-size: 44px; min-inline-size: 44px;
     transition: color 0.16s linear;
   }
-  .nav-main a svg { inline-size: 17px; block-size: 17px; fill: currentColor; flex: none; }
+  .nav-main a svg { inline-size: 16px; block-size: 16px; fill: currentColor; flex: none; }
   .nav-main a[aria-current] { color: var(--tanda-ink); }
   @media (min-width: 720px) {
     .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
@@ -274,7 +274,7 @@
       box-shadow: 0 10px 30px -18px var(--shade-40);
     }
     .nav-main li.nav-indikator { inset-block: 4px; }
-    .nav-main a { padding: 0.55rem 0.95rem; border-radius: 2px; }
+    .nav-main a { padding: 0.45rem 0.8rem; border-radius: 2px; }
     .nav-main a.nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
     .nav-main a.nav-cta:hover { background: var(--accent-bright); }
   }

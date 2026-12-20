@@ -1,8 +1,8 @@
 "use client";
 
 /*
- * From Uiverse.io by JustCode14 - https://uiverse.io/JustCode14/red-dingo-61
- * MIT License, Copyright (c) JustCode14
+ * From Uiverse.io by MRez321 - https://uiverse.io/MRez321/strong-skunk-73
+ * MIT License, Copyright (c) MRez321 (Reza)
  */
 
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 type Tema = "light" | "dark";
 
 const KUNCI_SIMPAN = "kelola-uang-tema";
-const WARNA_TEMA: Record<Tema, string> = { light: "#F8F9FF", dark: "#111318" };
+const WARNA_TEMA: Record<Tema, string> = { light: "#FBFBF8", dark: "#0A0A0A" };
 
 function bacaTema(): Tema {
   const atribut = document.documentElement.dataset.theme;
@@ -65,27 +65,33 @@ export default function ThemeToggle() {
         : "Ganti mode terang atau gelap";
 
   return (
-    <label className="tema-sakelar" title={label}>
+    <span className="sakelar-tema">
       <input
         type="checkbox"
+        id="sakelar-tema"
         role="switch"
-        className="tema-sakelar__input"
+        className="sakelar-tema__input"
         checked={tema === "dark"}
         onChange={gantiTema}
         aria-label={label}
       />
-      <span className="tema-sakelar__slider">
-        <span className="tema-sakelar__bintang tema-sakelar__bintang--1" aria-hidden="true" />
-        <span className="tema-sakelar__bintang tema-sakelar__bintang--2" aria-hidden="true" />
-        <span className="tema-sakelar__bintang tema-sakelar__bintang--3" aria-hidden="true" />
-        <svg viewBox="0 0 16 16" className="tema-sakelar__awan" aria-hidden="true" focusable="false">
-          <path
-            transform="matrix(.77976 0 0 .78395-299.99-418.63)"
-            fill="#fff"
-            d="m391.84 540.91c-.421-.329-.949-.524-1.523-.524-1.351 0-2.451 1.084-2.485 2.435-1.395.526-2.388 1.88-2.388 3.466 0 1.874 1.385 3.423 3.182 3.667v.034h12.73v-.006c1.775-.104 3.182-1.584 3.182-3.395 0-1.747-1.309-3.186-2.994-3.379.007-.106.011-.214.011-.322 0-2.707-2.271-4.901-5.072-4.901-2.073 0-3.856 1.202-4.643 2.925"
-          />
-        </svg>
-      </span>
-    </label>
+      <label htmlFor="sakelar-tema" className="sakelar-tema__label" title={label}>
+        <span className="sakelar-tema__tombol" aria-hidden="true" />
+        <span className="sakelar-tema__ikon sakelar-tema__ikon--bulan" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+            <path
+              fillRule="evenodd"
+              d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </span>
+        <span className="sakelar-tema__ikon sakelar-tema__ikon--matahari" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+            <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z" />
+          </svg>
+        </span>
+      </label>
+    </span>
   );
 }

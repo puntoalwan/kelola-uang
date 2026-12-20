@@ -941,10 +941,11 @@
     pointer-events: auto;
     position: relative;
     list-style: none; margin: 0;
-    padding: 4px;
+    padding: 3px;
     display: grid;
     grid-template-columns: repeat(2, auto) auto repeat(2, auto);
-    align-items: center; gap: 2px;
+    align-items: center; gap: 1px;
+    inline-size: fit-content;
     max-inline-size: 100%;
     background: var(--card);
     border: 1px solid var(--line-strong);
@@ -954,14 +955,14 @@
   .nav-main li { display: contents; }
   .nav-main a {
     position: relative;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-    min-block-size: 44px;
-    padding: 0.5rem 0.7rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.34rem;
+    min-block-size: 38px;
+    padding: 0.38rem 0.56rem;
     border-radius: 2px;
-    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.8rem;
+    text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.76rem;
     white-space: nowrap;
   }
-  .nav-main a svg { inline-size: 17px; block-size: 17px; fill: currentColor; flex: none; }
+  .nav-main a svg { inline-size: 16px; block-size: 16px; fill: currentColor; flex: none; }
   /* Tab aktif: latar tinta langsung pada tautannya sendiri, jadi label selalu
      punya kontras tinggi tanpa perlu penanda yang bergeser. */
   .nav-main a[aria-current="page"] { background: var(--ink); color: var(--ground); }
@@ -971,11 +972,11 @@
   /* Tombol tengah "Catat": satu-satunya pintu tambah transaksi. */
   .nav-main .nav-catat {
     position: relative; z-index: 2;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-    margin: 0; padding: 0.55rem 0.9rem; min-block-size: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.34rem;
+    margin: 0; padding: 0.4rem 0.7rem; min-block-size: 38px;
     border: 1px solid var(--ink); border-radius: 3px;
     background: var(--accent); color: var(--accent-ink);
-    font-family: var(--f-text); font-size: 0.8rem; font-weight: 700;
+    font-family: var(--f-text); font-size: 0.76rem; font-weight: 700;
     white-space: nowrap;
     box-shadow: none;
     translate: 0 0;
@@ -985,7 +986,7 @@
   .nav-main .nav-catat:active { translate: 0 1px; }
   .nav-catat-ikon { display: grid; place-items: center; }
   .nav-catat-ikon svg {
-    inline-size: 18px; block-size: 18px;
+    inline-size: 16px; block-size: 16px;
     fill: none; stroke: currentColor; stroke-width: 2.4;
     stroke-linecap: round;
   }
@@ -1047,7 +1048,13 @@
   }
   .footer-inner a:hover { text-decoration-color: var(--ink); }
 
-  /* ---- Motion: tanpa animasi masuk agar perpindahan tab tidak berkedip ---- */
+  /* ---- Motion: panel masuk halus saat tab diganti ---- */
+  @keyframes lihat-masuk {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .lihat--masuk { animation: lihat-masuk 0.26s var(--ease) both; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;

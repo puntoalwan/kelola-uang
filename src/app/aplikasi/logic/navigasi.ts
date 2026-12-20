@@ -27,6 +27,14 @@ function tampilkan(nama: string, fokus: boolean): void {
     else a.removeAttribute('aria-current');
   });
   renderTampilan(nama);
+  /* Animasi masuk hanya saat tab benar-benar diganti, bukan pada muat pertama:
+     kelas dilepas lalu dipasang lagi agar animasi ikut berjalan ulang. */
+  const panelAktif = document.getElementById('lihat-' + nama);
+  if (fokus && panelAktif) {
+    panelAktif.classList.remove('lihat--masuk');
+    void panelAktif.offsetWidth;
+    panelAktif.classList.add('lihat--masuk');
+  }
   if (fokus) {
     const panel = document.getElementById('lihat-' + nama);
     const judul = panel && panel.querySelector<HTMLElement>('h2');
