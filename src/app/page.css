@@ -1,26 +1,39 @@
-/* Hallmark · checked: 2026-12-20 · genre: editorial · theme: Bersih · states: 8 · contrast: pass · v2.0.0 */
+/* Hallmark · checked: 2026-12-21 · genre: editorial · theme: Material You · states: 8 · contrast: pass · v2.1.0 */
   :root {
     color-scheme: light dark;
-    --ground: light-dark(#FBFBF8, #0A0A0A);
-    --bg-soft: light-dark(#F1F1EA, #171715);
-    --card: light-dark(#FFFFFF, #121211);
-    --ink: light-dark(#0C0C0B, #F5F5EF);
-    --muted: light-dark(#6B6B63, #9A9A90);
-    --line: light-dark(#E3E3DA, #262624);
-    --line-strong: light-dark(#C7C7BC, #3C3C39);
-    --accent: light-dark(#C9F24D, #D0F45E);
-    --accent-bright: light-dark(#D8FA6E, #DFFF80);
-    --accent-ink: light-dark(#0C0C0B, #0A0A0A);
-    --red: light-dark(#B8391F, #FF7A5E);
-    --focus: light-dark(#0C0C0B, #D0F45E);
-    --tanda-bg: light-dark(#0C0C0B, #D0F45E);
-    --tanda-ink: light-dark(#C9F24D, #0A0A0A);
+    --ground: light-dark(#FFFBFE, #141218);
+    --bg-soft: light-dark(#F7F2FA, #211F26);
+    --card: light-dark(#F3EDF7, #2B2930);
+    --card-tall: light-dark(#ECE6F0, #36343B);
+    --ink: light-dark(#1C1B1F, #E6E0E9);
+    --muted: light-dark(#49454F, #CAC4D0);
+    --line: light-dark(#CAC4D0, #49454F);
+    --line-strong: light-dark(#79747E, #938F99);
+    --accent: light-dark(#6750A4, #D0BCFF);
+    --accent-bright: light-dark(#7A63B8, #E0CCFF);
+    --accent-soft: light-dark(#E8DEF8, #4A4458);
+    --accent-ink: light-dark(#FFFFFF, #21005D);
+    --on-accent-soft: light-dark(#1D1B20, #E8DEF8);
+    --tertiary: light-dark(#7D5260, #EFB8C8);
+    --red: light-dark(#B3261E, #F2B8B5);
+    --red-soft: light-dark(#F9DEDC, #8C1D18);
+    --ok: light-dark(#386A20, #A6D388);
+    --warn: light-dark(#7D5700, #F5BE48);
+    --focus: light-dark(#4F378B, #D0BCFF);
+    --tanda-bg: light-dark(#6750A4, #D0BCFF);
+    --tanda-ink: light-dark(#FFFFFF, #21005D);
     --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
     --f-disp: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
     --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --r-card: 4px;
-    --r-btn: 3px;
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --r-card: 20px;
+    --r-kecil: 12px;
+    --r-btn: 999px;
+    --r-dialog: 28px;
+    --elev-1: 0 1px 2px rgb(0 0 0 / 0.14), 0 1px 3px 1px rgb(0 0 0 / 0.07);
+    --elev-2: 0 2px 6px rgb(0 0 0 / 0.16), 0 1px 2px rgb(0 0 0 / 0.08);
+    --elev-3: 0 6px 18px -6px rgb(0 0 0 / 0.28), 0 2px 6px rgb(0 0 0 / 0.1);
+    --state-hover: color-mix(in srgb, var(--ink) 8%, transparent);
+    --ease: cubic-bezier(0.2, 0, 0, 1);
   }
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"] { color-scheme: dark; }
@@ -38,14 +51,14 @@
     color: var(--ink);
     min-height: 100dvh;
   }
-  ::selection { background: var(--accent); color: var(--accent-ink); }
+  ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
   :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
+    outline: 3px solid var(--focus); outline-offset: 2px;
   }
   .skip-link {
     position: fixed; inset-inline-start: 1rem; inset-block-start: 0; z-index: 100;
-    background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
-    border-radius: 0 0 3px 3px; text-decoration: none; font-weight: 600;
+    background: var(--accent); color: var(--accent-ink); padding: 0.6rem 1rem;
+    border-radius: 0 0 var(--r-kecil) var(--r-kecil); text-decoration: none; font-weight: 600;
     clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap;
   }
   .skip-link:focus-visible { clip-path: none; inline-size: auto; block-size: auto; overflow: visible; }
@@ -67,31 +80,32 @@
   }
   .brand .coin {
     inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center;
-    border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink);
+    border-radius: 50%; background: var(--tanda-bg); color: var(--tanda-ink);
     font-family: var(--f-text); font-size: 0.72rem; font-weight: 600;
   }
   .site-inner .spacer { flex: 1; }
 
   .btn-stamp {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-    min-block-size: 48px; padding: 0.65rem 1.15rem;
+    min-block-size: 48px; padding: 0.65rem 1.3rem;
     font: inherit; font-weight: 700; font-size: 0.92rem; line-height: 1.2;
     text-decoration: none; cursor: pointer;
     background: var(--accent); color: var(--accent-ink);
-    border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--ink));
+    border: 1px solid transparent;
     border-radius: var(--r-btn);
-    transition: background-color 0.16s linear, border-color 0.16s linear, transform 0.12s linear;
+    box-shadow: var(--elev-1);
+    transition: background-color 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.12s var(--ease);
   }
-  .btn-stamp:hover { background: var(--accent-bright); }
-  .btn-stamp:active { transform: translateY(1px); }
+  .btn-stamp:hover { background: var(--accent-bright); box-shadow: var(--elev-2); }
+  .btn-stamp:active { transform: translateY(1px); box-shadow: none; }
   .btn-link {
-    display: inline-flex; align-items: center; min-block-size: 48px;
-    color: var(--ink); font-weight: 600; font-size: 0.92rem;
-    text-underline-offset: 4px; text-decoration-thickness: 1px;
-    text-decoration-color: var(--line-strong);
-    transition: color 0.16s linear;
+    display: inline-flex; align-items: center; min-block-size: 48px; padding-inline: 0.6rem;
+    color: var(--accent); font-weight: 700; font-size: 0.92rem;
+    border-radius: var(--r-btn);
+    text-decoration: none;
+    transition: background-color 0.16s var(--ease);
   }
-  .btn-link:hover { color: var(--muted); text-decoration-color: var(--ink); }
+  .btn-link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -115,7 +129,7 @@
 
   /* ---------- Demo buku tabungan yang berfungsi ---------- */
   .demo {
-    background: var(--card); border: 1px solid var(--line-strong);
+    background: var(--card); border: 0;
     border-radius: var(--r-card); padding: 1.1rem 1.15rem 1.05rem;
   }
   .demo-kepala {
@@ -125,8 +139,8 @@
   .demo-kepala h2 { font-size: 0.95rem; letter-spacing: -0.01em; }
   .demo-tag {
     font-family: var(--f-text); font-size: 0.75rem; font-weight: 600;
-    color: var(--muted);
-    border: 1px solid var(--line-strong); border-radius: 2px; padding: 0.1rem 0.4rem;
+    color: var(--on-accent-soft); background: var(--accent-soft);
+    border: 0; border-radius: 999px; padding: 0.15rem 0.6rem;
     white-space: nowrap;
   }
   .demo-label {
@@ -157,10 +171,10 @@
   .demo-field input, .demo-field select {
     inline-size: 100%; min-block-size: 44px; padding: 0.45rem 0.6rem;
     font: inherit; font-size: 0.88rem; color: var(--ink);
-    background: var(--ground); border: 1px solid var(--muted); border-radius: var(--r-btn);
+    background: var(--ground); border: 1px solid var(--line-strong); border-radius: var(--r-kecil);
   }
   .demo-field input:hover, .demo-field select:hover { border-color: var(--ink); }
-  .demo-field input:focus-visible, .demo-field select:focus-visible { border-color: var(--ink); outline: 2px solid var(--focus); outline-offset: 1px; }
+  .demo-field input:focus-visible, .demo-field select:focus-visible { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 1px; }
   #demo-jumlah { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
   .demo-field [aria-invalid="true"] { border-color: var(--red); }
   .demo-form .btn-stamp { grid-column: 1 / -1; min-block-size: 44px; }
@@ -190,7 +204,7 @@
   section h2 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem); line-height: 1.15; margin-block-end: 0.6rem; }
   .lead { color: var(--muted); font-size: 1.02rem; max-inline-size: 42rem; margin: 0 0 1.6rem; }
 
-  .masalah { border-block: 1px solid var(--line); background: var(--bg-soft); padding: clamp(1.4rem, 4vw, 2.2rem); margin-block-start: 1.5rem; }
+  .masalah { border: 0; border-radius: var(--r-card); background: var(--bg-soft); padding: clamp(1.4rem, 4vw, 2.2rem); margin-block-start: 1.5rem; }
   .masalah h2 { font-size: clamp(2rem, 1.4rem + 1.7vw, 2.75rem); line-height: 1.1; max-inline-size: 40rem; margin-block-end: 0.7rem; }
   .masalah p { margin: 0 0 0.7rem; max-inline-size: 54rem; font-size: clamp(1rem, 0.96rem + 0.3vw, 1.12rem); }
   .masalah .kecil { margin: 0; color: var(--muted); font-size: 0.95rem; }
@@ -221,23 +235,24 @@
   .faq { display: grid; gap: 0.75rem; max-inline-size: 46rem; }
   @media (min-width: 860px) { .faq { grid-template-columns: 1fr 1fr; max-inline-size: none; align-items: start; } }
   details {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+    background: var(--card); border: 0; border-radius: var(--r-card);
     padding: 0.9rem 1rem;
   }
-  details[open] { border-color: var(--line-strong); }
+  details[open] { background: var(--card-tall); }
   details:not([open]) > :not(summary) { display: none; }
   summary { cursor: pointer; font-weight: 600; padding-block: 0.6rem; margin-block: -0.6rem; min-block-size: 44px; }
   details p { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.92rem; }
 
   .cta-akhir {
     display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; justify-content: space-between;
-    background: var(--bg-soft); border: 1px solid var(--line);
+    background: var(--accent-soft); color: var(--on-accent-soft);
+    border: 0; border-radius: 28px;
     min-block-size: 15rem;
     padding: clamp(1.4rem, 4vw, 2.4rem);
   }
   .cta-akhir > div { flex: 1 1 22rem; min-inline-size: 0; }
   .cta-akhir h2 { font-size: clamp(1.35rem, 1.15rem + 1vw, 1.8rem); margin-block-end: 0.35rem; }
-  .cta-akhir p { margin: 0; color: var(--muted); }
+  .cta-akhir p { margin: 0; color: color-mix(in srgb, var(--on-accent-soft) 76%, transparent); }
 
   footer.site { border-block-start: 1px solid var(--line); padding-block: 2.75rem 8rem; }
   footer.site p { margin: 0 0 0.45rem; color: var(--muted); font-size: 0.82rem; }
@@ -248,54 +263,56 @@
   }
   footer.site a:hover { text-decoration-color: var(--ink); }
 
-  /* ---------- Navigasi bawah ---------- */
+  /* ---------- Navigasi bawah: pill M3 di desktop, navigation bar di ponsel ---------- */
   .nav-main { position: fixed; z-index: 40; }
   .nav-main ul { list-style: none; margin: 0; padding: 0; display: flex; position: relative; }
   .nav-main li { display: contents; }
-  .nav-main li.nav-indikator {
-    display: block; position: absolute; z-index: 0; inset-block: 0; inset-inline-start: 0;
-    border-radius: 2px; background: var(--ink); pointer-events: none;
-    transition: transform 0.28s var(--ease), inline-size 0.28s var(--ease), opacity 0.18s linear;
-  }
+  .nav-main li.nav-indikator { display: none; }
   .nav-main a {
-    position: relative; z-index: 1;
+    position: relative;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
     text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.84rem;
-    min-block-size: 48px; min-inline-size: 48px;
-    transition: color 0.16s linear;
+    min-block-size: 48px; min-inline-size: 48px; border-radius: 999px;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
   }
-  .nav-main a svg { inline-size: 17px; block-size: 17px; fill: currentColor; flex: none; }
-  .nav-main a[aria-current] { color: var(--tanda-ink); }
+  .nav-main a svg { inline-size: 18px; block-size: 18px; fill: currentColor; flex: none; }
+  .nav-main a:hover { background: var(--state-hover); color: var(--ink); }
+  .nav-main a[aria-current],
+  .nav-main a[aria-current]:hover { background: var(--accent-soft); color: var(--on-accent-soft); }
   @media (min-width: 720px) {
-    .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
+    .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; padding-inline: 0.75rem; }
     .nav-main ul {
-      pointer-events: auto; gap: 2px; padding: 4px;
-      background: var(--card); border: 1px solid var(--line-strong); border-radius: 4px;
-      box-shadow: 0 10px 30px -18px var(--shade-40);
+      pointer-events: auto; gap: 2px; padding: 6px;
+      background: var(--card-tall); border: 0; border-radius: 999px;
+      box-shadow: var(--elev-3);
     }
-    .nav-main li.nav-indikator { inset-block: 4px; }
-    .nav-main a { padding: 0.55rem 0.95rem; border-radius: 2px; }
-    .nav-main a.nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .nav-main a { padding: 0.55rem 1rem; }
+    .nav-main a.nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; box-shadow: var(--elev-1); }
     .nav-main a.nav-cta:hover { background: var(--accent-bright); }
   }
   @media (max-width: 719px) {
     .nav-main { inset-inline: 0; inset-block-end: 0; }
     .nav-main ul {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      background: var(--card); border-block-start: 1px solid var(--line-strong);
-      border-radius: 0; box-shadow: 0 -6px 20px -16px var(--shade-50);
-      padding: 0.3rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom, 0px));
+      background: var(--card-tall); border: 0;
+      border-radius: 0; box-shadow: 0 -2px 12px rgb(0 0 0 / 0.14);
+      padding: 0.35rem 0.3rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
     }
     .nav-main a {
-      flex-direction: column; gap: 0.1rem; min-block-size: 56px;
-      padding: 0.35rem 0.05rem; border-radius: 2px; font-size: 0.68rem;
+      flex-direction: column; gap: 0.15rem; min-block-size: 56px;
+      padding: 0.3rem 0.05rem; border-radius: 16px; font-size: 0.68rem;
     }
-    .nav-main a svg { inline-size: 19px; block-size: 19px; box-sizing: content-box; padding: 4px 12px; border-radius: 2px; }
-    .nav-main a[aria-current] { color: var(--ink); font-weight: 700; }
-    .nav-main a[aria-current] svg { background: var(--tanda-bg); color: var(--tanda-ink); }
-    .nav-main a.nav-cta { color: var(--ink); font-weight: 700; }
+    .nav-main a:hover { background: none; color: var(--muted); }
+    .nav-main a svg {
+      inline-size: 20px; block-size: 20px; box-sizing: content-box;
+      padding: 4px 14px; border-radius: 999px;
+    }
+    .nav-main a[aria-current],
+    .nav-main a[aria-current]:hover { background: none; color: var(--on-accent-soft); font-weight: 700; }
+    .nav-main a[aria-current] svg { background: var(--accent-soft); color: var(--on-accent-soft); }
+    .nav-main a.nav-cta,
+    .nav-main a.nav-cta:hover { color: var(--accent); font-weight: 700; }
     .nav-main a.nav-cta svg { background: var(--accent); color: var(--accent-ink); }
-    .nav-main li.nav-indikator { display: none; }
   }
 
   /* Header rapat di layar sempit agar brand, tombol tema, dan CTA tetap satu baris */

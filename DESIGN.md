@@ -314,3 +314,35 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   data akun..." dan panel galat dengan tombol "Coba lagi" bila data akun gagal dimuat, sehingga
   kegagalan jaringan tidak pernah menimpa data cloud dengan snapshot lokal kosong.
 
+## Revisi: tema Material You (Material 3 Expressive, Des 2026)
+Arahan pemilik: ubah gaya ke Material You dan sesuaikan tampilan navigation bar. Tema "Bersih"
+digantikan, bukan ditumpuk.
+
+- Token semantik M3 dipakai di semua halaman (`aplikasi.css`, `page.css`, `legal.css`,
+  `not-found.css`): surface `#FFFBFE`, surface-container `#F3EDF7`, surface-container-high
+  `#ECE6F0`, on-surface `#1C1B1F`, on-surface-variant `#49454F`, outline `#79747E`,
+  outline-variant `#CAC4D0`, primary `#6750A4`, on-primary `#FFFFFF`, secondary-container
+  `#E8DEF8`, on-secondary-container `#1D1B20`, tertiary `#7D5260`, error `#B3261E`.
+  Pasangan gelap: surface `#141218`, container `#2B2930`, high `#36343B`, on-surface `#E6E0E9`,
+  variant `#CAC4D0`, primary `#D0BCFF`, on-primary `#21005D`, secondary-container `#4A4458`,
+  error `#F2B8B5`.
+- Warna dipakai sebagai peran, bukan hex lepas di komponen. `--green` (uang masuk) kini menunjuk
+  primary; `--red` tetap khusus pengeluaran/lewat anggaran. `--tanda-bg`/`--tanda-ink` menunjuk
+  primary/on-primary untuk koin brand dan tab aktif.
+- Bentuk M3: panel/kartu 20px, elemen dalam 12px, dialog 28px, chip/badge 8px, tombol dan pil
+  navigasi 999px. Elevasi memakai tonal (warna turunan permukaan) plus tiga tingkat bayangan
+  `--elev-1..3`; bayangan hanya untuk lapisan yang benar-benar mengambang (nav, dialog, toast, FAB).
+- State layer 8% hover dan 12% tekan lewat `color-mix`. Cincin fokus 3px primary dengan offset 2px;
+  radius elemen tidak diubah saat fokus agar tombol pill tetap pill.
+- Hero saldo menjadi kontainer secondary-container 28px (bukan lagi panel bergaris) dan kartu
+  Kekayaan Bersih memakai kontainer yang sama, jadi fokus angka tetap satu per layar.
+- Navigation bar: satu pil surface-container-high mengambang dengan sudut penuh, bayangan
+  `--elev-3`, target sentuh 44px. Tab aktif memakai latar secondary-container pada tautannya sendiri
+  (tanpa penanda bergeser, tanpa animasi pindah tab). Tombol Catat adalah FAB primary: pil di
+  desktop, bulat 52px yang naik melewati tepi bilah di ponsel. Label dan ikon tetap tampil di semua
+  lebar termasuk 320px.
+- Tipografi tidak berubah: Plus Jakarta Sans untuk antarmuka, IBM Plex Mono + `tabular-nums` untuk
+  semua angka keuangan.
+- Pilihan M3 diambil dari `ui-ux-pro-max` (`material-you-md3-mobile`, Material 3 Expressive) dan
+  aturan navigasi UX (status aktif terlihat, target 44px, ruang bawah tetap).
+
