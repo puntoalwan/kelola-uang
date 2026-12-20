@@ -936,12 +936,7 @@
     display: flex; justify-content: center;
     padding-inline: 0.75rem;
     pointer-events: none;
-    view-transition-name: nav-utama;
   }
-  /* Navbar tidak ikut pudar saat pindah tab: snapshot baru tampil langsung,
-     snapshot lama disembunyikan. Teks dan ikon tetap utuh sepanjang transisi. */
-  ::view-transition-old(nav-utama) { display: none; }
-  ::view-transition-new(nav-utama) { animation: none; }
   .nav-main ul {
     pointer-events: auto;
     position: relative;
@@ -995,7 +990,6 @@
   .nav-indikator {
     position: absolute; z-index: 0; inset-block: 4px; inset-inline-start: 0;
     border-radius: 2px; background: var(--ink); opacity: 0;
-    transition: transform 0.28s var(--ease), inline-size 0.28s var(--ease), opacity 0.18s linear;
     pointer-events: none;
   }
 

@@ -6,10 +6,6 @@ import { dengar } from './registry';
 import { bacaReducedMotionSekarang } from './util';
 import { renderTampilan } from './render';
 
-type DokumenDenganViewTransition = Document & {
-  startViewTransition?: (ubah: () => void) => void;
-};
-
 /* ---------- Indikator nav bergeser ---------- */
 let indikator: HTMLElement | null = null;
 
@@ -82,12 +78,9 @@ export function initNavigasi(): void {
       if ((LIHAT as readonly string[]).indexOf(nama) === -1) return;
       e.preventDefault();
       if (normalNama(location.hash) !== nama) history.pushState(null, '', '#lihat-' + nama);
-      const doc = document as DokumenDenganViewTransition;
-      if (doc.startViewTransition && !bacaReducedMotionSekarang()) {
-        doc.startViewTransition(function () { tampilkan(nama, true); });
-      } else {
-        tampilkan(nama, true);
-      }
+      /* Tanpa View Transition: panel berganti langsung, tanpa crossfade yang
+         membuat teks sempat memudar. */
+      tampilkan(nama, true);
     });
   });
 
