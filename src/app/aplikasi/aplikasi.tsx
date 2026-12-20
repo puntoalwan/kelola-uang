@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -20,16 +19,7 @@ import {
   pesanError,
   siapkanSinkron,
 } from './logic/sinkron';
-const AuthPanel = dynamic(() => import('./auth-panel'), {
-  loading: () => (
-    <main id="konten-utama" className="wrap auth-wrap">
-      <div className="kerangka-muat kerangka-muat--sesi" role="status" aria-busy="true">
-        <span className="visually-hidden">Menyiapkan formulir akun…</span>
-        <div className="kerangka kerangka-auth" aria-hidden="true" />
-      </div>
-    </main>
-  ),
-});
+import AuthPanel from './auth-panel';
 
 /* Gaya CSS custom property --w untuk lebar batang (digunakan logika vanilla). */
 const barNol = { '--w': '0%' } as CSSProperties;

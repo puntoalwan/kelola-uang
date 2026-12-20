@@ -297,12 +297,12 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   untuk aksi utama, penanda aktif, dan cincin fokus karena di atas putih lime tidak terbaca sebagai
   isian tipis. Merah hanya untuk pengeluaran/lewat anggaran; hijau dan kuning hanya titik status.
 - Tipografi: Plus Jakarta Sans dipilih karena bentuk humanisnya terbaca ramah untuk catatan harian;
-  IBM Plex Mono untuk semua angka keuangan agar digit sejajar. Bobot hanya 400-700; tidak ada 800
-  sintetis. Label kecil (kepala kolom tabel, caption formulir) memakai kapital 0,66-0,70rem dengan
-  tracking 0,06-0,12em sebagai konvensi kepala kolom buku besar, bukan judul.
+  IBM Plex Mono untuk semua angka keuangan agar digit sejajar. Bobot hanya 400, 600, 700; tidak ada
+  800 sintetis. Label kecil (kepala kolom tabel, caption formulir) memakai kalimat biasa 0,75rem
+  tanpa kapital penuh, supaya terbaca sebagai penanda kolom, bukan judul.
 - Bentuk: radius 2px (stempel/badge), 3px (tombol/input), 4px (kartu/panel), 0 untuk bilah grafik.
-  Satu-satunya bayangan adalah dialog (`0 32px 80px -32px`) dan bilah navigasi mengambang, karena
-  keduanya benar-benar mengambang di atas konten. Header sticky solid tanpa blur.
+  Bayangan hanya untuk dialog (`0 12px 24px -16px` dan `0 16px 32px -20px`) serta bilah navigasi
+  mengambang, karena keduanya benar-benar mengambang di atas konten. Header sticky solid tanpa blur.
 - Gradasi: tidak ada gradasi aktif. Definisi lama `.brand .coin` dan `.btn-stamp` di lapis awal CSS
   tertimpa penuh oleh lapis "Bersih" menjadi warna solid (`--tanda-bg` dan `--accent`).
 - Ikon: SVG garis buatan sendiri (rumah, centang, tanya, ekspor, target, grafik) dengan makna
