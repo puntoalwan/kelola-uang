@@ -198,10 +198,10 @@
   /* ---------- Panel seksi ---------- */
   .panel {
     background: var(--card);
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: var(--r-card);
     padding: 1.5rem;
-    box-shadow: var(--shadow);
+    box-shadow: none;
     margin-block-end: 1.75rem;
   }
   .panel > h2 {
@@ -610,7 +610,7 @@
     color: var(--ground);
     padding: 0.7rem 1.2rem;
     border-radius: 12px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--elev-2);
     font-weight: 700;
     opacity: 0;
     translate: 0 12px;
