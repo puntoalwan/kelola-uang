@@ -653,40 +653,40 @@
   :root {
     color-scheme: light dark;
 
-    --ground: light-dark(#F8F9FF, #111318);          /* surface */
-    --bg-soft: light-dark(#F2F3FA, #191C20);         /* surface-container-low */
-    --card: light-dark(#ECEDF4, #1D2024);            /* surface-container */
-    --card-tall: light-dark(#E6E8EF, #282A2F);       /* surface-container-high */
-    --ink: light-dark(#1A1C1E, #E2E2E9);             /* on-surface */
-    --muted: light-dark(#43474E, #C3C7CF);           /* on-surface-variant */
-    --line: light-dark(#C3C7CF, #43474E);            /* outline-variant */
-    --line-strong: light-dark(#73777F, #8D9199);     /* outline */
+    --ground: light-dark(#FFFBFE, #141218);          /* surface */
+    --bg-soft: light-dark(#F7F2FA, #211F26);         /* surface-container-low */
+    --card: light-dark(#F3EDF7, #2B2930);            /* surface-container */
+    --card-tall: light-dark(#ECE6F0, #36343B);       /* surface-container-high */
+    --ink: light-dark(#1C1B1F, #E6E0E9);             /* on-surface */
+    --muted: light-dark(#49454F, #CAC4D0);           /* on-surface-variant */
+    --line: light-dark(#CAC4D0, #49454F);            /* outline-variant */
+    --line-strong: light-dark(#79747E, #938F99);     /* outline */
 
-    --accent: light-dark(#0B57D0, #AAC7FF);          /* primary: seed biru MD3 */
-    --accent-bright: light-dark(#0842A0, #C6DBFF);   /* primary + state layer */
-    --accent-soft: light-dark(#D3E3FD, #3B4858);     /* secondary-container */
-    --accent-ink: light-dark(#FFFFFF, #002F65);      /* on-primary */
-    --on-accent-soft: light-dark(#041E49, #DAE2F9);  /* on-secondary-container */
-    --tertiary: light-dark(#6B5778, #D9BDE9);
-    --tertiary-soft: light-dark(#F2DAFF, #523F5D);
+    --accent: light-dark(#6750A4, #D0BCFF);          /* primary */
+    --accent-bright: light-dark(#7A63B8, #E0CCFF);   /* primary + state layer */
+    --accent-soft: light-dark(#E8DEF8, #4A4458);     /* secondary-container */
+    --accent-ink: light-dark(#FFFFFF, #21005D);      /* on-primary */
+    --on-accent-soft: light-dark(#1D1B20, #E8DEF8);  /* on-secondary-container */
+    --tertiary: light-dark(#7D5260, #EFB8C8);
+    --tertiary-soft: light-dark(#FFD8E4, #633B48);
 
-    --green: light-dark(#0B57D0, #AAC7FF);           /* uang masuk = primary */
-    --green-soft: light-dark(#D3E3FD, #00458F);
-    --red: light-dark(#BA1A1A, #FFB4AB);             /* pengeluaran / lewat anggaran */
-    --red-soft: light-dark(#FFDAD6, #93000A);
-    --ok: light-dark(#146C4B, #6DD58C);              /* status baik */
+    --green: light-dark(#6750A4, #D0BCFF);           /* uang masuk = primary */
+    --green-soft: light-dark(#EADDFF, #4F378B);
+    --red: light-dark(#B3261E, #F2B8B5);             /* pengeluaran / lewat anggaran */
+    --red-soft: light-dark(#F9DEDC, #8C1D18);
+    --ok: light-dark(#386A20, #A6D388);              /* status baik */
     --warn: light-dark(#7D5700, #F5BE48);            /* status sedang */
     --warn-soft: light-dark(#FFDEC2, #5C4300);
 
-    --primary: light-dark(#0B57D0, #AAC7FF);
-    --primary-soft: light-dark(#D3E3FD, #00458F);
-    --focus: light-dark(#0B57D0, #AAC7FF);
-    --btn-ink: light-dark(#FFFFFF, #002F65);
+    --primary: light-dark(#6750A4, #D0BCFF);
+    --primary-soft: light-dark(#EADDFF, #4F378B);
+    --focus: light-dark(#4F378B, #D0BCFF);
+    --btn-ink: light-dark(#FFFFFF, #21005D);
 
     /* Blok penanda (koin brand, tautan nav aktif) dan teks di atas permukaan invers */
-    --tanda-bg: light-dark(#0B57D0, #AAC7FF);
-    --tanda-ink: light-dark(#FFFFFF, #002F65);
-    --tip-ink: light-dark(#FFFFFF, #111318);
+    --tanda-bg: light-dark(#6750A4, #D0BCFF);
+    --tanda-ink: light-dark(#FFFFFF, #21005D);
+    --tip-ink: light-dark(#FFFFFF, #141218);
 
     --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
     --f-disp: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;

@@ -319,18 +319,16 @@ Arahan pemilik: ubah gaya ke Material You dan sesuaikan tampilan navigation bar.
 digantikan, bukan ditumpuk.
 
 - Token semantik M3 dipakai di semua halaman (`aplikasi.css`, `page.css`, `legal.css`,
-  `not-found.css`). Seed awal Material 3 (`#6750A4`, ungu template) ditolak pemilik karena terlalu
-  generik; palet diturunkan ulang dari seed biru Google `#0B57D0`.
-  Terang: surface `#F8F9FF`, container-low `#F2F3FA`, container `#ECEDF4`, container-high
-  `#E6E8EF`, on-surface `#1A1C1E`, on-surface-variant `#43474E`, outline `#73777F`,
-  outline-variant `#C3C7CF`, primary `#0B57D0`, on-primary `#FFFFFF`, secondary-container
-  `#D3E3FD`, on-secondary-container `#041E49`, tertiary `#6B5778`, error `#BA1A1A`.
-  Gelap: surface `#111318`, container `#1D2024`, high `#282A2F`, on-surface `#E2E2E9`,
-  variant `#C3C7CF`, primary `#AAC7FF`, on-primary `#002F65`, secondary-container `#3B4858`,
-  on-secondary-container `#DAE2F9`, error `#FFB4AB`.
+  `not-found.css`): surface `#FFFBFE`, surface-container `#F3EDF7`, surface-container-high
+  `#ECE6F0`, on-surface `#1C1B1F`, on-surface-variant `#49454F`, outline `#79747E`,
+  outline-variant `#CAC4D0`, primary `#6750A4`, on-primary `#FFFFFF`, secondary-container
+  `#E8DEF8`, on-secondary-container `#1D1B20`, tertiary `#7D5260`, error `#B3261E`.
+  Pasangan gelap: surface `#141218`, container `#2B2930`, high `#36343B`, on-surface `#E6E0E9`,
+  variant `#CAC4D0`, primary `#D0BCFF`, on-primary `#21005D`, secondary-container `#4A4458`,
+  error `#F2B8B5`.
 - Warna dipakai sebagai peran, bukan hex lepas di komponen. `--green` (uang masuk) kini menunjuk
   primary; `--red` tetap khusus pengeluaran/lewat anggaran. `--tanda-bg`/`--tanda-ink` menunjuk
-  primary/on-primary untuk koin brand dan tab aktif. `theme-color` dan manifest ikut surface baru.
+  primary/on-primary untuk koin brand dan tab aktif.
 - Bentuk M3: panel/kartu 20px, elemen dalam 12px, dialog 28px, chip/badge 8px, tombol dan pil
   navigasi 999px. Elevasi memakai tonal (warna turunan permukaan) plus tiga tingkat bayangan
   `--elev-1..3`; bayangan hanya untuk lapisan yang benar-benar mengambang (nav, dialog, toast, FAB).

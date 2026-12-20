@@ -2,12 +2,12 @@
 
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#F8F9FF, #111318); --bg-soft: light-dark(#F2F3FA, #191C20); --card: light-dark(#ECEDF4, #1D2024);
-  --ink: light-dark(#1A1C1E, #E2E2E9); --muted: light-dark(#43474E, #C3C7CF);
-  --line: light-dark(#C3C7CF, #43474E); --line-strong: light-dark(#73777F, #8D9199);
-  --accent: light-dark(#0B57D0, #AAC7FF); --accent-bright: light-dark(#0842A0, #C6DBFF);
-  --accent-ink: light-dark(#FFFFFF, #002F65); --focus: light-dark(#0B57D0, #AAC7FF);
-  --tanda-bg: light-dark(#0B57D0, #AAC7FF); --tanda-ink: light-dark(#FFFFFF, #002F65);
+  --ground: light-dark(#FFFBFE, #141218); --bg-soft: light-dark(#F7F2FA, #211F26); --card: light-dark(#F3EDF7, #2B2930);
+  --ink: light-dark(#1C1B1F, #E6E0E9); --muted: light-dark(#49454F, #CAC4D0);
+  --line: light-dark(#CAC4D0, #49454F); --line-strong: light-dark(#79747E, #938F99);
+  --accent: light-dark(#6750A4, #D0BCFF); --accent-bright: light-dark(#7A63B8, #E0CCFF);
+  --accent-ink: light-dark(#FFFFFF, #21005D); --focus: light-dark(#4F378B, #D0BCFF);
+  --tanda-bg: light-dark(#6750A4, #D0BCFF); --tanda-ink: light-dark(#FFFFFF, #21005D);
   --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
