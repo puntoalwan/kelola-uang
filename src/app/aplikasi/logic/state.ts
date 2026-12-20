@@ -42,15 +42,15 @@ export function isiContoh(): void {
 }
 
 export function load(): void {
-  let raw: string | null = null;
+  /* Akun baru/kosong mulai dari nol; contoh data hanya lewat tombol "Muat contoh data". */
+  data.transaksi = [];
   try {
-    raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const list = JSON.parse(raw);
-      data.transaksi = Array.isArray(list) ? list : [];
+      if (Array.isArray(list)) data.transaksi = list;
     }
   } catch { /* storage tidak tersedia */ }
-  if (!raw) isiContoh();
   /* Normalkan data lama: akun wajib ada, transfer wajib punya asal-tujuan. */
   data.transaksi.forEach(function (t: Transaksi) {
     if (t.jenis === 'transfer') {

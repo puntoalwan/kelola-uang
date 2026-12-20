@@ -178,4 +178,8 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   perpindahan form tidak melonjak. Di layar sentuh, geser horizontal pada isi kartu (≥56 px, di luar input/tombol)
   mengganti tab. Tab mendukung keyboard panah kiri/kanan dan `role="tab"`/`tabpanel`; animasi ikut berhenti
   pada `prefers-reduced-motion`.
+- Akun baru/kosong kini mulai dari saldo Rp0 tanpa transaksi contoh otomatis (`load()` tidak lagi memanggil
+  `isiContoh()`); data contoh hanya dimuat lewat tombol "Muat contoh data" di grafik kosong. Saat sinkron,
+  snapshot cloud/lokal yang isinya persis data contoh bawaan (7 transaksi contoh, anggaran/tujuan/aset/utang
+  kosong) dianggap belum pernah diisi pengguna lalu dinolkan, sehingga akun lama yang belum mengisi ikut bersih.
 

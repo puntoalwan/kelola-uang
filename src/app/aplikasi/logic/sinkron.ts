@@ -98,9 +98,54 @@ function pesanError(error: { code?: string; message?: string } | null | undefine
   return "Gagal menyimpan ke akun. Periksa koneksi lalu coba lagi.";
 }
 
+function paketKosong(): PaketData {
+  return { transaksi: [], anggaran: {}, tujuan: [], aset: [], utang: [] };
+}
+
+/* Data contoh bawaan yang dulu otomatis terisi untuk akun baru. */
+const CIRI_CONTOH: Array<Record<string, unknown>> = [
+  { jenis: "masuk", jumlah: 4500000, keterangan: "Gaji bulanan", kategori: "Gaji", akun: "Bank" },
+  { jenis: "keluar", jumlah: 350000, keterangan: "Belanja mingguan", kategori: "Belanja", akun: "E-Wallet" },
+  { jenis: "keluar", jumlah: 60000, keterangan: "Kopi sore", kategori: "Makanan & Minuman", akun: "Tunai" },
+  { jenis: "transfer", jumlah: 500000, keterangan: "Isi dompet tunai", kategori: "Transfer", dari: "Bank", ke: "Tunai" },
+  { jenis: "keluar", jumlah: 250000, keterangan: "Isi listrik", kategori: "Tagihan & Utilitas", akun: "Bank" },
+  { jenis: "masuk", jumlah: 500000, keterangan: "Jualan kue ulang tahun", kategori: "Usaha", akun: "Tunai" },
+  { jenis: "keluar", jumlah: 120000, keterangan: "Nonton bareng keluarga", kategori: "Hiburan", akun: "E-Wallet" },
+];
+
+function kosongNilai(v: unknown): boolean {
+  if (!v) return true;
+  if (Array.isArray(v)) return v.length === 0;
+  return typeof v === "object" && Object.keys(v as Record<string, unknown>).length === 0;
+}
+
+/** True bila paket hanya berisi data contoh bawaan tanpa isian pengguna sama sekali. */
+function adalahContohMurni(paket: Partial<PaketData> | null | undefined): boolean {
+  if (!paket || typeof paket !== "object") return false;
+  const transaksi = Array.isArray(paket.transaksi) ? paket.transaksi : null;
+  if (!transaksi || transaksi.length !== CIRI_CONTOH.length) return false;
+  if (!kosongNilai(paket.anggaran) || !kosongNilai(paket.tujuan) || !kosongNilai(paket.aset) || !kosongNilai(paket.utang)) {
+    return false;
+  }
+  const sisa = [...CIRI_CONTOH];
+  for (const item of transaksi) {
+    if (!item || typeof item !== "object") return false;
+    const baris = item as Record<string, unknown>;
+    const idx = sisa.findIndex((ciri) =>
+      ["jenis", "jumlah", "keterangan", "kategori", "akun", "dari", "ke"].every(
+        (k) => (baris[k] ?? undefined) === (ciri[k] ?? undefined)
+      )
+    );
+    if (idx === -1) return false;
+    sisa.splice(idx, 1);
+  }
+  return sisa.length === 0;
+}
+
 /**
  * Dipanggil sebelum aplikasi dimuat.
  * Mengembalikan true bila data akun sudah ada di cloud (dan sudah ditulis ke localStorage).
+ * Akun yang belum pernah diisi (kosong atau hanya berisi contoh bawaan) dianggap mulai dari nol.
  */
 export async function siapkanSinkron(userId: string): Promise<boolean> {
   if (!supabase) throw new Error("Supabase belum dikonfigurasi.");
@@ -112,13 +157,15 @@ export async function siapkanSinkron(userId: string): Promise<boolean> {
   if (error) throw error;
 
   if (data && data.data) {
-    tulisSnapshotLokal(data.data as Partial<PaketData>);
+    const paket = data.data as Partial<PaketData>;
+    const hanyaContoh = adalahContohMurni(paket);
+    tulisSnapshotLokal(hanyaContoh ? paketKosong() : paket);
     try {
       localStorage.setItem(KUNCI_PEMILIK, userId);
     } catch {
       /* abaikan */
     }
-    return true;
+    return !hanyaContoh;
   }
 
   // Tidak ada data cloud. Jangan bawa data lokal milik akun lain ke akun ini.
@@ -129,6 +176,8 @@ export async function siapkanSinkron(userId: string): Promise<boolean> {
   } catch {
     /* abaikan */
   }
+  // Data lokal yang ternyata hanya contoh bawaan (bukan isian pengguna) dimulai dari nol.
+  if (adalahContohMurni(snapshotLokal())) tulisSnapshotLokal(paketKosong());
   return false;
 }
 
@@ -140,7 +189,7 @@ export function aktifkanSinkron(userId: string, punyaCloud: boolean): void {
     /* abaikan */
   }
   if (!punyaCloud) {
-    // Migrasi otomatis data lokal (atau data awal) ke akun baru.
+    // Akun baru tanpa data cloud: migrasikan data lokal (bila ada) atau unggah kondisi nol.
     void dorongSekarang(true);
   }
 }
