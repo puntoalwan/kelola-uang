@@ -1,6 +1,6 @@
 # Kelola Uang
 
-Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan — tersimpan di akun Anda dan sinkron antar perangkat.
+Buku tabungan digital untuk mencatat pemasukan dan pengeluaran, mengatur anggaran, dan memantau tujuan tabungan. Data tersimpan di akun Anda dan sinkron antar perangkat.
 
 Situs live: https://kelola-uang-eta.vercel.app
 
@@ -28,13 +28,13 @@ Situs bisa dipasang sebagai PWA dengan service worker sederhana. Autentikasi dan
 
 ## Struktur proyek
 
-- `src/app` — halaman dan route (App Router); beranda ada di `page.tsx`.
-- `src/components` — komponen kecil yang dipakai lintas halaman.
-- `src/app/aplikasi/logic` — logika aplikasi: perhitungan saldo, anggaran, skor kesehatan finansial, penyusunan CSV, dan sinkronisasi Supabase.
-- `src/app/aplikasi/auth-panel.tsx` — formulir masuk, daftar, verifikasi OTP, dan reset password.
-- `src/lib/supabase.ts` — klien Supabase browser.
-- `supabase/schema.sql` — tabel `user_data` + kebijakan RLS.
-- `supabase/email-templates.md` — template email OTP untuk dashboard Supabase.
+- `src/app`: halaman dan route (App Router); beranda ada di `page.tsx`.
+- `src/components`: komponen kecil yang dipakai lintas halaman.
+- `src/app/aplikasi/logic`: logika aplikasi untuk perhitungan saldo, anggaran, skor kesehatan finansial, penyusunan CSV, dan sinkronisasi Supabase.
+- `src/app/aplikasi/auth-panel.tsx`: formulir masuk, daftar, verifikasi OTP, dan reset password.
+- `src/lib/supabase.ts`: klien Supabase browser.
+- `supabase/schema.sql`: tabel `user_data` + kebijakan RLS.
+- `supabase/email-templates.md`: template email OTP untuk dashboard Supabase.
 
 ## Menjalankan secara lokal
 
@@ -65,4 +65,4 @@ Tidak ada iklan dan tidak ada pelacak. Email dipakai untuk autentikasi; data keu
 
 ## Lisensi
 
-MIT — lihat [LICENSE](LICENSE).
+MIT, lihat [LICENSE](LICENSE).

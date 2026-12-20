@@ -1,6 +1,6 @@
 /* Sinkronisasi data akun ke Supabase (satu baris JSON per pengguna, RLS by user_id). */
 
-import { supabase } from "@/lib/supabase";
+import { ambilSupabase } from "@/lib/supabase";
 import {
   STORAGE_KEY,
   BUDGET_KEY,
@@ -86,16 +86,24 @@ export function bersihkanDataLokal(): void {
   }
 }
 
-function pesanError(error: { code?: string; message?: string } | null | undefined): string {
+export function pesanError(
+  error: { code?: string; message?: string } | null | undefined,
+  konteks: "simpan" | "muat" = "simpan"
+): string {
   const kode = error?.code || "";
   const pesan = error?.message || "";
+  if (/belum dikonfigurasi/i.test(pesan)) {
+    return "Akun belum dikonfigurasi. Hubungi pengelola situs.";
+  }
   if (kode === "42P01" || /relation .*user_data.* does not exist/i.test(pesan)) {
     return "Tabel data akun belum dibuat. Jalankan SQL di folder supabase/schema.sql.";
   }
   if (kode === "42501" || /row-level security/i.test(pesan)) {
     return "Akses data akun ditolak. Periksa kebijakan RLS di Supabase.";
   }
-  return "Gagal menyimpan ke akun. Periksa koneksi lalu coba lagi.";
+  return konteks === "muat"
+    ? "Gagal memuat data akun. Periksa koneksi lalu coba lagi."
+    : "Gagal menyimpan ke akun. Perubahan tetap aman di perangkat ini; coba lagi saat koneksi pulih.";
 }
 
 function paketKosong(): PaketData {
@@ -148,6 +156,7 @@ function adalahContohMurni(paket: Partial<PaketData> | null | undefined): boolea
  * Akun yang belum pernah diisi (kosong atau hanya berisi contoh bawaan) dianggap mulai dari nol.
  */
 export async function siapkanSinkron(userId: string): Promise<boolean> {
+  const supabase = await ambilSupabase();
   if (!supabase) throw new Error("Supabase belum dikonfigurasi.");
   const { data, error } = await supabase
     .from("user_data")
@@ -214,7 +223,7 @@ export function jadwalkanSinkron(): void {
 }
 
 async function dorongSekarang(tampilkanError: boolean): Promise<void> {
-  if (!penggunaAktif || !supabase) return;
+  if (!penggunaAktif) return;
   if (sedangKirim) {
     perluKirimUlang = true;
     return;
@@ -222,6 +231,8 @@ async function dorongSekarang(tampilkanError: boolean): Promise<void> {
   sedangKirim = true;
   const userId = penggunaAktif;
   try {
+    const supabase = await ambilSupabase();
+    if (!supabase || penggunaAktif !== userId) return;
     const { error } = await supabase.from("user_data").upsert(
       {
         user_id: userId,
@@ -236,7 +247,7 @@ async function dorongSekarang(tampilkanError: boolean): Promise<void> {
     }
   } catch (err) {
     console.error("Sinkron gagal:", err);
-    if (tampilkanError) toast("Gagal menyimpan ke akun. Periksa koneksi lalu coba lagi.");
+    if (tampilkanError) toast("Gagal menyimpan ke akun. Perubahan tetap aman di perangkat ini; coba lagi saat koneksi pulih.");
   } finally {
     sedangKirim = false;
   }

@@ -1,8 +1,8 @@
 ﻿/*
- * Service worker Kelola Uang â€” versi Next.js.
+ * Service worker Kelola Uang versi Next.js.
  *
  * Strategi:
- * - Precache halaman inti saat install: /, /aplikasi, /manifest.json.
+ * - Precache halaman inti saat install: /, /aplikasi, /manifest.webmanifest.
  * - Halaman navigasi: network-first, cache dipakai sebagai cadangan offline.
  * - Aset /_next/static/*: stale-while-revalidate (cache dulu,
  *   perbarui di latar belakang) karena namanya ber-hash dan lama tersimpan.
@@ -10,7 +10,7 @@
  *
  * Naikkan VERSI saat aset precache berubah agar cache lama terhapus di activate.
  */
-const VERSI = "kelola-uang-v5";
+const VERSI = "kelola-uang-v9";
 
 const ASET_PRECACHE = [
   "/",

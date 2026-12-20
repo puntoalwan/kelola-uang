@@ -1,3 +1,4 @@
+/* Hallmark · checked: 2026-12-20 · genre: editorial · theme: Bersih · states: 8 · contrast: pass · v2.0.0 */
   :root {
     color-scheme: light dark;
     --ground: light-dark(#FBFBF8, #0A0A0A);
@@ -42,7 +43,7 @@
     outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
   }
   .skip-link {
-    position: absolute; inset-inline-start: 1rem; inset-block-start: -3rem; z-index: 50;
+    position: fixed; inset-inline-start: 1rem; inset-block-start: -3rem; z-index: 50;
     background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
     border-radius: 0 0 3px 3px; text-decoration: none; font-weight: 600;
   }
@@ -59,6 +60,7 @@
   .site-inner { display: flex; align-items: center; gap: 1rem; }
   .brand {
     display: flex; align-items: center; gap: 0.55rem; margin: 0;
+    min-block-size: 48px;
     font-size: 1rem; font-weight: 700; letter-spacing: -0.01em;
     color: var(--ink); text-decoration: none;
   }
@@ -96,7 +98,7 @@
     padding-block: 2.5rem 2rem;
   }
   @media (min-width: 920px) {
-    .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; padding-block: 3.5rem 2.75rem; }
+    .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; padding-block: 5.25rem 2.75rem; }
   }
   .hero h1 {
     font-size: clamp(2.05rem, 1.2rem + 3.6vw, 3.3rem);
@@ -121,14 +123,14 @@
   }
   .demo-kepala h2 { font-size: 0.95rem; letter-spacing: -0.01em; }
   .demo-tag {
-    font-family: var(--f-text); font-size: 0.62rem; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-    border: 1px solid var(--line-strong); border-radius: 2px; padding: 0.1rem 0.35rem;
+    font-family: var(--f-text); font-size: 0.75rem; font-weight: 600;
+    color: var(--muted);
+    border: 1px solid var(--line-strong); border-radius: 2px; padding: 0.1rem 0.4rem;
     white-space: nowrap;
   }
   .demo-label {
-    margin: 0.85rem 0 0; font-family: var(--f-text); font-size: 0.66rem; font-weight: 600;
-    letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    margin: 0.85rem 0 0; font-family: var(--f-text); font-size: 0.75rem; font-weight: 600;
+    color: var(--muted);
   }
   .demo-saldo {
     margin: 0.2rem 0 0.85rem; font-family: var(--f-num); font-weight: 600;
@@ -139,9 +141,9 @@
   .demo-daftar li {
     display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
     padding-block: 0.45rem; border-block-start: 1px solid var(--line);
-    font-size: 0.85rem; font-weight: 500;
+    font-size: 0.85rem; font-weight: 400;
   }
-  .demo-daftar .jumlah { font-family: var(--f-num); font-weight: 500; font-size: 0.8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .demo-daftar .jumlah { font-family: var(--f-num); font-weight: 600; font-size: 0.8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .demo-daftar .keluar { color: var(--red); }
   .demo-daftar li.baru { animation: sorot 0.55s var(--ease) 1; }
   @keyframes sorot { from { background: var(--accent); } to { background: transparent; } }
@@ -150,13 +152,14 @@
     margin-block-start: 0.85rem; padding-block-start: 0.85rem; border-block-start: 1px solid var(--line-strong);
   }
   .demo-field { display: flex; flex-direction: column; gap: 0.2rem; min-inline-size: 0; }
-  .demo-field label { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+  .demo-field label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
   .demo-field input, .demo-field select {
     inline-size: 100%; min-block-size: 44px; padding: 0.45rem 0.6rem;
     font: inherit; font-size: 0.88rem; color: var(--ink);
-    background: var(--ground); border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+    background: var(--ground); border: 1px solid var(--muted); border-radius: var(--r-btn);
   }
-  .demo-field input:hover, .demo-field select:hover { border-color: var(--muted); }
+  .demo-field input:hover, .demo-field select:hover { border-color: var(--ink); }
+  .demo-field input:focus-visible, .demo-field select:focus-visible { border-color: var(--ink); outline: 2px solid var(--focus); outline-offset: 1px; }
   #demo-jumlah { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
   .demo-field [aria-invalid="true"] { border-color: var(--red); }
   .demo-form .btn-stamp { grid-column: 1 / -1; min-block-size: 44px; }
@@ -181,29 +184,31 @@
   }
 
   /* ---------- Seksi ---------- */
-  main > section { padding-block: 3rem; }
+  main > section { padding-block: clamp(3rem, 7vw, 4.75rem); }
   main > section:not(.masalah) + section:not(.masalah) { border-block-start: 1px solid var(--line); }
-  section h2 { font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); line-height: 1.15; margin-block-end: 0.6rem; }
+  section h2 { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem); line-height: 1.15; margin-block-end: 0.6rem; }
   .lead { color: var(--muted); font-size: 1.02rem; max-inline-size: 42rem; margin: 0 0 1.6rem; }
 
-  .masalah { border-block: 1px solid var(--line); background: var(--bg-soft); padding: clamp(1.4rem, 4vw, 2.2rem); margin-block-start: 2.5rem; }
-  .masalah h2 { font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem); margin-block-end: 0.7rem; }
-  .masalah p { margin: 0 0 0.7rem; max-inline-size: 42rem; font-size: clamp(1rem, 0.96rem + 0.3vw, 1.12rem); }
+  .masalah { border-block: 1px solid var(--line); background: var(--bg-soft); padding: clamp(1.4rem, 4vw, 2.2rem); margin-block-start: 1.5rem; }
+  .masalah h2 { font-size: clamp(2rem, 1.4rem + 1.7vw, 2.75rem); line-height: 1.1; max-inline-size: 40rem; margin-block-end: 0.7rem; }
+  .masalah p { margin: 0 0 0.7rem; max-inline-size: 54rem; font-size: clamp(1rem, 0.96rem + 0.3vw, 1.12rem); }
   .masalah .kecil { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
-  .fitur-grid { border-block-start: 1px solid var(--line); }
+  .fitur-grid { border-block: 1px solid var(--line); }
+  .fitur:last-child { border-block-end: 0; }
   .fitur {
     display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.35rem 0.8rem;
     padding-block: 1.15rem; border-block-end: 1px solid var(--line);
   }
-  .fitur .nomor { font-family: var(--f-text); font-size: 0.74rem; font-weight: 500; color: var(--muted); padding-block-start: 0.25rem; font-variant-numeric: tabular-nums; }
+  .fitur .nomor { font-family: var(--f-text); font-size: 0.74rem; font-weight: 400; color: var(--muted); padding-block-start: 0.25rem; font-variant-numeric: tabular-nums; }
   .fitur h3 { font-size: 1.05rem; margin-block-end: 0.25rem; }
   .fitur p { margin: 0; color: var(--muted); max-inline-size: 42rem; font-size: 0.95rem; }
   .fitur.utama { padding-block: 1.5rem; }
   .fitur.utama h3 { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); }
   .fitur.utama p { font-size: 1rem; }
 
-  .langkah-list { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--line); }
+  .langkah-list { list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--line); }
+  .langkah:last-child { border-block-end: 0; }
   .langkah {
     display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.35rem 0.8rem;
     align-items: baseline; padding-block: 1rem; border-block-end: 1px solid var(--line);
@@ -212,29 +217,34 @@
   .langkah div strong { display: block; font-weight: 600; }
   .langkah div span { color: var(--muted); font-size: 0.95rem; }
 
-  .faq { display: grid; gap: 0.6rem; max-inline-size: 46rem; }
+  .faq { display: grid; gap: 0.75rem; max-inline-size: 46rem; }
   @media (min-width: 860px) { .faq { grid-template-columns: 1fr 1fr; max-inline-size: none; align-items: start; } }
   details {
     background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
-    padding: 0.8rem 1rem;
+    padding: 0.9rem 1rem;
   }
   details[open] { border-color: var(--line-strong); }
-  summary { cursor: pointer; font-weight: 600; }
+  details:not([open]) > :not(summary) { display: none; }
+  summary { cursor: pointer; font-weight: 600; padding-block: 0.6rem; margin-block: -0.6rem; min-block-size: 44px; }
   details p { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.92rem; }
 
   .cta-akhir {
     display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; justify-content: space-between;
     background: var(--bg-soft); border: 1px solid var(--line);
+    min-block-size: 15rem;
     padding: clamp(1.4rem, 4vw, 2.4rem);
   }
   .cta-akhir > div { flex: 1 1 22rem; min-inline-size: 0; }
   .cta-akhir h2 { font-size: clamp(1.35rem, 1.15rem + 1vw, 1.8rem); margin-block-end: 0.35rem; }
   .cta-akhir p { margin: 0; color: var(--muted); }
 
-  footer.site { border-block-start: 1px solid var(--line); padding-block: 1.4rem 8rem; }
+  footer.site { border-block-start: 1px solid var(--line); padding-block: 2.75rem 8rem; }
   footer.site p { margin: 0 0 0.45rem; color: var(--muted); font-size: 0.82rem; }
   .footer-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin-block-end: 0.5rem; }
-  footer.site a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+  footer.site a {
+    display: inline-flex; align-items: center; min-block-size: 44px;
+    color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--line-strong);
+  }
   footer.site a:hover { text-decoration-color: var(--ink); }
 
   /* ---------- Navigasi bawah ---------- */
@@ -258,11 +268,11 @@
   @media (min-width: 720px) {
     .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
     .nav-main ul {
-      pointer-events: auto; gap: 2px; padding: 3px;
+      pointer-events: auto; gap: 2px; padding: 4px;
       background: var(--card); border: 1px solid var(--line-strong); border-radius: 4px;
-      box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
+      box-shadow: 0 10px 30px -18px var(--shade-40);
     }
-    .nav-main li.nav-indikator { inset-block: 3px; }
+    .nav-main li.nav-indikator { inset-block: 4px; }
     .nav-main a { padding: 0.55rem 0.95rem; border-radius: 2px; }
     .nav-main a.nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
     .nav-main a.nav-cta:hover { background: var(--accent-bright); }
@@ -272,14 +282,14 @@
     .nav-main ul {
       display: grid; grid-template-columns: repeat(4, 1fr);
       background: var(--card); border-block-start: 1px solid var(--line-strong);
-      border-radius: 0; box-shadow: 0 -6px 20px -16px rgb(0 0 0 / 0.5);
+      border-radius: 0; box-shadow: 0 -6px 20px -16px var(--shade-50);
       padding: 0.3rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom, 0px));
     }
     .nav-main a {
       flex-direction: column; gap: 0.1rem; min-block-size: 56px;
       padding: 0.35rem 0.05rem; border-radius: 2px; font-size: 0.68rem;
     }
-    .nav-main a svg { inline-size: 19px; block-size: 19px; box-sizing: content-box; padding: 4px 10px; border-radius: 2px; }
+    .nav-main a svg { inline-size: 19px; block-size: 19px; box-sizing: content-box; padding: 4px 12px; border-radius: 2px; }
     .nav-main a[aria-current] { color: var(--ink); font-weight: 700; }
     .nav-main a[aria-current] svg { background: var(--tanda-bg); color: var(--tanda-ink); }
     .nav-main a.nav-cta { color: var(--ink); font-weight: 700; }

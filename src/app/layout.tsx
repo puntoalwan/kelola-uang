@@ -7,14 +7,14 @@ import "./globals.css";
 // next/font mengunduh berkas saat build lalu menyajikannya dari domain sendiri.
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-plus-jakarta",
   display: "swap",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
   variable: "--font-ibm-plex-mono",
   display: "swap",
 });

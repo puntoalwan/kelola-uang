@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FormEvent, KeyboardEvent, ReactNode, TouchEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { ambilSupabase } from '@/lib/supabase';
 import { tandaiResetSandi } from '@/lib/auth-flow';
 import { samarkanEmail } from '@/lib/samarkan';
 
@@ -155,12 +155,7 @@ function SandiField({
           title={tampak ? 'Sembunyikan password' : 'Tampilkan password'}
           onClick={() => setTampak((v) => !v)}
         >
-          <span className="sandi-ikon" data-aktif={!tampak}>
-            <IkonMata />
-          </span>
-          <span className="sandi-ikon" data-aktif={tampak}>
-            <IkonMata coret />
-          </span>
+          {tampak ? <IkonMata coret /> : <IkonMata />}
         </button>
       </div>
       {ukur && <MeterSandi id={idUkur} nilai={value} />}
@@ -192,12 +187,18 @@ function OtpKotak({ id, nilai, onUbah }: PropsOtp) {
       return;
     }
     // Isi satu atau beberapa digit mulai kotak ini (ketik, autofill, atau tempel).
+    // Indeks setelah digit terakhir selalu dirapatkan agar tidak melompati kotak kosong.
+    const mulai = Math.min(index, nilai.length);
     const arr = nilai.padEnd(PANJANG_OTP, ' ').slice(0, PANJANG_OTP).split('');
-    for (let i = 0; i < angka.length && index + i < PANJANG_OTP; i++) {
-      arr[index + i] = angka[i];
+    for (let i = 0; i < angka.length && mulai + i < PANJANG_OTP; i++) {
+      arr[mulai + i] = angka[i];
     }
-    onUbah(arr.join('').replace(/\s+$/, '').replace(/ /g, ''));
-    fokusKe(index + angka.length);
+    const baru = arr.join('').replace(/\s+$/, '').replace(/ /g, '');
+    onUbah(baru);
+    const tujuan = index >= nilai.length
+      ? Math.min(baru.length, PANJANG_OTP - 1)
+      : Math.min(index + angka.length, PANJANG_OTP - 1);
+    fokusKe(tujuan);
   }
 
   function tombol(e: KeyboardEvent<HTMLInputElement>, index: number): void {
@@ -358,12 +359,13 @@ export default function AuthPanel({ onSelesai }: Props) {
     e.preventDefault();
     setError('');
     setInfo('');
-    if (!supabase) {
-      setError('Login belum dikonfigurasi. Hubungi pengelola situs.');
+    const sb = await ambilSupabase();
+    if (!sb) {
+      setError('Masuk belum dikonfigurasi. Hubungi pengelola situs.');
       return;
     }
     setSibuk(true);
-    const { error: err } = await supabase.auth.signInWithPassword({
+    const { error: err } = await sb.auth.signInWithPassword({
       email: email.trim(),
       password: sandi,
     });
@@ -372,7 +374,7 @@ export default function AuthPanel({ onSelesai }: Props) {
       if ((err.message || '').toLowerCase().includes('email not confirmed')) {
         setEmailVerifikasi(email.trim());
         pindah('verifikasi');
-        void supabase.auth.resend({ type: 'signup', email: email.trim() });
+        void sb.auth.resend({ type: 'signup', email: email.trim() });
         setInfo('Kode OTP baru sudah dikirim ke ' + samarkanEmail(email.trim()) + '.');
         return;
       }
@@ -384,8 +386,9 @@ export default function AuthPanel({ onSelesai }: Props) {
     e.preventDefault();
     setError('');
     setInfo('');
-    if (!supabase) {
-      setError('Login belum dikonfigurasi. Hubungi pengelola situs.');
+    const sb = await ambilSupabase();
+    if (!sb) {
+      setError('Pendaftaran belum dikonfigurasi. Hubungi pengelola situs.');
       return;
     }
     const nama = namaDaftar.trim().replace(/\s+/g, ' ');
@@ -403,7 +406,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     }
     setSibuk(true);
     const surel = emailDaftar.trim();
-    const { data, error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await sb.auth.signUp({
       email: surel,
       password: sandiDaftar,
       options: { data: { nama: nama.slice(0, 30) } },
@@ -431,9 +434,10 @@ export default function AuthPanel({ onSelesai }: Props) {
   async function verifikasiDaftar(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     setError('');
-    if (!supabase) return;
+    const sb = await ambilSupabase();
+    if (!sb) return;
     setSibuk(true);
-    const { error: err } = await supabase.auth.verifyOtp({
+    const { error: err } = await sb.auth.verifyOtp({
       email: emailVerifikasi,
       token: otpDaftar.slice(0, PANJANG_OTP),
       type: 'signup',
@@ -443,10 +447,11 @@ export default function AuthPanel({ onSelesai }: Props) {
   }
 
   async function kirimUlangDaftar(): Promise<void> {
-    if (!supabase) return;
+    const sb = await ambilSupabase();
+    if (!sb) return;
     setError('');
     setSibuk(true);
-    const { error: err } = await supabase.auth.resend({ type: 'signup', email: emailVerifikasi });
+    const { error: err } = await sb.auth.resend({ type: 'signup', email: emailVerifikasi });
     setSibuk(false);
     if (err) setError(pesanError(err));
     else setInfo('Kode OTP baru sudah dikirim ke ' + samarkanEmail(emailVerifikasi) + '.');
@@ -456,10 +461,11 @@ export default function AuthPanel({ onSelesai }: Props) {
     e.preventDefault();
     setError('');
     setInfo('');
-    if (!supabase) return;
+    const sb = await ambilSupabase();
+    if (!sb) return;
     setSibuk(true);
     const surel = emailLupa.trim();
-    const { error: err } = await supabase.auth.resetPasswordForEmail(surel);
+    const { error: err } = await sb.auth.resetPasswordForEmail(surel);
     setSibuk(false);
     if (err) {
       setError(pesanError(err));
@@ -477,7 +483,8 @@ export default function AuthPanel({ onSelesai }: Props) {
     e.preventDefault();
     setError('');
     setInfo('');
-    if (!supabase) return;
+    const sb = await ambilSupabase();
+    if (!sb) return;
     if (sandiReset.length < 8) {
       setError('Password baru minimal 8 karakter.');
       return;
@@ -489,7 +496,7 @@ export default function AuthPanel({ onSelesai }: Props) {
     setSibuk(true);
     tandaiResetSandi(true);
     try {
-      const { data, error: err } = await supabase.auth.verifyOtp({
+      const { data, error: err } = await sb.auth.verifyOtp({
         email: emailReset,
         token: otpReset.slice(0, PANJANG_OTP),
         type: 'recovery',
@@ -498,9 +505,9 @@ export default function AuthPanel({ onSelesai }: Props) {
         setError(pesanError(err));
         return;
       }
-      const { error: errUpdate } = await supabase.auth.updateUser({ password: sandiReset });
+      const { error: errUpdate } = await sb.auth.updateUser({ password: sandiReset });
       if (errUpdate) {
-        await supabase.auth.signOut();
+        await sb.auth.signOut();
         setError(pesanError(errUpdate));
         return;
       }
@@ -517,8 +524,6 @@ export default function AuthPanel({ onSelesai }: Props) {
   return (
     <main id="konten-utama" className="wrap auth-wrap">
       <section className="auth-kartu" aria-labelledby="auth-judul">
-        <p className="auth-label">Akun Kelola Uang</p>
-
         {(tahap === 'masuk' || tahap === 'daftar') && (
           <div
             className="auth-tabs"

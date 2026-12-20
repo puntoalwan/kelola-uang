@@ -7,11 +7,13 @@ export const metadata: Metadata = {
   title: "Ketentuan Layanan",
   description:
     "Ketentuan Layanan Kelola Uang: layanan gratis untuk pencatatan keuangan pribadi dengan akun, data tersimpan di akun dan sinkron antar perangkat.",
+  alternates: { canonical: "/syarat" },
 };
 
 export default function HalamanSyarat() {
   return (
     <>
+      <a className="skip-link" href="#isi">Lewati ke konten utama</a>
       <header className="site">
         <div className="wrap">
           <Link className="brand" href="/">
@@ -22,7 +24,7 @@ export default function HalamanSyarat() {
           <Link className="kembali" href="/aplikasi">Buka aplikasi</Link>
         </div>
       </header>
-      <main className="wrap">
+      <main id="isi" className="wrap">
         <h1>Ketentuan Layanan</h1>
         <p className="diperbarui">Terakhir diperbarui: 20 Desember 2026</p>
         <p>Dengan memakai Kelola Uang, Anda menyetujui ketentuan di halaman ini. Ketentuan ditulis singkat agar mudah dipahami.</p>
@@ -61,11 +63,11 @@ export default function HalamanSyarat() {
         <p>Pertanyaan tentang ketentuan ini dapat dikirim lewat <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
       </main>
       <footer className="site">
-        <div className="wrap">
+        <nav className="wrap" aria-label="Tautan informasi">
           <Link href="/">Halaman depan</Link>
           <Link href="/aplikasi">Aplikasi</Link>
           <Link href="/privasi">Kebijakan Privasi</Link>
-        </div>
+        </nav>
       </footer>
     </>
   );

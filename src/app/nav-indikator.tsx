@@ -13,19 +13,18 @@ export default function NavIndikator() {
     const ul: HTMLUListElement = ulRef.current;
     const ind: HTMLLIElement = indRef.current;
     const links = Array.from(ul.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!links.length) return;
 
-    // Geser indikator ke balok tautan aktif (hilang saat reduced-motion / layar sempit).
+    // Geser indikator ke balok tautan aktif. Saat reduced-motion transisi CSS
+    // sudah dipangkas, jadi indikator tetap tampil tanpa animasi.
     function pindah(a: HTMLAnchorElement | null) {
-      if (!a || reduce.matches || window.innerWidth < 720) {
+      if (!a || window.innerWidth < 720) {
         ind.style.opacity = "0";
         return;
       }
-      const pad = parseFloat(getComputedStyle(ul).paddingInlineStart) || 0;
       ind.style.opacity = "1";
       ind.style.inlineSize = a.offsetWidth + "px";
-      ind.style.transform = "translateX(" + (a.offsetLeft - pad) + "px)";
+      ind.style.transform = "translateX(" + a.offsetLeft + "px)";
     }
 
     const pengamat =
@@ -112,7 +111,7 @@ export default function NavIndikator() {
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7ZM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Z" />
             </svg>
-            <span>Buka app</span>
+            <span>Buka aplikasi</span>
           </Link>
         </li>
       </ul>

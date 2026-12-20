@@ -229,7 +229,7 @@ export function renderKesehatan(): void {
   const adaAnggaran = Object.keys(data.anggaran).some(function (k) { return data.anggaran[k] > 0; });
   const belumLengkap = !adaKeluar && !adaAnggaran;
 
-  let skorTeks = '—';
+  let skorTeks = '-';
   let statusTeks = 'Data belum lengkap';
   let statusNada = 'kosong';
   let jumlahNyala = 0;
@@ -293,14 +293,14 @@ export function renderKesehatan(): void {
     aksiTeks = 'Sesuaikan Anggaran';
     aksiTab = 'anggaran';
   } else {
-    saran = 'Tetapkan anggaran per kategori supaya sisa uang tiap bulan bisa diprediksi, bukan tebak-tebakan.';
+    saran = 'Tetapkan anggaran per kategori supaya sisa uang tiap bulan bisa diprediksi.';
     aksiTeks = 'Atur Anggaran';
     aksiTab = 'anggaran';
   }
   $('sehat-saran').textContent = saran;
   $('sehat-aksi-teks').textContent = aksiTeks;
   const tombolAksi = $('sehat-aksi');
-  tombolAksi.hidden = aksiCatat;
+  tombolAksi.hidden = false;
   tombolAksi.dataset.aksi = aksiCatat ? 'catat' : 'pindah';
   tombolAksi.dataset.pindah = aksiTab;
 }

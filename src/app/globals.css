@@ -1,10 +1,33 @@
+/* Hallmark · checked: 2026-12-20 · genre: editorial · theme: Bersih · states: 8 · contrast: pass · v2.0.0 */
 /* Tipografi dimuat lewat next/font di layout.tsx:
-   Plus Jakarta Sans (400-700) untuk antarmuka, IBM Plex Mono (400-700) untuk angka keuangan. */
+   Plus Jakarta Sans (400, 600, 700) untuk antarmuka, IBM Plex Mono (400, 600) untuk angka keuangan. */
 :root {
   --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-disp: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Bayangan tipis dan tirai dialog, dipakai bersama halaman dan aplikasi. */
+  --shade-18: rgb(0 0 0 / 0.18);
+  --shade-35: rgb(20 12 4 / 0.35);
+  --shade-40: rgb(0 0 0 / 0.4);
+  --shade-45: rgb(0 0 0 / 0.45);
+  --shade-50: rgb(0 0 0 / 0.5);
+  --shade-55: rgb(0 0 0 / 0.55);
+  --backdrop-dialog: rgb(30 21 10 / 0.55);
+  --backdrop-modal: rgb(12 12 11 / 0.55);
 }
+
+/* Cegah geser horizontal di semua halaman tanpa memutus position: sticky. */
+html, body { overflow-x: clip; }
+h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
+
+/* Semua kontrol aktif menampilkan kursor pointer; kontrol nonaktif not-allowed (R-39). */
+:where(a[href], button, summary, select, label[for], [role="button"], [role="tab"], [role="switch"]) {
+  cursor: pointer;
+}
+:where(label:has(> input[type="checkbox"], > input[type="radio"])) { cursor: pointer; }
+:where(button, input, select, textarea):disabled,
+[aria-disabled="true"] { cursor: not-allowed; }
 
 /* Tombol ganti tema di header semua halaman. Palet mengikuti data-theme di <html>. */
 .btn-tema {

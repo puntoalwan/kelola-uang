@@ -7,11 +7,13 @@ export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
     "Kebijakan Privasi Kelola Uang: data keuangan tersimpan di akun Anda di Supabase, sinkron antar perangkat, tanpa iklan dan tanpa pelacak.",
+  alternates: { canonical: "/privasi" },
 };
 
 export default function HalamanPrivasi() {
   return (
     <>
+      <a className="skip-link" href="#isi">Lewati ke konten utama</a>
       <header className="site">
         <div className="wrap">
           <Link className="brand" href="/">
@@ -22,7 +24,7 @@ export default function HalamanPrivasi() {
           <Link className="kembali" href="/aplikasi">Buka aplikasi</Link>
         </div>
       </header>
-      <main className="wrap">
+      <main id="isi" className="wrap">
         <h1>Kebijakan Privasi</h1>
         <p className="diperbarui">Terakhir diperbarui: 20 Desember 2026</p>
         <p>Kelola Uang memakai akun agar data keuangan Anda bisa disimpan dan disinkronkan antar perangkat. Halaman ini menjelaskan data apa yang disimpan, di mana, dan cara menghapusnya.</p>
@@ -73,11 +75,11 @@ export default function HalamanPrivasi() {
         <p>Pertanyaan tentang privasi dapat dikirim lewat <a href="https://github.com/puntoalwan/kelola-uang/issues">issue di repositori GitHub</a>.</p>
       </main>
       <footer className="site">
-        <div className="wrap">
+        <nav className="wrap" aria-label="Tautan informasi">
           <Link href="/">Halaman depan</Link>
           <Link href="/aplikasi">Aplikasi</Link>
           <Link href="/syarat">Ketentuan Layanan</Link>
-        </div>
+        </nav>
       </footer>
     </>
   );

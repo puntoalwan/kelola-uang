@@ -477,7 +477,7 @@ export function renderWawasan(): void {
   $('wawasan-proyeksi-ket').textContent = totalKeluar > 0
     ? 'jika ritme ' + fmtRupiah.format(Math.round(rata)) + '/hari bertahan'
     : 'menunggu catatan pertama';
-  $('wawasan-kategori').textContent = kategoriTop || '—';
+  $('wawasan-kategori').textContent = kategoriTop || '-';
   $('wawasan-kategori-ket').textContent = kategoriTop
     ? fmtRupiah.format(nilaiTop) + ' · ' + Math.round(nilaiTop / totalKeluar * 100) + '% pengeluaran'
     : 'belum ada pengeluaran';

@@ -85,7 +85,7 @@ export default function Demo() {
   }
 
   return (
-    <div className="demo" aria-labelledby="demo-judul">
+    <div className="demo" data-slot="demo" aria-labelledby="demo-judul">
       <div className="demo-kepala">
         <h2 id="demo-judul">Contoh buku tabungan</h2>
         <span className="demo-tag">Data contoh</span>

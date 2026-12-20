@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import ThemeToggle from "@/components/theme-toggle";
 import Demo from "./demo";
 import NavIndikator from "./nav-indikator";
 import "./page.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 // JSON-LD schema.org WebApplication, isi sama seperti index.html.
 const jsonLd = JSON.stringify({
@@ -48,11 +53,11 @@ export default function Beranda() {
         <section className="hero" aria-labelledby="hero-judul">
           <div>
             <h1 id="hero-judul">
-              Catat pengeluaran, lihat saldo dan sisa anggaran bulan ini
+              Catat pengeluaran, lihat sisa uang bulan ini
             </h1>
             <p className="sub">
-              Catat pemasukan, pengeluaran, anggaran, dan tujuan tabungan
-              dengan akun yang sinkron antar perangkat. Gratis, tanpa iklan.
+              Catat pemasukan dan pengeluaran dengan akun yang sinkron antar
+              perangkat.
             </p>
             <div className="hero-cta">
               <Link className="btn-stamp" href="/aplikasi">
@@ -76,24 +81,20 @@ export default function Beranda() {
 
         <section className="masalah" aria-labelledby="masalah-judul">
           <h2 id="masalah-judul">
-            Uang sering habis sebelum sempat terlihat
+            Uang sering habis sebelum terlihat
           </h2>
           <p>
-            Kopi harian, langganan yang lupa dibatalkan, belanja dadakan.
-            Semuanya lolos tanpa jejak kalau tidak dicatat.
+            Kopi harian, langganan lupa dibatalkan, belanja dadakan. Semua
+            lolos tanpa catatan.
           </p>
           <p className="kecil">
-            Buku tabungan memberi setiap rupiah tempat untuk terlihat. Saldo,
-            riwayat, dan sisa anggaran tersusun di satu halaman.
+            Buku tabungan membuat tiap rupiah terlihat.
           </p>
         </section>
 
         <section id="fitur" aria-labelledby="fitur-judul">
           <h2 id="fitur-judul">Isi bukunya</h2>
-          <p className="lead">
-            Lima bagian yang dipakai setiap hari untuk mencatat dan memeriksa
-            uang Anda.
-          </p>
+          <p className="lead">Lima bagian.</p>
           <div className="fitur-grid">
             <article className="fitur utama">
               <span className="nomor" aria-hidden="true">
@@ -101,11 +102,7 @@ export default function Beranda() {
               </span>
               <div>
                 <h3>Saldo yang bergulir</h3>
-                <p>
-                  Saldo utama menggulir per digit setiap kali ada catatan baru.
-                  Pemasukan dan pengeluaran bulan ini ditampilkan di
-                  sampingnya, lengkap dengan perbandingan bulan lalu.
-                </p>
+                <p>Saldo bergulir per digit.</p>
               </div>
             </article>
             <article className="fitur">
@@ -113,11 +110,8 @@ export default function Beranda() {
                 02
               </span>
               <div>
-                <h3>Buku besar per hari</h3>
-                <p>
-                  Transaksi dikelompokkan per tanggal dengan neto harian,
-                  seperti baris buku tabungan bank.
-                </p>
+                <h3>Buku besar harian</h3>
+                <p>Transaksi per tanggal, neto harian.</p>
               </div>
             </article>
             <article className="fitur">
@@ -125,11 +119,8 @@ export default function Beranda() {
                 03
               </span>
               <div>
-                <h3>Anggaran per kategori</h3>
-                <p>
-                  Pasang batas bulanan untuk tiap kategori. Aplikasi menandai
-                  kategori yang lewat anggaran dan menghitung sisanya.
-                </p>
+                <h3>Anggaran kategori</h3>
+                <p>Batas bulanan per kategori.</p>
               </div>
             </article>
             <article className="fitur">
@@ -138,10 +129,7 @@ export default function Beranda() {
               </span>
               <div>
                 <h3>Tujuan tabungan</h3>
-                <p>
-                  Catat target dan setoran. Progres, sisa nominal, dan setoran
-                  bulanan yang dibutuhkan tampil di halaman yang sama.
-                </p>
+                <p>Target dan setoran bulanan.</p>
               </div>
             </article>
             <article className="fitur">
@@ -149,12 +137,8 @@ export default function Beranda() {
                 05
               </span>
               <div>
-                <h3>Aset, utang, dan CSV</h3>
-                <p>
-                  Hitung kekayaan bersih dan skor kesehatan finansial dari data
-                  Anda. Unduh transaksi terfilter sebagai CSV ber-BOM untuk
-                  Excel atau Google Sheets.
-                </p>
+                <h3>Aset dan CSV</h3>
+                <p>Kekayaan bersih dan CSV.</p>
               </div>
             </article>
           </div>
@@ -162,21 +146,15 @@ export default function Beranda() {
 
         <section id="langkah" aria-labelledby="langkah-judul">
           <h2 id="langkah-judul">Tiga langkah pertama</h2>
-          <p className="lead">
-            Daftar dengan email dan kode OTP, lalu buku langsung siap ditulis
-            dan sinkron antar perangkat.
-          </p>
+          <p className="lead">Daftar dengan email dan kode OTP.</p>
           <ol className="langkah-list">
             <li className="langkah">
               <span className="n" aria-hidden="true">
                 1
               </span>
               <div>
-                <strong>Buat akun dan masuk</strong>
-                <span>
-                  Daftar memakai email dan password, verifikasi kode OTP. Bisa
-                  juga dipasang sebagai PWA.
-                </span>
+                <strong>Buat akun</strong>
+                <span>Verifikasi kode OTP lewat email.</span>
               </div>
             </li>
             <li className="langkah">
@@ -184,11 +162,8 @@ export default function Beranda() {
                 2
               </span>
               <div>
-                <strong>Catat transaksi pertama</strong>
-                <span>
-                  Isi jumlah, keterangan, kategori, dan tanggal. Tekan Simpan
-                  Transaksi.
-                </span>
+                <strong>Catat transaksi</strong>
+                <span>Isi jumlah, keterangan, kategori, tanggal.</span>
               </div>
             </li>
             <li className="langkah">
@@ -197,10 +172,7 @@ export default function Beranda() {
               </span>
               <div>
                 <strong>Periksa ringkasan</strong>
-                <span>
-                  Saldo, grafik aliran, tren enam bulan, dan skor kesehatan
-                  finansial ikut diperbarui.
-                </span>
+                <span>Saldo, grafik, dan skor ikut diperbarui.</span>
               </div>
             </li>
           </ol>
@@ -210,44 +182,24 @@ export default function Beranda() {
           <h2 id="faq-judul">Yang sering ditanyakan</h2>
           <div className="faq">
             <details>
-              <summary>Apakah benar-benar gratis?</summary>
+              <summary>Apakah gratis?</summary>
+              <p>Ya, tanpa iklan dan fitur berbayar.</p>
+            </details>
+            <details>
+              <summary>Di mana data disimpan?</summary>
+              <p>Di akun Supabase Anda, sinkron antar perangkat.</p>
+            </details>
+            <details>
+              <summary>Perlu dipasang?</summary>
               <p>
-                Ya. Tidak ada langganan, tidak ada fitur berbayar, dan tidak
-                ada iklan.
+                Tidak. Buka di browser; pasang opsional lewat menu browser.
               </p>
             </details>
             <details>
-              <summary>Ke mana data saya disimpan?</summary>
+              <summary>Cara menghapus data?</summary>
               <p>
-                Di akun Anda: data keuangan tersimpan di database Supabase dan
-                disinkronkan antar perangkat. Browser juga menyimpan salinan
-                lokal agar aplikasi tetap ringan.
-              </p>
-            </details>
-            <details>
-              <summary>Apakah perlu memasang aplikasi?</summary>
-              <p>
-                Tidak. Buka di browser, di ponsel maupun komputer, dan langsung
-                bisa dipakai. Pemasangan opsional lewat menu browser.
-              </p>
-            </details>
-            <details>
-              <summary>
-                Bagaimana cara memindahkan atau mencadangkan data?
-              </summary>
-              <p>
-                Masuk dengan akun yang sama di perangkat lain dan data akan
-                tersinkron otomatis. Anda juga bisa mengunduh CSV atau backup
-                JSON dari aplikasi, lalu mengolahnya di Excel atau Google
-                Sheets.
-              </p>
-            </details>
-            <details>
-              <summary>Bagaimana cara menghapus data?</summary>
-              <p>
-                Hapus transaksi satuan di aplikasi, atau keluar dari akun.
-                Untuk menghapus akun beserta seluruh datanya, hubungi pengelola
-                lewat issue GitHub.
+                Hapus transaksi atau keluar akun. Untuk hapus akun, hubungi
+                pengelola lewat issue GitHub.
               </p>
             </details>
           </div>
@@ -256,16 +208,11 @@ export default function Beranda() {
         <section aria-labelledby="cta-judul">
           <div className="cta-akhir">
             <div>
-              <h2 id="cta-judul">
-                Halaman pertama buku Anda masih kosong
-              </h2>
-              <p>
-                Mulai dari satu catatan hari ini. Data tersimpan di akun Anda
-                dan sinkron antar perangkat.
-              </p>
+              <h2 id="cta-judul">Buku Anda masih kosong</h2>
+              <p>Mulai dari satu catatan hari ini.</p>
             </div>
             <Link className="btn-stamp" href="/aplikasi">
-              Mulai catat gratis
+              Mulai catat
             </Link>
           </div>
         </section>
@@ -281,8 +228,7 @@ export default function Beranda() {
             <Link href="/syarat">Ketentuan Layanan</Link>
           </nav>
           <p>
-            Kelola Uang, buku tabungan digital. Data tersimpan di akun Anda dan
-            sinkron antar perangkat.
+            Kelola Uang. Data di akun Anda, sinkron antar perangkat.
           </p>
         </div>
       </footer>

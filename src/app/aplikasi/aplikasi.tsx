@@ -1,10 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import ThemeToggle from '@/components/theme-toggle';
-import { supabase } from '@/lib/supabase';
+import { ambilSupabase, supabaseSiap } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
 import { samarkanEmail } from '@/lib/samarkan';
 import './aplikasi.css';
@@ -16,9 +17,19 @@ import {
   bersihkanDataLokal,
   flushSinkron,
   matikanSinkron,
+  pesanError,
   siapkanSinkron,
 } from './logic/sinkron';
-import AuthPanel from './auth-panel';
+const AuthPanel = dynamic(() => import('./auth-panel'), {
+  loading: () => (
+    <main id="konten-utama" className="wrap auth-wrap">
+      <div className="kerangka-muat kerangka-muat--sesi" role="status" aria-busy="true">
+        <span className="visually-hidden">Menyiapkan formulir akun…</span>
+        <div className="kerangka kerangka-auth" aria-hidden="true" />
+      </div>
+    </main>
+  ),
+});
 
 /* Gaya CSS custom property --w untuk lebar batang (digunakan logika vanilla). */
 const barNol = { '--w': '0%' } as CSSProperties;
@@ -31,35 +42,65 @@ function namaDariSesi(s: Session | null | undefined): string {
   return typeof v === 'string' ? v.trim().slice(0, 30) : '';
 }
 
+// Hanya muat paket Supabase saat browser memang menyimpan sesi akun.
+function adaSesiTersimpan(): boolean {
+  try {
+    return Object.keys(window.localStorage).some(function (k) {
+      return k.startsWith('sb-') && k.includes('auth-token');
+    });
+  } catch {
+    return true;
+  }
+}
+
 export default function Aplikasi() {
-  const [sesi, setSesi] = useState<Session | null | undefined>(supabase ? undefined : null);
+  const [sesi, setSesi] = useState<Session | null | undefined>(supabaseSiap() ? undefined : null);
   const [namaLokal, setNamaLokal] = useState<{ id: string; nama: string } | null>(null);
   const idPengguna = sesi?.user?.id || '';
 
   useEffect(function () {
-    if (!supabase) return;
+    if (!supabaseSiap()) return;
     let aktif = true;
-    supabase.auth
-      .getSession()
-      .then(function ({ data }) {
-        if (aktif) setSesi(data.session);
-      })
-      .catch(function () {
+    let langganan: { subscription: { unsubscribe: () => void } } | undefined;
+    if (!adaSesiTersimpan()) {
+      void Promise.resolve().then(function () {
         if (aktif) setSesi(null);
       });
-    const { data: langganan } = supabase.auth.onAuthStateChange(function (_event, s) {
-      if (sedangResetSandi()) return;
-      setSesi(s);
+      return function () {
+        aktif = false;
+      };
+    }
+    void ambilSupabase().then(function (sb) {
+      if (!aktif) return;
+      if (!sb) {
+        setSesi(null);
+        return;
+      }
+      sb.auth
+        .getSession()
+        .then(function ({ data }) {
+          if (aktif) setSesi(data.session);
+        })
+        .catch(function () {
+          if (aktif) setSesi(null);
+        });
+      const { data } = sb.auth.onAuthStateChange(function (_event, s) {
+        if (sedangResetSandi()) return;
+        setSesi(s);
+      });
+      langganan = data;
+      if (!aktif) langganan.subscription.unsubscribe();
     });
     return function () {
       aktif = false;
-      langganan.subscription.unsubscribe();
+      langganan?.subscription.unsubscribe();
     };
   }, []);
 
   async function keluar(): Promise<void> {
     await flushSinkron();
-    await supabase?.auth.signOut();
+    const sb = await ambilSupabase();
+    await sb?.auth.signOut();
     bersihkanDataLokal();
   }
 
@@ -75,7 +116,10 @@ export default function Aplikasi() {
           </div>
         </header>
         <main id="konten-utama" className="wrap auth-wrap">
-          <p className="auth-muat muted" role="status">Memeriksa sesi…</p>
+          <div className="kerangka-muat kerangka-muat--sesi" role="status" aria-busy="true">
+            <span className="visually-hidden">Memeriksa sesi…</span>
+            <div className="kerangka kerangka-auth" aria-hidden="true" />
+          </div>
         </main>
       </>
     );
@@ -131,6 +175,10 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
   const [namaGalat, setNamaGalat] = useState('');
   const [namaSibuk, setNamaSibuk] = useState(false);
   const dialogNamaRef = useRef<HTMLDialogElement | null>(null);
+  const [statusMuat, setStatusMuat] = useState<'memuat' | 'siap' | 'galat'>('memuat');
+  const [galatMuat, setGalatMuat] = useState('');
+  const [cobaMuat, setCobaMuat] = useState(0);
+  const [punyaCloud, setPunyaCloud] = useState(false);
 
   useEffect(function () {
     aturNama(nama);
@@ -157,13 +205,14 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       setNamaGalat('Nama panggilan belum diisi.');
       return;
     }
-    if (!supabase) {
+    const sb = await ambilSupabase();
+    if (!sb) {
       setNamaGalat('Akun belum dikonfigurasi.');
       return;
     }
     setNamaGalat('');
     setNamaSibuk(true);
-    const { error } = await supabase.auth.updateUser({ data: { nama: bersih } });
+    const { error } = await sb.auth.updateUser({ data: { nama: bersih } });
     setNamaSibuk(false);
     if (error) {
       setNamaGalat('Gagal menyimpan nama. Periksa koneksi lalu coba lagi.');
@@ -176,24 +225,37 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
   useEffect(function () {
     let batal = false;
-    let destroy: (() => void) | undefined;
     (async function () {
-      let punyaCloud = false;
+      let adaCloud = false;
       try {
-        punyaCloud = await siapkanSinkron(userId);
+        adaCloud = await siapkanSinkron(userId);
       } catch (err) {
         console.error('Gagal memuat data akun:', err);
+        if (!batal) {
+          setGalatMuat(pesanError(err as { code?: string; message?: string } | null | undefined, 'muat'));
+          setStatusMuat('galat');
+        }
+        return;
       }
       if (batal) return;
-      destroy = init();
-      aktifkanSinkron(userId, punyaCloud);
+      setPunyaCloud(adaCloud);
+      setStatusMuat('siap');
     })();
     return function () {
       batal = true;
+    };
+  }, [userId, cobaMuat]);
+
+  // init() dijalankan setelah konten tidak lagi tersembunyi agar ukuran elemen terbaca benar.
+  useEffect(function () {
+    if (statusMuat !== 'siap') return;
+    const destroy = init();
+    aktifkanSinkron(userId, punyaCloud);
+    return function () {
       if (destroy) destroy();
       matikanSinkron();
     };
-  }, [userId]);
+  }, [statusMuat, userId, punyaCloud]);
 
   return (
     <>
@@ -219,12 +281,38 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             </button>
           </div>
         </div>
+        {statusMuat === 'memuat' && (
+          <span className="visually-hidden" role="status">Memuat data akun…</span>
+        )}
+        {statusMuat === 'galat' && (
+          <div className="akun-galat" role="alert">
+            <p>{galatMuat}</p>
+            <button
+              type="button"
+              className="btn-stamp"
+              onClick={() => {
+                setStatusMuat('memuat');
+                setGalatMuat('');
+                setCobaMuat((n) => n + 1);
+              }}
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+        <div
+          id="konten-aplikasi"
+          hidden={statusMuat === 'galat'}
+          inert={statusMuat !== 'siap' ? true : undefined}
+          data-memuat={statusMuat === 'memuat' ? 'true' : undefined}
+          aria-busy={statusMuat === 'memuat' ? true : undefined}
+        >
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
           <section className="sapa" aria-labelledby="sapa-judul">
             <div className="sapa-awal" id="sapa-awal" aria-hidden="true">{nama ? nama.charAt(0).toUpperCase() : 'Rp'}</div>
             <div className="sapa-isi">
-              <p className="sapa-waktu" id="sapa-waktu">Selamat datang</p>
               <h2 className="sapa-judul" id="sapa-judul">Halo, <span id="sapa-nama">{nama || 'Sobat Uang'}</span>!</h2>
+              <p className="sapa-waktu" id="sapa-waktu">Selamat datang</p>
               <p className="sapa-ket" id="sapa-ket">Mulai dari catatan pertama hari ini. Saldo, anggaran, dan skor kesehatan langsung terhitung otomatis.</p>
             </div>
           </section>
@@ -295,7 +383,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               </article>
               <article className="wawasan-sel">
                 <p className="wawasan-label">Kategori terbesar</p>
-                <p className="wawasan-angka wawasan-angka--kategori" id="wawasan-kategori">—</p>
+                <p className="wawasan-angka wawasan-angka--kategori" id="wawasan-kategori">-</p>
                 <p className="wawasan-ket" id="wawasan-kategori-ket">belum ada pengeluaran</p>
               </article>
             </div>
@@ -306,8 +394,8 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               </div>
               <div className="wawasan-batang" id="wawasan-batang" role="img" aria-label="Grafik ritme pengeluaran harian"></div>
               <div className="wawasan-ritme-kaki" aria-hidden="true">
-                <span id="wawasan-awal">—</span>
-                <span id="wawasan-akhir">—</span>
+                <span id="wawasan-awal">-</span>
+                <span id="wawasan-akhir">-</span>
               </div>
             </div>
           </section>
@@ -319,7 +407,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                   <h2 id="grafik-judul">Aliran Saldo</h2>
                 </div>
                 <a href="#transaksi" className="tautan-riwayat" data-lihat>
-                  Riwayat transaksi <span aria-hidden="true">→</span>
+                  Lihat riwayat transaksi
                 </a>
               </div>
               <p className="muted">Saldo berjalan sampai hari terakhir yang tercatat. Arahkan kursor atau ketuk titiknya untuk melihat detail hari.</p>
@@ -356,7 +444,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
               <div className="sehat-hero">
                 <p className="sehat-sebut">Skor</p>
                 <p className="sehat-skor">
-                  <span className="sehat-skor-angka" id="sehat-skor" data-kosong="true">—</span>
+                  <span className="sehat-skor-angka" id="sehat-skor" data-kosong="true">-</span>
                   <span className="sehat-skor-dari">
                     <span aria-hidden="true">/ </span>
                     <span className="visually-hidden">dari </span>
@@ -391,7 +479,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                     data-pindah="tujuan"
                     aria-label="Dana Darurat: buka tab Tujuan"
                   >
-                    <span aria-hidden="true">→</span>
+                    Buka tab Tujuan
                   </button>
                 </article>
 
@@ -444,7 +532,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                     data-pindah="anggaran"
                     aria-label="Disiplin Anggaran: buka tab Anggaran"
                   >
-                    <span aria-hidden="true">→</span>
+                    Buka tab Anggaran
                   </button>
                 </article>
               </div>
@@ -452,9 +540,8 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
             <div className="sehat-kaki">
               <p className="sehat-saran" id="sehat-saran">Catat pengeluaran dan atur anggaran per kategori agar skor terisi.</p>
-              <button type="button" className="btn-stamp sehat-aksi" id="sehat-aksi" hidden>
+              <button type="button" className="btn-stamp sehat-aksi" id="sehat-aksi">
                 <span id="sehat-aksi-teks">Catat Pengeluaran</span>
-                <span aria-hidden="true">→</span>
               </button>
             </div>
           </section>
@@ -575,7 +662,7 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
 
         <div className="lihat" id="lihat-kekayaan" role="region" aria-label="Kekayaan bersih" hidden>
           <section className="panel networth" aria-labelledby="kekayaan-judul">
-            <p className="hero-label" id="kekayaan-judul">Kekayaan bersih</p>
+            <h2 className="hero-label" id="kekayaan-judul">Kekayaan bersih</h2>
             <p className="networth-angka" id="networth-angka">Rp0</p>
             <p className="muted" id="networth-ket">Total aset dikurangi total utang.</p>
             <div className="networth-rasio">
@@ -613,13 +700,14 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
             </section>
           </div>
         </div>
+        </div>
 
       </main>
 
       <nav className="nav-main" aria-label="Navigasi utama">
         <ul>
           <li aria-hidden="true"><span className="nav-indikator"></span></li>
-          <li><a href="#ringkasan" aria-current="page">
+          <li><a href="#ringkasan">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
             <span>Ringkasan</span>
           </a></li>

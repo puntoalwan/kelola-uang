@@ -8,9 +8,8 @@
 - Fungsi existing dipertahankan penuh.
 
 ## Sumber sistem (ui-ux-pro-max, --design-system, tersimpan di design-system/kelola-uang/)
-- Pattern: Product Demo + Features. Style hasil pencarian: Glassmorphism (DITOLAK
-  sebagai gaya utama; dipakai hanya pada header sticky sebagai satu-satunya aksen blur,
-  alas R-10 antislop).
+- Pattern: Product Demo + Features. Style hasil pencarian: Glassmorphism (DITOLAK;
+  header sticky kini solid dengan latar `--ground` dan garis 1px, tanpa blur).
 - Warna dasar DB: trust blue #1E40AF + profit green #059669, hindari putih murni.
 - Tipografi DB: Lexend (display, dirancang untuk kecepatan membaca) + Source Sans 3
   (teks). Keduanya Google Fonts.
@@ -135,7 +134,7 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Ringkasan punya filter Periode bulan sendiri (`#ring-bulan`) yang berbagi nilai dengan filter Transaksi.
 - Grafik Aliran Saldo saat kosong menampilkan kerangka SVG tipis (grid + garis putus-putus + titik redup)
   dan dua tombol cepat: Catat Transaksi Pertama / Muat contoh data.
-- Kesehatan Finansial menampilkan "Data belum lengkap" dan skor `—` bila belum ada catatan pengeluaran
+- Kesehatan Finansial menampilkan "Data belum lengkap" dan skor `-` bila belum ada catatan pengeluaran
   maupun anggaran; skor tidak lagi tampak tinggi dari data kosong.
 - Transaksi punya atribut `akun` (Tunai / Bank / E-Wallet) dan jenis `transfer` (`dari` → `ke`) yang
   tidak menggerakkan saldo, tren, grafik, maupun skor. Kolom Akun ditambahkan di tabel & CSV.
@@ -244,7 +243,7 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   `view-transition-name: nav-utama` dengan `::view-transition-group` 0,001 dtk agar pill tidak ikut
   crossfade dan tertinggal di tab lama. Ruang bawah `main#konten-utama` 7,5 rem (mobile) / 8 rem (desktop),
   footer 8/8,5 rem, `scroll-padding-block-end` 7,5/8,5 rem.
-- Skor Kesehatan Finansial saat "Data belum lengkap" menampilkan `—` redup berukuran sedang
+- Skor Kesehatan Finansial saat "Data belum lengkap" menampilkan `-` redup berukuran sedang
   (`#sehat-skor[data-kosong="true"]`, 2–2,65 rem, `--muted`) di sebelah `/ 100`, bukan tanda hubung
   raksasa yang tampak seperti blok hitam/putih solid.
 - Buku Transaksi: `.buku-kontrol` memisahkan baris filter (`#form-filter`: Bulan, Jenis, Cari keterangan,
@@ -287,4 +286,31 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Tombol "Catat" ganda dihapus: CTA sapaan, tombol di grafik kosong, aksi Kesehatan Finansial saat
   berisi "Catat Pengeluaran", tombol header, dan tombol di empty state Anggaran. Aksi kontekstual
   lain (Atur Anggaran, Muat contoh data, dll.) tetap.
+
+## Arah visual dan alasan keputusan (Des 2026)
+- Dial: ENERGY 2 / RHYTHM 2 / MOTION 2. Energi seimbang karena produk keuangan butuh tenang namun
+  tetap punya satu titik fokus kuat per layar (saldo, skor, demo). Ritme konsisten dengan beberapa
+  jeda komposisi (hero dua kolom, strip janji, daftar fitur bernomor, panel bento kesehatan).
+  Gerak terukur: hanya menjelaskan perubahan state (saldo bergulir, grafik tergambar, View
+  Transitions navigasi) dan berhenti total saat `prefers-reduced-motion`.
+- Warna: kertas `#FBFBF8` dan tinta `#0C0C0B` membentuk identitas buku besar; lime `#C9F24D` hanya
+  untuk aksi utama, penanda aktif, dan cincin fokus karena di atas putih lime tidak terbaca sebagai
+  isian tipis. Merah hanya untuk pengeluaran/lewat anggaran; hijau dan kuning hanya titik status.
+- Tipografi: Plus Jakarta Sans dipilih karena bentuk humanisnya terbaca ramah untuk catatan harian;
+  IBM Plex Mono untuk semua angka keuangan agar digit sejajar. Bobot hanya 400-700; tidak ada 800
+  sintetis. Label kecil (kepala kolom tabel, caption formulir) memakai kapital 0,66-0,70rem dengan
+  tracking 0,06-0,12em sebagai konvensi kepala kolom buku besar, bukan judul.
+- Bentuk: radius 2px (stempel/badge), 3px (tombol/input), 4px (kartu/panel), 0 untuk bilah grafik.
+  Satu-satunya bayangan adalah dialog (`0 32px 80px -32px`) dan bilah navigasi mengambang, karena
+  keduanya benar-benar mengambang di atas konten. Header sticky solid tanpa blur.
+- Gradasi: tidak ada gradasi aktif. Definisi lama `.brand .coin` dan `.btn-stamp` di lapis awal CSS
+  tertimpa penuh oleh lapis "Bersih" menjadi warna solid (`--tanda-bg` dan `--accent`).
+- Ikon: SVG garis buatan sendiri (rumah, centang, tanya, ekspor, target, grafik) dengan makna
+  langsung pada tabnya; tidak memakai pustaka ikon pihak ketiga.
+- Kontras: semua pasangan teks lolos WCAG AA. Pasangan `--warn` di atas `--bg-soft` (4,34:1) tidak
+  dipakai sebagai teks; label meter kekuatan sandi berada di atas `--card` (4,92:1) dan status
+  "perhatian" memakai `--ink` di atas `--warn-soft`.
+- Nilai kosong ditulis dengan tanda hubung `-`, bukan em dash. Aplikasi menampilkan status "Memuat
+  data akun..." dan panel galat dengan tombol "Coba lagi" bila data akun gagal dimuat, sehingga
+  kegagalan jaringan tidak pernah menimpa data cloud dengan snapshot lokal kosong.
 
