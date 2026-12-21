@@ -86,6 +86,8 @@
   --r-input: 8px;
   --r-stamp: 8px;
   --r-pill: 999px;
+  --r-sheet: 16px; /* sudut atas bottom sheet */
+  --r-bar: 4px; /* ujung batang grafik, seperempat lingkar */
 
   /* ---------- Bayangan: satu lapis tipis, bukan garis ---------- */
   --shadow-kartu: light-dark(
