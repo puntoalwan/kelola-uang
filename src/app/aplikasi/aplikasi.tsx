@@ -701,7 +701,16 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <button type="button" id="btn-aset-baru" className="btn-kecil">+ Aset</button>
               </div>
               <ul className="kekayaan-list" id="daftar-aset"></ul>
-              <p id="aset-kosong" className="empty-state" hidden>Belum ada aset tercatat.</p>
+              <div id="aset-kosong" className="empty-state" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 8h16v12H4Z" />
+                  <path d="M4 8V5l6-2 2 5" />
+                </svg>
+                <p>Belum ada aset tercatat. Tambahkan tabungan atau barang berharga supaya kekayaan bersihmu terlihat.</p>
+                <div className="empty-aksi-row">
+                  <button type="button" id="btn-aset-kosong" className="btn-stamp">Tambah Aset Pertama</button>
+                </div>
+              </div>
               <p className="kekayaan-total">Total aset <strong id="total-aset">Rp0</strong></p>
             </section>
 
@@ -714,7 +723,15 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
                 <button type="button" id="btn-utang-baru" className="btn-kecil">+ Utang</button>
               </div>
               <ul className="kekayaan-list" id="daftar-utang"></ul>
-              <p id="utang-kosong" className="empty-state" hidden>Belum ada utang tercatat. Pertahankan.</p>
+              <div id="utang-kosong" className="empty-state" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <p>Belum ada utang tercatat. Pertahankan. Kalau nanti ada cicilan, catat di sini agar rasio utang terpantau.</p>
+                <div className="empty-aksi-row">
+                  <button type="button" id="btn-utang-kosong" className="btn-stamp">Tambah Utang</button>
+                </div>
+              </div>
               <p className="kekayaan-total">Total utang <strong id="total-utang">Rp0</strong></p>
               <p className="muted" id="cicilan-ket">Cicilan per bulan Rp0.</p>
             </section>

@@ -220,6 +220,7 @@ function bindTujuan(): void {
 /* ---------- Kekayaan: aset + utang ---------- */
 function bindKekayaan(): void {
   dengar($('btn-aset-baru'), 'click', function () { bukaDialogAset(null); });
+  dengar($('btn-aset-kosong'), 'click', function () { bukaDialogAset(null); });
   dengar($('btn-aset-batal'), 'click', function () { $<HTMLDialogElement>('dialog-aset').close(); });
   dengar($<HTMLDialogElement>('dialog-aset'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-aset').close(); });
   dengar($('btn-aset-hapus'), 'click', function () {
@@ -256,6 +257,7 @@ function bindKekayaan(): void {
   });
 
   dengar($('btn-utang-baru'), 'click', function () { bukaDialogUtang(null); });
+  dengar($('btn-utang-kosong'), 'click', function () { bukaDialogUtang(null); });
   dengar($('btn-utang-batal'), 'click', function () { $<HTMLDialogElement>('dialog-utang').close(); });
   dengar($<HTMLDialogElement>('dialog-utang'), 'click', function (e) { if (e.target === e.currentTarget) $<HTMLDialogElement>('dialog-utang').close(); });
   dengar($('btn-utang-hapus'), 'click', function () {
