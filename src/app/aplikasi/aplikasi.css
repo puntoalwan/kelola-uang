@@ -1498,9 +1498,18 @@
   #konten-aplikasi[data-memuat="true"] { opacity: 0.55; }
 
   /* ---- Halaman masuk/daftar/reset (auth) ---- */
+  /* Di layar lebar kartu duduk di tengah vertikal; di ponsel cukup atas dengan
+     napas 1rem, tanpa memaksa tinggi penuh. */
   main.auth-wrap {
     padding-block: clamp(1.5rem, 5vw, 3rem) 2rem;
     display: flex; justify-content: center;
+  }
+  @media (min-width: 768px) {
+    main.auth-wrap { align-items: center; min-block-size: calc(100dvh - 12rem); padding-block: 2rem; }
+  }
+  @media (max-width: 767px) {
+    main.auth-wrap { padding-inline: 0; }
+    .auth-kartu { inline-size: 100%; }
   }
   footer.footer-auth { padding-block-end: 2rem; }
   /* Kerangka muat: bentuk halaman sebelum data akun siap. */
@@ -1583,11 +1592,6 @@
     text-decoration-color: var(--line-strong); white-space: nowrap;
   }
   .sandi-label .btn-link:hover { background: transparent; color: var(--muted); text-decoration-color: var(--ink); }
-  .auth-kaki {
-    margin: 1.15rem 0 0; padding-block-start: 0.85rem;
-    font-size: 0.76rem; line-height: 1.5;
-  }
-  .auth-kaki a { color: var(--ink); text-underline-offset: 3px; }
 
   /* ---- Tab Masuk/Daftar: indikator geser + layar yang meluncur ---- */
   .auth-tabs {
@@ -1845,7 +1849,9 @@
   }
   .sandi-ukur-batang span {
     block-size: 5px; border-radius: var(--r-pill);
-    background: var(--line);
+    /* Segmen kosong memakai --line-strong: di tema gelap --line nyaris menyatu
+       dengan kartu sehingga penilaian password seperti hilang. */
+    background: var(--line-strong);
     transition: background-color 0.28s ease;
   }
   .sandi-ukur-batang span[data-isi="ya"] {
@@ -1863,6 +1869,8 @@
     color: var(--ink);
     animation: sandiPop 0.28s var(--ease);
   }
+  /* Warna label memakai nilai yang sama dengan segmen batangnya supaya makna
+     "lemah/cukup/kuat" tidak bergantung pada warna batang yang tipis. */
   .sandi-ukur[data-tingkat="lemah"] .sandi-ukur-label { color: var(--red); }
   .sandi-ukur[data-tingkat="cukup"] .sandi-ukur-label { color: var(--warn); }
   .sandi-ukur[data-tingkat="kuat"] .sandi-ukur-label { color: var(--ok); }

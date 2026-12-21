@@ -620,7 +620,7 @@ export default function AuthPanel({ onSelesai }: Props) {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nama@gmail.com"
+                placeholder="nama@email.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -669,7 +669,7 @@ export default function AuthPanel({ onSelesai }: Props) {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nama@gmail.com"
+                placeholder="nama@email.com"
                 required
                 value={emailDaftar}
                 onChange={(e) => setEmailDaftar(e.target.value)}
@@ -732,7 +732,7 @@ export default function AuthPanel({ onSelesai }: Props) {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nama@gmail.com"
+                placeholder="nama@email.com"
                 required
                 value={emailLupa}
                 onChange={(e) => setEmailLupa(e.target.value)}
@@ -799,12 +799,6 @@ export default function AuthPanel({ onSelesai }: Props) {
         )}
           </div>
         </div>
-
-        <p className="auth-kaki muted">
-          {tahap === 'daftar' ? 'Dengan mendaftar' : 'Dengan masuk'}, kamu menyetujui{' '}
-          <a href="/syarat">Ketentuan Layanan</a> dan{' '}
-          <a href="/privasi">Kebijakan Privasi</a>.
-        </p>
       </section>
     </main>
   );
