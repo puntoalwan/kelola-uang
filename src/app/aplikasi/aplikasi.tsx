@@ -31,50 +31,65 @@ function namaDariSesi(s: Session | null | undefined): string {
   return typeof v === 'string' ? v.trim().slice(0, 30) : '';
 }
 
-// Hanya muat paket Supabase saat browser memang menyimpan sesi akun.
-function adaSesiTersimpan(): boolean {
-  try {
-    return Object.keys(window.localStorage).some(function (k) {
-      return k.startsWith('sb-') && k.includes('auth-token');
-    });
-  } catch {
-    return true;
-  }
+// Penanda "ada sesi" dipasang skrip inline di layout sebelum halaman dilukis.
+// CSS memakai penanda ini untuk menyembunyikan form auth pada pengunjung yang
+// sudah punya sesi, jadi form tetap bisa dirender statis tanpa berkedip.
+function sesiSudahDitandai(): boolean {
+  return document.documentElement.dataset.sesi === 'ada';
+}
+
+// Penanda harus ikut dilepas saat sesi berakhir, kalau tidak form auth tetap
+// tersembunyi setelah pengguna keluar.
+function tandaiSesi(ada: boolean): void {
+  if (ada) document.documentElement.dataset.sesi = 'ada';
+  else delete document.documentElement.dataset.sesi;
 }
 
 export default function Aplikasi() {
-  const [sesi, setSesi] = useState<Session | null | undefined>(supabaseSiap() ? undefined : null);
+  // Mulai dari form auth (null) di server maupun klien supaya HTML statis sama
+  // dengan render hidrasi. Jika penanda sesi ada, effect di bawah menggantinya
+  // dengan kerangka muat sebelum pengguna sempat melihat form.
+  const [sesi, setSesi] = useState<Session | null | undefined>(null);
   const [namaLokal, setNamaLokal] = useState<{ id: string; nama: string } | null>(null);
   const idPengguna = sesi?.user?.id || '';
 
   useEffect(function () {
     if (!supabaseSiap()) return;
+    if (!sesiSudahDitandai()) {
+      // Tidak ada sesi tersimpan: tidak perlu memuat paket Supabase sama sekali.
+      // (setState dijalankan di microtask agar lolos aturan react-hooks.)
+      void Promise.resolve().then(function () {
+        setSesi((sebelumnya) => (sebelumnya === undefined ? null : sebelumnya));
+      });
+      return;
+    }
     let aktif = true;
     let langganan: { subscription: { unsubscribe: () => void } } | undefined;
-    if (!adaSesiTersimpan()) {
-      void Promise.resolve().then(function () {
-        if (aktif) setSesi(null);
-      });
-      return function () {
-        aktif = false;
-      };
-    }
+    void Promise.resolve().then(function () {
+      setSesi(undefined);
+    });
     void ambilSupabase().then(function (sb) {
       if (!aktif) return;
       if (!sb) {
         setSesi(null);
+        tandaiSesi(false);
         return;
       }
       sb.auth
         .getSession()
         .then(function ({ data }) {
-          if (aktif) setSesi(data.session);
+          if (!aktif) return;
+          setSesi(data.session);
+          tandaiSesi(Boolean(data.session));
         })
         .catch(function () {
-          if (aktif) setSesi(null);
+          if (!aktif) return;
+          setSesi(null);
+          tandaiSesi(false);
         });
       const { data } = sb.auth.onAuthStateChange(function (_event, s) {
         if (sedangResetSandi()) return;
+        tandaiSesi(Boolean(s));
         setSesi(s);
       });
       langganan = data;
@@ -91,6 +106,7 @@ export default function Aplikasi() {
     const sb = await ambilSupabase();
     await sb?.auth.signOut();
     bersihkanDataLokal();
+    tandaiSesi(false);
   }
 
   if (sesi === undefined) {
@@ -125,7 +141,10 @@ export default function Aplikasi() {
             <ThemeToggle />
           </div>
         </header>
-        <AuthPanel onSelesai={setSesi} />
+        <AuthPanel onSelesai={function (s) {
+          tandaiSesi(true);
+          setSesi(s);
+        }} />
         <footer className="site footer-auth">
           <div className="wrap footer-inner">
             <p>Catatan keuanganmu tersimpan di akunmu.</p>

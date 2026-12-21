@@ -12,7 +12,7 @@ import "./globals.css";
 // next/font mengunduh berkas saat build lalu menyajikannya dari domain sendiri.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -21,8 +21,11 @@ const SITE_URL = "https://kelola-uang-eta.vercel.app";
 
 // Pasang tema pilihan pengguna sebelum halaman dilukis agar tidak berkedip.
 // Tanpa pilihan tersimpan, CSS light-dark() mengikuti prefers-color-scheme.
+// Sekaligus tandai bila browser menyimpan sesi akun: halaman /aplikasi
+// dirender statis dengan form auth, lalu CSS menyembunyikannya sampai
+// pemeriksaan sesi selesai supaya tidak ada kedipan form untuk pengguna lama.
 const skripTema =
-  '(function(){try{var t=localStorage.getItem("kelola-uang-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();';
+  '(function(){try{var t=localStorage.getItem("kelola-uang-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")!==-1){document.documentElement.dataset.sesi="ada";break;}}}catch(e){}})();';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

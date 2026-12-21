@@ -355,3 +355,23 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Alat ukur: `scripts/audit-visual.mjs` (light+dark x 360/390/768/1024/1440) melaporkan jumlah elemen
   bergaris, overflow horizontal, font, radius, elemen tertutup nav, dan posisi kartu auth. Hasil akhir:
   0 garis, 0 overflow, 0 tertutup, Inter di semua teks.
+- Alat ukur performa: `scripts/audit-performa.mjs` (390x844 @2x, CPU 4x, Slow 4G, median 3-5 muat)
+  mencatat LCP/FCP/CLS/TBT, respons klik, byte per jenis aset, dan header cache/kompresi.
+
+## Revisi: sapuan performa dan kebersihan (Des 2026)
+
+- `/aplikasi` dirender statis dengan form auth. Skrip inline di `<head>` menandai
+  `html[data-sesi="ada"]` bila `localStorage` menyimpan sesi akun, dan CSS menyembunyikan form sampai React
+  menukarnya dengan kerangka muat. Efeknya: pengunjung tanpa akun langsung melihat form (LCP 3064 ms -> ~1396 ms
+  pada 4x CPU), pengguna lama tidak melihat kedipan, dan paket Supabase (243 KB mentah) hanya dimuat saat sesi ada.
+  Penanda dilepas saat keluar akun agar form kembali terlihat.
+- Inter dipangkas ke 400/600/700 (bobot 500 hanya dipakai satu label sumbu grafik yang kini 600). Semua bobot
+  memakai berkas variabel yang sama per subset, jadi byte font tidak bertambah, jumlah `@font-face` turun
+  dari 28 ke 21 blok.
+- Gradasi aksen dicabut dari koin merek, bilah kategori, bilah target, dan tombol utama: isi solid `--accent`,
+  hover `--accent-bright` dalam 0,16 detik. Gradasi yang tersisa hanya gradasi transparan untuk memudar tepi
+  (bayangan scroll dialog, kilau kerangka).
+- `.nav-catat:hover .nav-catat-ikon` tidak lagi menggeser ikon 1px; hover hanya mengubah warna permukaan.
+- Kerangka grafik memakai `--muted`, bukan `--line-strong`, supaya garis putus-putus tidak terbaca sebagai data.
+- Service worker naik ke `v12` agar HTML statis baru (form auth + penanda sesi) tidak tersaji dari cache lama.
+- Teks Ketentuan Layanan memakai titik, bukan pola "bukan X" di satu kalimat informasi keuangan.

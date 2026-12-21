@@ -56,8 +56,8 @@ export default function Beranda() {
               Catat pengeluaran, lihat sisa uang bulan ini
             </h1>
             <p className="sub">
-              Catat pemasukan dan pengeluaran dengan akun yang sinkron antar
-              perangkat.
+              Catat pemasukan dan pengeluaran; datanya tersimpan di akunmu dan
+              terbuka di ponsel maupun laptop.
             </p>
             <div className="hero-cta">
               <Link className="btn-stamp" href="/aplikasi">

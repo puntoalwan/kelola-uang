@@ -40,7 +40,7 @@ export default function HalamanSyarat() {
         </ul>
 
         <h2>Informasi keuangan</h2>
-        <p>Angka, skor kesehatan finansial, dan saran di aplikasi dihitung dari data yang kamu masukkan. Hasilnya bersifat informasi umum untuk membantu mencatat kebiasaan keuangan, bukan nasihat keuangan, investasi, pajak, atau hukum yang disesuaikan dengan keadaanmu.</p>
+        <p>Angka, skor kesehatan finansial, dan saran di aplikasi dihitung dari data yang kamu masukkan. Hasilnya bersifat informasi umum untuk membantu mencatat kebiasaan keuangan, dan bukan nasihat keuangan, investasi, pajak, atau hukum yang disesuaikan dengan keadaanmu.</p>
 
         <h2>Data dan cadangan</h2>
         <ul>
