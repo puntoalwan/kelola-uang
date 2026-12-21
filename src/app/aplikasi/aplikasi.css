@@ -507,8 +507,8 @@
     min-block-size: 3px;
     transition: block-size 0.6s var(--ease);
   }
-  .tren-batang.masuk { background: var(--accent); }
-  .tren-batang.keluar { background: var(--line-strong); }
+  .tren-batang.masuk { background: var(--chart-1); }
+  .tren-batang.keluar { background: var(--chart-2); }
   .tren-grup.kini {
     background: var(--bg-soft);
     border-radius: 8px;
@@ -525,8 +525,8 @@
     display: inline-block; inline-size: 0.75rem; block-size: 0.75rem;
     border-radius: var(--r-btn); margin-inline-end: 0.35rem; vertical-align: -1px;
   }
-  .tren-ket .k-masuk i { background: var(--accent); }
-  .tren-ket .k-keluar i { background: var(--line-strong); }
+  .tren-ket .k-masuk i { background: var(--chart-1); }
+  .tren-ket .k-keluar i { background: var(--chart-2); }
 
   /* ---------- Grafik aliran saldo ---------- */
   .grafik-wrap { position: relative; }
@@ -862,20 +862,30 @@
   @media (min-width: 960px) { .cat-list { grid-template-columns: 1fr 1fr; column-gap: 2.75rem; } }
 
   .tren-batang { border-radius: 4px 4px 0 0; }
-  .tren-batang.masuk { background: var(--ink); }
-  .tren-batang.keluar { background: var(--line-strong); }
+  .tren-batang.masuk { background: var(--chart-1); }
+  .tren-batang.keluar { background: var(--chart-2); }
   .tren-grup.kini { background: var(--bg-soft); border-radius: var(--r-btn); }
   .tren-label { font-family: var(--f-text); font-size: 0.72rem; font-weight: 600; }
   .tren-ket { font-family: var(--f-text); font-size: 0.72rem; }
-  .tren-ket .k-masuk i { background: var(--ink); }
-  .tren-ket .k-keluar i { background: var(--line-strong); }
+  .tren-ket .k-masuk i { background: var(--chart-1); }
+  .tren-ket .k-keluar i { background: var(--chart-2); }
 
-  .grafik-wrap .garis-saldo { stroke: var(--ink); stroke-width: 2; }
-  .grafik-wrap .titik { fill: var(--ink); }
-  .grafik-wrap .garis-nol { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
-  .grafik-wrap .garis-x { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
-  .grafik-wrap .teks-grid { font-family: var(--f-num); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .grafik-wrap .label-akhir { fill: var(--ink); font-family: var(--f-num); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .grafik-wrap .garis-saldo { stroke: var(--chart-1); stroke-width: 2; }
+  .grafik-wrap .titik { fill: var(--chart-1); }
+  .grafik-wrap .garis-nol { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 4 4; }
+  .grafik-wrap .garis-x { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 2 3; }
+  /* Label sumbu memakai --chart-label, bukan --line: garis grid boleh pucat,
+     teks tidak. Sebelumnya label tenggelam di tema gelap. */
+  .grafik-wrap .teks-grid {
+    fill: var(--chart-label);
+    font-family: var(--f-num); font-size: 11px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .grafik-wrap .label-akhir {
+    fill: var(--chart-1);
+    font-family: var(--f-num); font-size: 11px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
   .grafik-tip {
     background: var(--ink); color: var(--tip-ink);
     border-radius: var(--r-btn); font-family: var(--f-num);
@@ -1652,8 +1662,8 @@
     border-radius: 2px 2px 0 0;
     transition: block-size 0.3s var(--ease);
   }
-  .wawasan-batang span.isi { background: var(--ink); }
-  .wawasan-batang span.kini { background: var(--accent); }
+  .wawasan-batang span.isi { background: var(--chart-3); }
+  .wawasan-batang span.kini { background: var(--chart-1); }
   .wawasan-ritme-kaki {
     display: flex; justify-content: space-between; gap: 0.5rem;
     margin-block-start: 0.35rem;
@@ -1662,6 +1672,12 @@
   }
   @media (max-width: 860px) {
     .wawasan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Di ponsel semua sel bertumpuk satu kolom supaya angka tidak terpotong. */
+  @media (max-width: 640px) {
+    .wawasan-grid { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .wawasan-sel { padding: 0.6rem 0.7rem; }
+    .wawasan-angka { font-size: 1.05rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .wawasan-batang span { transition: none; }
