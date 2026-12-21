@@ -27,6 +27,9 @@
 # tangkapan layar alat desain
 /.hallmark/
 
+# hasil audit visual (dibuat ulang oleh scripts/audit-visual.mjs)
+/scripts/audit-visual.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*
