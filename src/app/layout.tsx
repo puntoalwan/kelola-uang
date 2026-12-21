@@ -1,21 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import PwaRegister from "@/components/pwa-register";
+// tokens.css sengaja dimuat sebelum globals.css agar variabel palet sudah ada
+// saat aturan komponen dibaca.
+import "./tokens.css";
 import "./globals.css";
 
-// Tipografi: Plus Jakarta Sans untuk antarmuka, IBM Plex Mono untuk angka keuangan.
+// Tipografi: Inter untuk antarmuka dan angka keuangan. Angka memakai
+// font-variant-numeric: tabular-nums (lihat tokens.css), jadi kolom uang tetap
+// sejajar tanpa keluarga monospace.
 // next/font mengunduh berkas saat build lalu menyajikannya dari domain sendiri.
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-ibm-plex-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -55,8 +53,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBFBF8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0A0A" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF9F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0F0D" },
   ],
   colorScheme: "light dark",
 };
@@ -69,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${ibmPlexMono.variable}`}
+      className={inter.variable}
       suppressHydrationWarning
     >
       <body>

@@ -10,7 +10,8 @@ import { useEffect, useState } from "react";
 type Tema = "light" | "dark";
 
 const KUNCI_SIMPAN = "kelola-uang-tema";
-const WARNA_TEMA: Record<Tema, string> = { light: "#FBFBF8", dark: "#0A0A0A" };
+// Samakan dengan --ground di tokens.css agar bilah browser tidak berkedip.
+const WARNA_TEMA: Record<Tema, string> = { light: "#FAF9F5", dark: "#0B0F0D" };
 
 function bacaTema(): Tema {
   const atribut = document.documentElement.dataset.theme;

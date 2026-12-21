@@ -1,0 +1,125 @@
+/* =========================================================================
+   Token global Kelola Uang.
+
+   Satu sumber untuk warna, permukaan, radius, dan tipografi. Semua halaman
+   (/ , /aplikasi, /privasi, /syarat, 404) membaca variabel yang sama, jadi
+   mengganti palet cukup di berkas ini.
+
+   Palet: forest/emerald yang tenang. Bukan hijau limau, bukan biru Material.
+   Kontras teks terhadap latar (dihitung WCAG 2.1):
+     light  ink 17.3 | muted 5.8 | accent 5.8 | red 5.2 | ok 6.0 | warn 5.6
+     dark   ink 16.8 | muted 8.1 | accent 7.1 | red 7.9 | ok 8.6 | warn 10.4
+   Semua label teks >= 4.5:1; garis bantu (--line) sengaja rendah karena tidak
+   membawa informasi sendiri.
+   ========================================================================= */
+:root {
+  color-scheme: light dark;
+
+  /* ---------- Permukaan ---------- */
+  --ground: light-dark(#FAF9F5, #0B0F0D); /* latar halaman */
+  --bg-soft: light-dark(#EFF1E9, #182019); /* blok lembut, isian, bilah */
+  --surface: light-dark(#FFFFFF, #121815); /* kartu dan dialog */
+  --surface-tipis: light-dark(#F4F5EE, #161E19); /* kartu penanda ringan */
+  --card: var(--surface); /* nama lama, tetap dipakai beberapa komponen */
+
+  /* ---------- Teks ---------- */
+  --ink: light-dark(#11170F, #ECF1E9);
+  --muted: light-dark(#5B6459, #9EABA1);
+  --ink-lawan: light-dark(#FFFFFF, #06110B); /* teks di atas accent */
+
+  /* ---------- Garis: hanya untuk input, fokus, dan pemisah baris ---------- */
+  --line: light-dark(#DCE2D6, #25312A);
+  --line-strong: light-dark(#C3CCC3, #3A4A40);
+  --border: var(--line);
+
+  /* ---------- Aksen: aksi utama, penanda aktif, fokus ---------- */
+  --accent: light-dark(#1F6F4A, #46B07E);
+  --accent-bright: light-dark(#27865A, #56C48F);
+  --accent-soft: light-dark(#E3F0E5, #16281E);
+  --accent-ink: var(--ink-lawan);
+
+  /* ---------- Status ---------- */
+  --red: light-dark(#B4452F, #F08A6E);
+  --red-soft: light-dark(#FBEDE8, #2A1712);
+  --ok: light-dark(#2F6B4A, #5CC08C);
+  --warn: light-dark(#8A5A12, #E8B65C);
+  --warn-soft: light-dark(#FBF3E0, #2A2110);
+
+  /* ---------- Grafik: tiga seri yang tetap terbedakan buta warna ---------- */
+  --chart-1: light-dark(#1F6F4A, #46B07E); /* saldo / masuk */
+  --chart-2: light-dark(#AC5233, #E08A6A); /* keluar */
+  --chart-3: light-dark(#2B6C7C, #5FA9BC); /* seri ketiga */
+  --chart-grid: var(--line);
+  --chart-label: var(--muted);
+
+  --green: var(--ink);
+  --green-soft: light-dark(#EFF1E9, #1B1B18);
+  --primary: var(--ink);
+  --primary-soft: var(--bg-soft);
+  --focus: light-dark(#1F6F4A, #46B07E);
+
+  /* ---------- Penanda blok (koin brand, ikon nav aktif) ---------- */
+  --tanda-bg: light-dark(#1F6F4A, #46B07E);
+  --tanda-ink: light-dark(#FFFFFF, #06110B);
+  --btn-ink: var(--ink-lawan);
+  --tip-ink: light-dark(#FFFFFF, #06110B);
+
+  /* ---------- Sakelar tema ---------- */
+  /* Pasangan sengaja dibuat berkebalikan: track terang memakai knob gelap, dan
+     sebaliknya, supaya knob selalu >= 3:1 terhadap track-nya. */
+  --sakelar-track: light-dark(#7C8A80, #3A4A40);
+  --sakelar-track-aktif: light-dark(#3E4F44, #C3CCC3);
+  --sakelar-knob: light-dark(#FFFFFF, #06110B);
+  /* Ikon yang terlihat: bulan saat terang (di atas track gelap), matahari saat
+     gelap (di atas track terang). Ikon yang tertutup knob tidak perlu kontras. */
+  --sakelar-ikon-bulan: #FFFFFF;
+  --sakelar-ikon-matahari: light-dark(#7C8A80, #06110B);
+
+  /* ---------- Tipografi ---------- */
+  --f-text: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-disp: var(--f-text);
+  --f-num: var(--f-text); /* angka memakai Inter + tabular-nums, bukan mono */
+
+  /* ---------- Bentuk ---------- */
+  --r-card: 10px;
+  --r-btn: 8px;
+  --r-input: 8px;
+  --r-stamp: 8px;
+  --r-pill: 999px;
+
+  /* ---------- Bayangan: satu lapis tipis, bukan garis ---------- */
+  --shadow-kartu: light-dark(
+    0 1px 2px rgb(17 23 15 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.4)
+  );
+  --shadow-naik: light-dark(
+    0 10px 30px -18px rgb(17 23 15 / 0.35),
+    0 10px 30px -18px rgb(0 0 0 / 0.6)
+  );
+  --shadow: var(--shadow-kartu);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- Bayangan bersama halaman lain ---------- */
+  --shade-18: rgb(0 0 0 / 0.18);
+  --shade-35: rgb(20 12 4 / 0.35);
+  --shade-40: rgb(0 0 0 / 0.4);
+  --shade-45: rgb(0 0 0 / 0.45);
+  --shade-50: rgb(0 0 0 / 0.5);
+  --shade-55: rgb(0 0 0 / 0.55);
+  --backdrop-dialog: rgb(11 15 13 / 0.55);
+  --backdrop-modal: rgb(11 15 13 / 0.55);
+}
+
+/* Pengguna bisa mengunci tema manual lewat sakelar header (lihat ThemeToggle). */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Angka: tabular-nums supaya kolom uang sejajar dan odometer tidak goyang. */
+:where(table, .hero-balance, [data-num], input[inputmode="decimal"], .kekayaan-list, .tujuan-kartu) {
+  font-variant-numeric: tabular-nums;
+}

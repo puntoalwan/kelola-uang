@@ -1,27 +1,6 @@
 /* Hallmark · checked: 2026-12-20 · genre: editorial · theme: Bersih · states: 8 · contrast: pass · v2.0.0 */
-  :root {
-    color-scheme: light dark;
-    --ground: light-dark(#FBFBF8, #0A0A0A);
-    --bg-soft: light-dark(#F1F1EA, #171715);
-    --card: light-dark(#FFFFFF, #121211);
-    --ink: light-dark(#0C0C0B, #F5F5EF);
-    --muted: light-dark(#6B6B63, #9A9A90);
-    --line: light-dark(#E3E3DA, #262624);
-    --line-strong: light-dark(#C7C7BC, #3C3C39);
-    --accent: light-dark(#C9F24D, #D0F45E);
-    --accent-bright: light-dark(#D8FA6E, #DFFF80);
-    --accent-ink: light-dark(#0C0C0B, #0A0A0A);
-    --red: light-dark(#B8391F, #FF7A5E);
-    --focus: light-dark(#0C0C0B, #D0F45E);
-    --tanda-bg: light-dark(#0C0C0B, #D0F45E);
-    --tanda-ink: light-dark(#C9F24D, #0A0A0A);
-    --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
-    --f-disp: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
-    --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --r-card: 4px;
-    --r-btn: 3px;
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+/* Palet, radius, dan tipografi berasal dari tokens.css. Berkas ini hanya
+   mengatur tata letak halaman depan. */
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"] { color-scheme: dark; }
 
@@ -42,10 +21,11 @@
   :where(a, button, input, select, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
   }
+  /* Skip-link: tidak terlihat sampai menerima fokus keyboard. */
   .skip-link {
     position: fixed; inset-inline-start: 1rem; inset-block-start: 0; z-index: 100;
     background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
-    border-radius: 0 0 3px 3px; text-decoration: none; font-weight: 600;
+    border-radius: 0 0 var(--r-btn) var(--r-btn); text-decoration: none; font-weight: 600;
     clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap;
   }
   .skip-link:focus-visible { clip-path: none; inline-size: auto; block-size: auto; overflow: visible; }

@@ -1,15 +1,8 @@
-/* CSS untuk halaman 404. Font dari next/font (variabel di globals.css). */
+/* CSS untuk halaman 404. Font dari next/font (variabel di globals.css).
+   Palet dan radius berasal dari tokens.css. */
 
-:root {
-  color-scheme: light dark;
-  --ground: light-dark(#FBFBF8, #0A0A0A); --card: light-dark(#FFFFFF, #121211);
-  --ink: light-dark(#0C0C0B, #F5F5EF); --muted: light-dark(#6B6B63, #9A9A90);
-  --line: light-dark(#E3E3DA, #262624); --line-strong: light-dark(#C7C7BC, #3C3C39);
-  --accent: light-dark(#C9F24D, #D0F45E); --accent-bright: light-dark(#D8FA6E, #DFFF80);
-  --accent-ink: light-dark(#0C0C0B, #0A0A0A); --focus: light-dark(#0C0C0B, #D0F45E);
-  --f-text: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-num: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
