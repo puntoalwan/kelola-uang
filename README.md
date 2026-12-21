@@ -47,6 +47,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable/anon key>
 
 Lalu jalankan `supabase/schema.sql` di SQL Editor Supabase dan atur template email OTP sesuai `supabase/email-templates.md`.
 
+Pilih region project Singapore atau Jakarta saat membuat project Supabase. Aplikasi tidak memakai server perantara: browser memanggil REST Supabase langsung, jadi jarak pengguna ke database menentukan latensi sinkronisasi.
+
 ```bash
 npm install && npm run dev
 ```

@@ -373,5 +373,16 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   (bayangan scroll dialog, kilau kerangka).
 - `.nav-catat:hover .nav-catat-ikon` tidak lagi menggeser ikon 1px; hover hanya mengubah warna permukaan.
 - Kerangka grafik memakai `--muted`, bukan `--line-strong`, supaya garis putus-putus tidak terbaca sebagai data.
+- Dasbor dipisah ke `aplikasi-inti.tsx` lewat `next/dynamic` (`ssr: false`, kerangka sesi sebagai
+  pemuat) dan chunk-nya mulai diunduh bersamaan dengan paket Supabase saat penanda sesi ada. Tamu hanya
+  menghidrasi kartu auth. JS kirim `/aplikasi` 170 -> 151 KB gz, `/` 177 -> 158 KB gz (prefetch `/aplikasi`
+  ikut mengecil); chunk dasbor 89 KB mentah tidak pernah dimuat tanpa sesi.
+- TBT beranda tetap sekitar 1,3 dtk di CPU 4x. Long task pertama (746-777 ms, mulai 484-555 ms) adalah
+  hidrasi pohon React App Router (react-dom 224 KB + react 163 KB mentah). Memblokir prefetch `/aplikasi`
+  tidak menurunkan TBT (1159-1397 ms vs 897-1343 ms), jadi prefetch tetap dipakai.
+- Manifest hanya menerima satu `theme_color`, jadi nilainya tetap `#FAF9F5`; status bar browser mengikuti
+  `viewport.themeColor` yang punya pasangan light/dark.
+- Region project Supabase tidak terekspos di respons REST (hanya `sb-project-ref`), jadi README menambahkan
+  anjuran memilih region Singapore atau Jakarta saat membuat project.
 - Service worker naik ke `v12` agar HTML statis baru (form auth + penanda sesi) tidak tersaji dari cache lama.
 - Teks Ketentuan Layanan memakai titik, bukan pola "bukan X" di satu kalimat informasi keuangan.
