@@ -185,6 +185,54 @@ function ukur() {
   const navRect = nav ? nav.getBoundingClientRect() : null;
   const konten = document.querySelector("main#konten-utama");
   const kontenRect = konten ? konten.getBoundingClientRect() : null;
+
+  /*
+   * Bilah bawah memang menumpang di atas halaman, jadi tumpang-tindih dengan
+   * <main> saat halaman di posisi atas itu wajar. Yang diukur: setelah digulir
+   * sampai dasar, masih adakah teks yang tertutup bilah? Itu baru pelanggaran.
+   */
+  let tertutup = 0;
+  let contohTertutup = [];
+  if (navRect && getComputedStyle(nav).position === "fixed") {
+    const gulirAwal = window.scrollY;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const navKini = nav.getBoundingClientRect();
+    for (const el of semua) {
+      if (nav.contains(el) || el.contains(nav)) continue;
+      if (el.tagName === "MAIN" || el.tagName === "HTML" || el.tagName === "BODY") continue;
+      const cs = getComputedStyle(el);
+      if (cs.position === "fixed" || cs.position === "absolute") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.bottom <= navKini.top) continue;
+      const teksSendiri = [...el.childNodes].some(
+        (n) => n.nodeType === 3 && n.textContent.trim().length > 1
+      );
+      if (!teksSendiri) continue;
+      tertutup++;
+      if (contohTertutup.length < 4) {
+        contohTertutup.push(
+          el.tagName.toLowerCase() +
+            (typeof el.className === "string" && el.className.trim()
+              ? "." + el.className.trim().split(/\s+/).join(".")
+              : "")
+        );
+      }
+    }
+    window.scrollTo(0, gulirAwal);
+  }
+
+  const ruangBawah =
+    konten && navRect && getComputedStyle(nav).position === "fixed"
+      ? {
+          paddingBawahMain: getComputedStyle(konten).paddingBottom,
+          paddingBawahFooter: document.querySelector("footer.site")
+            ? getComputedStyle(document.querySelector("footer.site")).paddingBottom
+            : null,
+          tinggiNav: Math.round(navRect.height),
+        }
+      : null;
+
   const hero = document.querySelector(".hero-balance");
   const heroCs = hero ? getComputedStyle(hero) : null;
   const label = document.querySelector(".sakelar-tema__label");
@@ -208,12 +256,10 @@ function ukur() {
           ),
         }
       : null,
-    navMenutupiKonten: !!(
-      navRect &&
-      kontenRect &&
-      navRect.top < kontenRect.bottom &&
-      navRect.bottom > kontenRect.top
-    ),
+    navMenutupiKonten: tertutup > 0,
+    elemenTertutup: tertutup,
+    contohTertutup,
+    ruangBawah,
     heroFont: heroCs
       ? { family: heroCs.fontFamily.split(",")[0], size: heroCs.fontSize }
       : null,
@@ -330,11 +376,12 @@ for (const tema of ["light", "dark"]) {
 fs.writeFileSync(KELUARAN, JSON.stringify(hasil, null, 2), "utf8");
 
 console.log(`Audit ditulis ke ${KELUARAN}\n`);
-console.log("lebar        tab  garis  overflow  navTop  navTinggi  tab-tab");
+console.log("lebar        tab  garis  overflow  navTop  navTinggi  tertutup  tab-tab");
 for (const [kunci, tabList] of Object.entries(hasil)) {
   const ringkas = tabList.ringkasan;
   const garis = Object.values(tabList).reduce((n, x) => n + x.bergaris, 0);
   const overflow = Math.max(...Object.values(tabList).map((x) => x.overflowX));
+  const tertutup = Math.max(...Object.values(tabList).map((x) => x.elemenTertutup || 0));
   console.log(
     kunci.padEnd(12) +
       String(ringkas.nav?.tabs.length ?? 0).padStart(3) +
@@ -342,6 +389,7 @@ for (const [kunci, tabList] of Object.entries(hasil)) {
       String(overflow).padStart(10) +
       String(ringkas.nav?.top ?? "-").padStart(8) +
       String(ringkas.nav?.tinggi ?? "-").padStart(11) +
+      String(tertutup).padStart(10) +
       "  " +
       (ringkas.nav?.tabs.join(",") ?? "-")
   );

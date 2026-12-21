@@ -255,6 +255,38 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
       <header className="site">
         <div className="wrap site-inner">
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
+
+          {/* Satu elemen untuk dua tata letak: di layar lebar ia duduk sebaris di
+              dalam header, di ponsel ia menjadi bilah tetap di bawah. */}
+          <nav className="nav-main" aria-label="Navigasi utama">
+            <ul>
+              <li><a href="#lihat-ringkasan">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
+                <span>Ringkasan</span>
+              </a></li>
+              <li><a href="#lihat-anggaran">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
+                <span>Anggaran</span>
+              </a></li>
+              <li className="nav-catat-sel">
+                <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
+                  <span className="nav-catat-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                  </span>
+                  <span className="nav-catat-teks">Catat</span>
+                </button>
+              </li>
+              <li><a href="#lihat-tujuan">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+                <span>Tujuan</span>
+              </a></li>
+              <li><a href="#lihat-kekayaan">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18v2H3Zm2-2h3V9H5Zm5 0h3V5h-3Zm5 0h3v-7h-3Z"/></svg>
+                <span>Aset</span>
+              </a></li>
+            </ul>
+          </nav>
+
           <span className="spacer"></span>
           <ThemeToggle />
         </div>
@@ -691,35 +723,6 @@ function AplikasiInti({ userId, email, nama, onNamaBerubah, onKeluar }: PropsInt
         </div>
 
       </main>
-
-      <nav className="nav-main" aria-label="Navigasi utama">
-        <ul>
-          <li><a href="#lihat-ringkasan">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 10v11h6v-7h6v7h6V10Z"/></svg>
-            <span>Ringkasan</span>
-          </a></li>
-          <li><a href="#lihat-anggaran">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
-            <span>Anggaran</span>
-          </a></li>
-          <li>
-            <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
-              <span className="nav-catat-ikon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
-              <span className="nav-catat-teks">Catat</span>
-            </button>
-          </li>
-          <li><a href="#lihat-tujuan">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
-            <span>Tujuan</span>
-          </a></li>
-          <li><a href="#lihat-kekayaan">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18v2H3Zm2-2h3V9H5Zm5 0h3V5h-3Zm5 0h3v-7h-3Z"/></svg>
-            <span>Aset</span>
-          </a></li>
-        </ul>
-      </nav>
 
       <footer className="site">
         <div className="wrap footer-inner">
