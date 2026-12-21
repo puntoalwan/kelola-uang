@@ -433,5 +433,12 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   `:focus-visible` di kedua tema. Penanda fokus memakai `outline: none` dengan cincin
   `box-shadow: 0 0 0 2px var(--focus)` (hijau zaitun gelap di terang, limau di gelap). Isian
   yang tidak valid tetap memakai latar `--red-soft` dengan cincin fokus dan garis merah.
-- Service worker naik ke `v13`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
+- Backdrop `dialog::backdrop` memakai `position: fixed; inset: 0; width: 100vw;
+  height: 100dvh; z-index: 999` sehingga lapisan gelap dan blur menutup seluruh viewport dari
+  atas sampai bawah pada semua posisi gulir. Selama ada dialog modal terbuka, skrip memasang
+  `document.body.style.overflow = 'hidden'` dan `document.documentElement.style.overflow = 'hidden'`
+  (html ikut dikunci karena halaman memakai `overflow-x: clip`, sehingga body saja belum
+  menghentikan gulir viewport) lewat pemantau atribut `open`, lalu mengembalikan nilai inline
+  semula saat dialog terakhir ditutup (termasuk lewat Escape atau klik backdrop).
+- Service worker naik ke `v14`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
   nav pada 10 kombinasi tema dan lebar.

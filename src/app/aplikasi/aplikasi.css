@@ -611,7 +611,14 @@
     from { translate: 0 12px; }
     to   { translate: 0 0; }
   }
+  /* Backdrop selalu menutup seluruh viewport, termasuk saat halaman digulir. */
   dialog::backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 999;
+    margin: 0;
     background: var(--backdrop-dialog);
     backdrop-filter: blur(4px);
   }
@@ -1138,6 +1145,12 @@
     box-shadow: var(--shadow-naik);
   }
   dialog::backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 999;
+    margin: 0;
     background: var(--backdrop-modal);
     backdrop-filter: blur(4px);
   }

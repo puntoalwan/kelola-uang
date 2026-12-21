@@ -28,14 +28,55 @@ export function init(): () => void {
   bindFilter();
   bindValidasiGlobal();
   initNavigasi();
+  const lepasKunciGulir = pasangKunciGulirDialog();
 
   render();
 
   return function destroy(): void {
+    lepasKunciGulir();
     lepasSemua();
     clearTimeout(timerCari);
     timerCari = undefined;
     bersihkanTimer();
+  };
+}
+
+/* ---------- Kunci gulir halaman selama dialog modal terbuka ---------- */
+function pasangKunciGulirDialog(): () => void {
+  const daftar = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog'));
+  const akar = document.documentElement;
+  let tersimpan: { html: string; body: string } | null = null;
+
+  function kunci(): void {
+    if (tersimpan) return;
+    tersimpan = { html: akar.style.overflow, body: document.body.style.overflow };
+    /* html dan body sama-sama dikunci karena halaman memakai overflow-x: clip
+       di keduanya, sehingga body saja belum menghentikan gulir viewport. */
+    akar.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function lepas(): void {
+    if (!tersimpan) return;
+    akar.style.overflow = tersimpan.html;
+    document.body.style.overflow = tersimpan.body;
+    tersimpan = null;
+  }
+
+  function selaraskan(): void {
+    if (daftar.some(function (d) { return d.open; })) kunci();
+    else lepas();
+  }
+
+  const pengamat = new MutationObserver(selaraskan);
+  daftar.forEach(function (d) {
+    pengamat.observe(d, { attributes: true, attributeFilter: ['open'] });
+  });
+  selaraskan();
+
+  return function bersihkan(): void {
+    pengamat.disconnect();
+    lepas();
   };
 }
 
