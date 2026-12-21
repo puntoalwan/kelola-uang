@@ -19,7 +19,7 @@
   }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px;
+    outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-btn);
   }
   /* Skip-link: tidak terlihat sampai menerima fokus keyboard. */
   .skip-link {
@@ -48,7 +48,7 @@
   }
   .brand .coin {
     inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center;
-    border-radius: 2px; background: var(--tanda-bg); color: var(--tanda-ink);
+    border-radius: var(--r-btn); background: var(--tanda-bg); color: var(--tanda-ink);
     font-family: var(--f-text); font-size: 0.72rem; font-weight: 600;
   }
   .site-inner .spacer { flex: 1; }
@@ -107,7 +107,7 @@
   .demo-tag {
     font-family: var(--f-text); font-size: 0.75rem; font-weight: 600;
     color: var(--muted);
-    background: var(--bg-soft); border: 0; border-radius: 2px; padding: 0.1rem 0.4rem;
+    background: var(--bg-soft); border: 0; border-radius: var(--r-stamp); padding: 0.1rem 0.4rem;
     white-space: nowrap;
   }
   .demo-label {
@@ -234,7 +234,7 @@
   .nav-main li { display: contents; }
   .nav-main li.nav-indikator {
     display: block; position: absolute; z-index: 0; inset-block: 0; inset-inline-start: 0;
-    border-radius: 2px; background: var(--ink); pointer-events: none;
+    border-radius: var(--r-stamp); background: var(--ink); pointer-events: none;
     transition: transform 0.28s var(--ease), inline-size 0.28s var(--ease), opacity 0.18s linear;
   }
   .nav-main a {
@@ -250,11 +250,11 @@
     .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
     .nav-main ul {
       pointer-events: auto; gap: 2px; padding: 4px;
-      background: var(--card); border: 0; border-radius: 4px;
+      background: var(--card); border: 0; border-radius: var(--r-card);
       box-shadow: 0 14px 30px -18px var(--shade-45);
     }
     .nav-main li.nav-indikator { inset-block: 4px; }
-    .nav-main a { padding: 0.45rem 0.8rem; border-radius: 2px; }
+    .nav-main a { padding: 0.45rem 0.8rem; border-radius: var(--r-btn); }
     .nav-main a.nav-cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
     .nav-main a.nav-cta:hover { background: var(--accent-bright); }
   }
@@ -268,9 +268,9 @@
     }
     .nav-main a {
       flex-direction: column; gap: 0.1rem; min-block-size: 56px;
-      padding: 0.35rem 0.05rem; border-radius: 2px; font-size: 0.68rem;
+      padding: 0.35rem 0.05rem; border-radius: var(--r-btn); font-size: 0.68rem;
     }
-    .nav-main a svg { inline-size: 19px; block-size: 19px; box-sizing: content-box; padding: 4px 12px; border-radius: 2px; }
+    .nav-main a svg { inline-size: 19px; block-size: 19px; box-sizing: content-box; padding: 4px 12px; border-radius: var(--r-btn); }
     .nav-main a[aria-current] { color: var(--ink); font-weight: 700; }
     .nav-main a[aria-current] svg { background: var(--tanda-bg); color: var(--tanda-ink); }
     .nav-main a.nav-cta { color: var(--ink); font-weight: 700; }

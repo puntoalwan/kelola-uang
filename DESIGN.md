@@ -317,3 +317,41 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   data akun..." dan panel galat dengan tombol "Coba lagi" bila data akun gagal dimuat, sehingga
   kegagalan jaringan tidak pernah menimpa data cloud dengan snapshot lokal kosong.
 
+
+## Revisi: arah "produk finansial" (Des 2026)
+- Alasan: tampilan editorial lime + mono terasa seperti template, bukan produk keuangan. Identitas hijau
+  dipertahankan, tetapi neon lime dan seluruh monospace dibuang.
+- Satu sumber token: `src/app/tokens.css`, dimuat lewat `import "./tokens.css"` di `layout.tsx` sebelum
+  `globals.css` (impor CSS di dalam CSS tidak dijamin urutannya oleh Next). Blok `:root` duplikat di
+  `aplikasi.css`, `page.css`, `legal.css`, `not-found.css` dihapus; semua halaman membaca variabel yang sama.
+- Palet forest/emerald: aksen terang `#1F6F4A`, gelap `#46B07E`; latar `#FAF9F5` / `#0B0F0D`; kartu
+  `#FFFFFF` / `#121815`. Status: merah `#B4452F` / `#F08A6E`, ok `#2F6B4A` / `#5CC08C`, warn
+  `#8A5A12` / `#E8B65C`. Grafik: masuk `#1F6F4A`/`#46B07E`, keluar `#AC5233`/`#E08A6A` (versi terang
+  digelapkan dari `#C4633F` karena hanya 3,83:1), seri ketiga `#2B6C7C`/`#5FA9BC`. Label sumbu memakai
+  `--chart-label` (5,84:1 terang / 8,08:1 gelap), bukan garis grid.
+- Tipografi: Inter (next/font, bobot 400/500/600/700) untuk semua teks dan angka; Plus Jakarta Sans dan
+  IBM Plex Mono dicabut. `--f-num` tetap ada sebagai nama tetapi menunjuk Inter + `tabular-nums`. Odometer
+  `.digit` kini `inline-size: 1ch` (bukan `0.58em`) dan `.hero-balance` tanpa `letter-spacing` negatif,
+  karena lebar digit harus tepat 1ch agar strip tidak bergeser.
+- Bentuk: radius 10px kartu, 8px tombol/input/badge, 999px pil (progress bar, pegangan sheet). Kartu =
+  permukaan + radius + bayangan sangat tipis (`--shadow-kartu`), bukan garis 1px. `border: 1px` hanya
+  untuk input, fokus, dan pemisah baris tabel. Progress bar semua menjadi pil; batang tren 4px.
+- Navigasi satu markup dua tata letak (`nav.nav-main` di dalam `header.site`): >= 768px sebaris di header
+  dengan tab aktif berbidang `--accent-soft`; < 768px menjadi bilah tetap di dasar, ikon di atas label 11px,
+  tombol "+ Catat" bulat 52px terangkat di tengah, `env(safe-area-inset-bottom)`, dan ruang bawah pada
+  `main`/`footer` hanya di ponsel. Metrik audit "tertutup" diukur setelah gulir ke dasar.
+- Dialog: >= 768px modal terpusat (maks 32rem, 10px); < 768px bottom sheet selebar layar menempel dasar,
+  radius atas 16px, pegangan 36x4px, aksi `sticky` di dasar area gulir sehingga Simpan selalu terlihat,
+  target sentuh 48px. Tanggal tetap `<input type="date">` native.
+- Ringkasan >= 860px dua kolom; di bawah 640px Potret Bulan Ini, Aliran Saldo, Tren Enam Bulan, Aset, dan
+  Utang bertumpuk satu kolom tanpa overflow horizontal.
+- Keadaan kosong Aset dan Utang punya tombol aksi langsung yang membuka dialog masing-masing.
+- Auth: kartu di tengah vertikal pada >= 768px, padding horizontal 16px di ponsel, teks legal ganda di
+  dalam kartu dihapus (tautan legal tetap di footer), placeholder email `nama@email.com`. Meter kekuatan
+  sandi: segmen kosong memakai `--line-strong` agar terlihat di tema gelap, label berwarna `--red`/`--warn`
+  /`--ok`.
+- Sakelar tema (Uiverse MRez321, MIT) tetap bentuk dan animasinya; warnanya pindah ke token `--sakelar-*`
+  dengan pasangan berkebalikan sehingga knob kontras 4,5:1 (terang) dan 12,9:1 (gelap), dari 1,41:1.
+- Alat ukur: `scripts/audit-visual.mjs` (light+dark x 360/390/768/1024/1440) melaporkan jumlah elemen
+  bergaris, overflow horizontal, font, radius, elemen tertutup nav, dan posisi kartu auth. Hasil akhir:
+  0 garis, 0 overflow, 0 tertutup, Inter di semua teks.
