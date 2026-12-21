@@ -709,29 +709,44 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
 
           <div className="field" id="field-akun">
             <label htmlFor="f-akun">Sumber dana / Akun</label>
-            <select id="f-akun" name="akun" defaultValue="Tunai">
-              <option value="Tunai">Tunai</option>
-              <option value="Bank">Bank</option>
-              <option value="E-Wallet">E-Wallet</option>
-            </select>
+            <div className="pilih-bungkus">
+              <select id="f-akun" name="akun" defaultValue="Tunai">
+                <option value="Tunai">Tunai</option>
+                <option value="Bank">Bank</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
+              <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </div>
           </div>
 
           <div className="form-grid" id="field-transfer" hidden>
             <div className="field">
               <label htmlFor="f-dari">Dari akun</label>
-              <select id="f-dari" name="dari" defaultValue="Tunai">
-                <option value="Tunai">Tunai</option>
-                <option value="Bank">Bank</option>
-                <option value="E-Wallet">E-Wallet</option>
-              </select>
+              <div className="pilih-bungkus">
+                <select id="f-dari" name="dari" defaultValue="Tunai">
+                  <option value="Tunai">Tunai</option>
+                  <option value="Bank">Bank</option>
+                  <option value="E-Wallet">E-Wallet</option>
+                </select>
+                <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </div>
             </div>
             <div className="field">
               <label htmlFor="f-ke">Ke akun</label>
-              <select id="f-ke" name="ke" defaultValue="Bank">
-                <option value="Tunai">Tunai</option>
-                <option value="Bank">Bank</option>
-                <option value="E-Wallet">E-Wallet</option>
-              </select>
+              <div className="pilih-bungkus">
+                <select id="f-ke" name="ke" defaultValue="Bank">
+                  <option value="Tunai">Tunai</option>
+                  <option value="Bank">Bank</option>
+                  <option value="E-Wallet">E-Wallet</option>
+                </select>
+                <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </div>
             </div>
           </div>
 

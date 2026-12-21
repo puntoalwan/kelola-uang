@@ -417,5 +417,13 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   Sumber dana / Akun sejajar dengan kolom Tanggal dan tombol Simpan Transaksi (selisih 0 px).
   Audit 320/360/390/768/820/1024/1440 px: overflow horizontal 0, overflow dialog 0,
   tidak ada kontrol keluar batas.
+- Select `Sumber dana / Akun`, `Dari akun`, dan `Ke akun` memakai chevron SVG 16 px di dalam
+  field (`right: 12px`, `pointer-events: none`, warna mengikuti `--muted` dan berubah ke `--ink`
+  saat fokus). Panah bawaan dimatikan dengan `appearance: none` dan `-webkit-appearance: none`,
+  padding kanan 36 px. Form memakai `width: 100%`, `min-width: 0`, `box-sizing: border-box`;
+  baris aksi memakai `justify-content: space-between` sehingga tombol Batal menempel tepi kiri
+  dan Simpan Transaksi menempel tepi kanan, sejajar dengan semua field (selisih 0 px pada 320
+  sampai 1440 px, tema terang dan gelap). Di bawah 640 px dialog memakai padding 16 px,
+  `max-height: 90dvh`, dan `overflow-y: auto`.
 - Service worker naik ke `v13`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
   nav pada 10 kombinasi tema dan lebar.
