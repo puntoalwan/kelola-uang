@@ -9,7 +9,7 @@
 
 ## Sumber sistem (ui-ux-pro-max, --design-system, tersimpan di design-system/kelola-uang/)
 - Pattern: Product Demo + Features. Style hasil pencarian: Glassmorphism (DITOLAK;
-  header sticky kini solid dengan latar `--ground` dan garis 1px, tanpa blur).
+  header sticky kini solid dengan latar `--ground` dan pemisah bayangan tipis, tanpa blur).
 - Warna dasar DB: trust blue #1E40AF + profit green #059669, hindari putih murni.
 - Tipografi DB: Lexend (display, dirancang untuk kecepatan membaca) + Source Sans 3
   (teks). Keduanya Google Fonts.
@@ -119,8 +119,11 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   sendiri di `/_next/static/media/`), `font-display: swap`, tanpa permintaan ke Google Fonts
   saat runtime. (Revisi Des 2026: kembali ke Plus Jakarta Sans + IBM Plex Mono setelah
   sempat memakai Inter.)
-- Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Elevasi diganti garis 1px; bayangan hanya
-  pada dialog dan bilah navigasi mengambang. Tidak ada gradasi, blur, atau pola titik.
+- Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Struktur dibentuk jarak, latar lembut
+  (`--bg-soft`, `--surface-tipis`), dan judul seksi — bukan garis keliling. Garis hanya untuk
+  penanda fokus, pemisah baris pada daftar kekayaan/contoh, dan tabel yang benar-benar tabular.
+  Bayangan hanya pada dialog dan bilah navigasi mengambang. Tidak ada gradasi, blur, pola titik,
+  atau pemisah titik-titik/dashed.
 - Kontras terukur (WCAG AA): tinta/latar 18,88:1; redup/latar 5,18:1; redup/kartu 5,37:1;
   merah/kartu 5,76:1; tinta/lime 15,18:1; redup/latar gelap 6,98:1; merah/kartu gelap 7,32:1.
 - Gerak: odometer saldo, garis grafik tergambar, bilah tumbuh, baris baru tercetak, indikator
