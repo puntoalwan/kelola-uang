@@ -212,13 +212,18 @@
 
 
   /* ---------- Form ---------- */
-  .field { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .field {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem;
+    inline-size: 100%; max-inline-size: 100%; min-inline-size: 0;
+  }
   .field + .field { margin-block-start: 1rem; }
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
     gap: 1rem 1.25rem;
+    inline-size: 100%; max-inline-size: 100%; min-inline-size: 0;
   }
+  .form-grid > * { min-inline-size: 0; max-inline-size: 100%; }
   label { font-weight: 700; font-size: 0.95rem; }
   .hint { color: var(--muted); font-size: 0.82rem; margin-block-end: 0.1rem; }
 
@@ -230,7 +235,10 @@
     border: 0;
     border-radius: var(--r-btn);
     padding: 0.65rem 0.8rem;
-    inline-size: 100%;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
     min-block-size: 48px;
   }
   @media (pointer: coarse) { input, select { min-block-size: 52px; } }
@@ -579,6 +587,10 @@
     border: 0; border-radius: var(--r-card);
     padding: 1.5rem;
     inline-size: min(32rem, calc(100% - 2rem));
+    max-inline-size: calc(100% - 2rem);
+    min-inline-size: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
     max-block-size: calc(100dvh - 3rem);
     /* Permukaan dialog selalu solid: tidak ada teks di belakang yang tembus. */
     background: var(--surface);
@@ -611,16 +623,29 @@
     display: flex; flex-direction: column;
     gap: 0.85rem;
     flex: 1 1 auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
     min-block-size: 0;
     overflow-y: auto;
-    overflow-x: clip;
+    overflow-x: hidden;
     overscroll-behavior: contain;
   }
   dialog > form > p { margin: 0; }
   /* Jarak antar-field diatur oleh gap form/grid saja, tidak dobel margin. */
   dialog .field + .field,
   dialog .form-grid .field + .field { margin-block-start: 0; }
-  dialog input, dialog select, dialog textarea { min-inline-size: 0; max-inline-size: 100%; }
+  dialog .field,
+  dialog .form-grid,
+  dialog .form-grid > * {
+    inline-size: 100%; max-inline-size: 100%; min-inline-size: 0;
+  }
+  dialog input, dialog select, dialog textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
   dialog .dialog-actions {
     display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem;
     margin-block-start: 0.6rem;

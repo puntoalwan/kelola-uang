@@ -411,7 +411,11 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Dialog: permukaan `var(--surface)` solid dengan `opacity: 1`; animasi hanya menggeser tanpa
   meredupkan kotak. Backdrop `rgb(0 0 0 / 0.55)` + `backdrop-filter: blur(4px)`. Jarak antar-field
   diseragamkan lewat gap form, margin ganda dihapus, dan semua kontrol serta aksi tetap di dalam
-  batas modal. Audit 320/360/390/768/820/1024/1440 px: overflow horizontal 0, overflow dialog 0,
+  batas modal. Semua `<input>`, `<select>`, dan `<textarea>` memakai lebar 100%, `max-width: 100%`,
+  `box-sizing: border-box`, dan `min-width: 0`; `.field` serta `.form-grid` memakai
+  `min-inline-size: 0`, dan dialog serta form memakai `overflow-x: hidden`. Tepi kanan select
+  Sumber dana / Akun sejajar dengan kolom Tanggal dan tombol Simpan Transaksi (selisih 0 px).
+  Audit 320/360/390/768/820/1024/1440 px: overflow horizontal 0, overflow dialog 0,
   tidak ada kontrol keluar batas.
 - Service worker naik ke `v13`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
   nav pada 10 kombinasi tema dan lebar.
