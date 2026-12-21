@@ -420,10 +420,18 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Select `Sumber dana / Akun`, `Dari akun`, dan `Ke akun` memakai chevron SVG 16 px di dalam
   field (`right: 12px`, `pointer-events: none`, warna mengikuti `--muted` dan berubah ke `--ink`
   saat fokus). Panah bawaan dimatikan dengan `appearance: none` dan `-webkit-appearance: none`,
-  padding kanan 36 px. Form memakai `width: 100%`, `min-width: 0`, `box-sizing: border-box`;
-  baris aksi memakai `justify-content: space-between` sehingga tombol Batal menempel tepi kiri
-  dan Simpan Transaksi menempel tepi kanan, sejajar dengan semua field (selisih 0 px pada 320
-  sampai 1440 px, tema terang dan gelap). Di bawah 640 px dialog memakai padding 16 px,
+  padding kanan 36 px. Form memakai `width: 100%`, `min-width: 0`, `box-sizing: border-box`.
+  Baris aksi memakai `display: flex`, `justify-content: flex-end`, `gap: 12px` sehingga Batal
+  dan Simpan Transaksi berdampingan di kanan, sejajar dengan tepi kanan field (selisih 0 px pada
+  320 sampai 1440 px, tema terang dan gelap). Di bawah 640 px dialog memakai padding 16 px,
   `max-height: 90dvh`, dan `overflow-y: auto`.
+- Baris `Jenis transaksi` memakai grid tiga kolom sama lebar (`repeat(3, 1fr)`,
+  gap 8 px, lebar 100%) sehingga tepi kiri dan kanannya sejajar dengan input di bawahnya.
+  Di bawah 480 px label dipadatkan agar teks `Pengeluaran`, `Pemasukan`, dan `Transfer` tetap
+  muat tanpa overflow pada 320 px.
+- Semua `input`, `select`, dan `textarea` mempertahankan latar `--bg-soft` saat `:focus` dan
+  `:focus-visible` di kedua tema. Penanda fokus memakai `outline: none` dengan cincin
+  `box-shadow: 0 0 0 2px var(--focus)` (hijau zaitun gelap di terang, limau di gelap). Isian
+  yang tidak valid tetap memakai latar `--red-soft` dengan cincin fokus dan garis merah.
 - Service worker naik ke `v13`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
   nav pada 10 kombinasi tema dan lebar.
