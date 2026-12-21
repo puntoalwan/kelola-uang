@@ -11,7 +11,7 @@ type Tema = "light" | "dark";
 
 const KUNCI_SIMPAN = "kelola-uang-tema";
 // Samakan dengan --ground di tokens.css agar bilah browser tidak berkedip.
-const WARNA_TEMA: Record<Tema, string> = { light: "#FAF9F5", dark: "#0B0F0D" };
+const WARNA_TEMA: Record<Tema, string> = { light: "#FAFAFA", dark: "#101012" };
 
 function bacaTema(): Tema {
   const atribut = document.documentElement.dataset.theme;

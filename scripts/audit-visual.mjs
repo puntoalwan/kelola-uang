@@ -199,6 +199,8 @@ function ukur() {
     const navKini = nav.getBoundingClientRect();
     for (const el of semua) {
       if (nav.contains(el) || el.contains(nav)) continue;
+      // Tombol Catat (FAB) bagian dari navigasi meski di ponsel dirender di luar <nav>.
+      if (el.closest("#nav-catat")) continue;
       if (el.tagName === "MAIN" || el.tagName === "HTML" || el.tagName === "BODY") continue;
       const cs = getComputedStyle(el);
       if (cs.position === "fixed" || cs.position === "absolute") continue;

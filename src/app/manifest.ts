@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/aplikasi",
     scope: "/",
     display: "standalone",
-    background_color: "#FAF9F5",
-    theme_color: "#FAF9F5",
+    background_color: "#FAFAFA",
+    theme_color: "#FAFAFA",
     lang: "id",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

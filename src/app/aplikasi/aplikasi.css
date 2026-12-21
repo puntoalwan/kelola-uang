@@ -135,7 +135,7 @@
   }
   .hero-balance .rp {
     font-size: 0.4em; font-weight: 600; letter-spacing: 0;
-    color: var(--accent);
+    color: var(--accent-teks);
     line-height: 1;
   }
   .digit {
@@ -182,16 +182,16 @@
   #blok-target .bar-track { block-size: 8px; border-radius: var(--r-pill); background: var(--bg-soft); overflow: hidden; }
   #blok-target .bar-track > span {
     display: block; block-size: 100%; border-radius: var(--r-pill);
-    background: var(--accent);
+    background: var(--chart-1);
     inline-size: var(--w, 0%);
   }
   .btn-line {
     margin-block-start: 0.8rem;
-    border: 0; background: transparent; color: var(--accent);
+    border: 0; background: transparent; color: var(--accent-teks);
     font-weight: 700; font-size: 0.92rem; min-block-size: 44px;
     padding: 0.3rem 0.2rem; text-decoration: underline; text-underline-offset: 3px;
   }
-  .btn-line:hover { background: transparent; color: var(--accent-bright); }
+  .btn-line:hover { background: transparent; color: var(--accent-teks-hover); }
 
   /* ---------- Panel seksi: satu bidang, dipisah jarak dan judul, bukan kotak ---------- */
   .panel {
@@ -260,7 +260,7 @@
     cursor: pointer;
   }
   .type-choice input { accent-color: var(--accent); inline-size: 1.15rem; block-size: 1.15rem; }
-  .type-choice label:has(input:checked) { background: var(--accent); }
+  .type-choice label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
 
   /* ---------- Filter ---------- */
   .buku-kontrol { display: grid; gap: 0.7rem; margin-block-end: 1.1rem; }
@@ -453,19 +453,19 @@
     display: block;
     block-size: 100%;
     border-radius: var(--r-pill);
-    background: var(--accent);
+    background: var(--chart-1);
     inline-size: var(--w, 0%);
     transition: inline-size 0.6s var(--ease);
   }
 
   /* ---------- Anggaran kategori ---------- */
   .btn-kecil {
-    font-size: 0.88rem; font-weight: 700; color: var(--accent);
+    font-size: 0.88rem; font-weight: 700; color: var(--accent-teks);
     background: transparent; border: 0; min-block-size: 44px;
     padding: 0.3rem 0.2rem; cursor: pointer;
     text-decoration: underline; text-underline-offset: 3px;
   }
-  .btn-kecil:hover { background: transparent; color: var(--accent-bright); }
+  .btn-kecil:hover { background: transparent; color: var(--accent-teks-hover); }
   .cat-head .num.lewat { color: var(--red); }
   .cat-bar > span.lewat { background: var(--red); }
   .cat-list { max-inline-size: none; }
@@ -536,10 +536,10 @@
     font-family: var(--f-text); font-variant-numeric: tabular-nums;
   }
   .grafik-wrap .garis-saldo {
-    stroke: var(--accent); stroke-width: 2.5;
+    stroke: var(--chart-1); stroke-width: 2.5;
     fill: none; stroke-linejoin: round; stroke-linecap: round;
   }
-  .grafik-wrap .titik { fill: var(--accent); }
+  .grafik-wrap .titik { fill: var(--chart-1); }
   .grafik-wrap .garis-nol {
     stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 4;
   }
@@ -549,7 +549,7 @@
   }
   .grafik-wrap .garis-x.show { opacity: 1; }
   .grafik-wrap .label-akhir {
-    fill: var(--accent); font-family: var(--f-disp);
+    fill: var(--chart-1); font-family: var(--f-disp);
     font-weight: 700; font-size: 12px;
   }
   .grafik-tip {
@@ -580,16 +580,22 @@
     padding: 1.5rem;
     inline-size: min(32rem, calc(100% - 2rem));
     max-block-size: calc(100dvh - 3rem);
-    background: var(--card);
+    /* Permukaan dialog selalu solid: tidak ada teks di belakang yang tembus. */
+    background: var(--surface);
+    opacity: 1;
     color: var(--ink);
     box-shadow: var(--shadow-naik);
   }
-  dialog[open] { animation: lembar 0.28s var(--ease); }
+  /* Animasi hanya menggeser, tanpa memudarkan latar kotak dialog. */
+  dialog[open] { animation: lembar 0.24s var(--ease); }
   @keyframes lembar {
-    from { opacity: 0; translate: 0 12px; }
-    to   { opacity: 1; translate: 0 0; }
+    from { translate: 0 12px; }
+    to   { translate: 0 0; }
   }
-  dialog::backdrop { background: var(--backdrop-dialog); }
+  dialog::backdrop {
+    background: var(--backdrop-dialog);
+    backdrop-filter: blur(4px);
+  }
   dialog h2 {
     margin: 0 0 0.25rem;
     font-family: var(--f-disp);
@@ -603,19 +609,25 @@
      terjangkau tanpa menggeser halaman di belakangnya. */
   dialog > form {
     display: flex; flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
     flex: 1 1 auto;
     min-block-size: 0;
     overflow-y: auto;
+    overflow-x: clip;
     overscroll-behavior: contain;
   }
+  dialog > form > p { margin: 0; }
+  /* Jarak antar-field diatur oleh gap form/grid saja, tidak dobel margin. */
+  dialog .field + .field,
+  dialog .form-grid .field + .field { margin-block-start: 0; }
+  dialog input, dialog select, dialog textarea { min-inline-size: 0; max-inline-size: 100%; }
   dialog .dialog-actions {
-    display: flex; justify-content: flex-end; gap: 0.6rem;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem;
     margin-block-start: 0.6rem;
     /* Aksi menempel di dasar area gulir supaya Simpan selalu terlihat. */
     position: sticky; inset-block-end: -0.2rem;
     padding-block: 0.6rem 0.2rem;
-    background: linear-gradient(to bottom, transparent, var(--card) 35%);
+    background: var(--surface);
   }
 
   @media (max-width: 767px) {
@@ -688,22 +700,17 @@
 
 
   /* =========================================================================
-     Lapis "Bersih": satu bidang tenang, aksen emerald, angka tabular.
+     Lapis "Bersih": satu bidang tenang, aksen hijau limau, angka tabular.
      Tujuan tiap keputusan:
      - Struktur dibentuk lewat jarak, latar lembut, dan bidak panel, bukan garis
        keliling: halaman terasa lapang dan tidak muncul kotak di dalam kotak.
      - Angka keuangan memakai Inter + tabular-nums: kolom uang sejajar di buku
        besar, odometer tetap rapi karena lebar digit seragam.
-     - Aksen emerald hanya untuk aksi utama, penanda aktif, dan cincin fokus.
+     - Aksen limau untuk aksi utama, penanda aktif, dan cincin fokus; teks
+       berwarna aksen memakai --accent-teks agar tetap >= 4.5:1 di mode terang.
      - Sudut 10px/8px: permukaan terasa seperti produk, bukan dokumen.
      ========================================================================= */
-  /* Palet, radius, tipografi: tokens.css. Blok ini hanya menyisakan variabel
-     yang memang khas aplikasi (penanda blok dan teks di atas tinta). */
-  :root {
-    --tanda-bg: light-dark(#1F6F4A, #46B07E);
-    --tanda-ink: light-dark(#FFFFFF, #06110B);
-    --tip-ink: light-dark(#FFFFFF, #06110B);
-  }
+  /* Palet, radius, tipografi: semuanya dari tokens.css. */
 
   body { letter-spacing: -0.005em; }
   h1, h2, h3 {
@@ -725,11 +732,71 @@
     /* Pemisah dari isi memakai bayangan lembut, bukan garis 1px. */
     box-shadow: 0 12px 20px -24px var(--shade-45);
   }
+  /* Header desktop satu baris: brand kiri, tab tengah, aksi kanan. */
   header.site .site-inner {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
     gap: 0.75rem;
+    flex-wrap: nowrap;
   }
-  header.site .site-inner .nav-main { margin-inline: 0.25rem; }
+  header.site .site-inner--auth {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  header.site .site-inner--auth .spacer { flex: 1; }
+  header.site .brand { justify-self: start; grid-column: 1; }
+  header.site .nav-main { margin-inline: 0; }
+  .site-aksi {
+    justify-self: end; grid-column: 3;
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 0.5rem; min-inline-size: 0;
+  }
+  header.site .site-aksi .sakelar-tema__label { font-size: 1.7rem; }
+
+  /* Menu akun ringkas di sisi kanan header. */
+  .menu-akun { position: relative; }
+  .menu-akun-pemicu {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-block-size: 40px; padding: 0.35rem 0.65rem;
+    border-radius: var(--r-btn);
+    color: var(--ink); font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; list-style: none; white-space: nowrap;
+  }
+  .menu-akun-pemicu::-webkit-details-marker { display: none; }
+  .menu-akun-pemicu:hover { background: var(--bg-soft); }
+  .menu-akun-nama {
+    max-inline-size: 7.5rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .menu-akun-chevron {
+    inline-size: 14px; block-size: 14px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2.2;
+    stroke-linecap: round; stroke-linejoin: round;
+    transition: rotate 0.18s var(--ease);
+  }
+  .menu-akun[open] .menu-akun-chevron { rotate: 180deg; }
+  .menu-akun-isi {
+    position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 0.35rem);
+    z-index: 60; min-inline-size: 11rem;
+    display: grid; gap: 0.1rem;
+    padding: 0.35rem;
+    background: var(--surface); border-radius: var(--r-card);
+    box-shadow: var(--shadow-naik);
+  }
+  .menu-akun-email {
+    margin: 0; padding: 0.45rem 0.6rem 0.25rem;
+    font-size: 0.74rem; color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .menu-akun-isi .btn-keluar {
+    justify-content: flex-start; inline-size: 100%;
+    min-block-size: 44px; padding: 0.4rem 0.6rem;
+    text-align: left; font-size: 0.82rem; font-weight: 600;
+    color: var(--ink); background: transparent;
+    border: 0; border-radius: var(--r-btn);
+  }
+  .menu-akun-isi .btn-keluar:hover { background: var(--bg-soft); }
+
   h1.brand { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; gap: 0.55rem; }
   .brand .coin {
     inline-size: 1.75rem; block-size: 1.75rem;
@@ -910,7 +977,7 @@
   .cat-bar > span.lewat { background: var(--red); }
   .cat-sisa { font-family: var(--f-num); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
   #blok-target .bar-track { block-size: 6px; border-radius: var(--r-pill); background: var(--bg-soft); }
-  #blok-target .bar-track > span { background: var(--ink); border-radius: var(--r-pill); }
+  #blok-target .bar-track > span { background: var(--chart-1); border-radius: var(--r-pill); }
   .cat-list { max-inline-size: none; }
   @media (min-width: 960px) { .cat-list { grid-template-columns: 1fr 1fr; column-gap: 2.75rem; } }
 
@@ -947,10 +1014,13 @@
 
   /* ---- Dialog & toast ---- */
   dialog {
-    border: 0; background: var(--card);
+    border: 0; background: var(--surface); opacity: 1;
     box-shadow: var(--shadow-naik);
   }
-  dialog::backdrop { background: var(--backdrop-modal); backdrop-filter: none; }
+  dialog::backdrop {
+    background: var(--backdrop-modal);
+    backdrop-filter: blur(4px);
+  }
   dialog h2 { font-size: 1.15rem; font-weight: 700; }
   .toast {
     border-radius: var(--r-btn); background: var(--ink); color: var(--tip-ink);
@@ -969,8 +1039,8 @@
   /* =========================================================================
      Navigasi: satu markup, dua tata letak.
 
-     - >= 768px: sebaris di dalam header (top navigation). Tidak mengambang,
-       jadi tidak pernah menutupi konten.
+     - >= 768px: tab di tengah header satu baris. Tombol Catat, sakelar tema,
+       dan menu akun duduk di sisi kanan.
      - < 768px : bilah tetap di dasar layar, ikon di atas label, tombol Catat
        menonjol di tengah, plus safe-area inset untuk ponsel berponi.
      ========================================================================= */
@@ -982,22 +1052,23 @@
   .nav-main li { display: flex; }
   .nav-main a {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    min-block-size: 40px; padding: 0.4rem 0.75rem;
+    min-block-size: 40px; padding: 0.4rem 0.65rem;
     border-radius: var(--r-btn);
     text-decoration: none; color: var(--muted);
     font-weight: 600; font-size: 0.82rem; white-space: nowrap;
     transition: background-color 0.16s linear, color 0.16s linear;
   }
-  .nav-main a svg { inline-size: 16px; block-size: 16px; fill: currentColor; flex: none; }
+  /* Desktop memakai label saja; ikon kembali di bilah bawah ponsel. */
+  .nav-main a svg { display: none; inline-size: 16px; block-size: 16px; fill: currentColor; flex: none; }
   .nav-main a:hover { background: var(--bg-soft); color: var(--ink); }
   /* Tab aktif: bidang aksen lembut + teks aksen, bukan blok tinta penuh. */
   .nav-main a[aria-current="page"],
-  .nav-main a[aria-current="page"]:hover { background: var(--accent-soft); color: var(--accent); }
+  .nav-main a[aria-current="page"]:hover { background: var(--accent-soft); color: var(--accent-teks); }
 
   /* Tombol "Catat": satu-satunya pintu tambah transaksi. */
-  .nav-main .nav-catat {
+  .nav-catat {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    margin: 0; padding: 0.4rem 0.9rem; min-block-size: 40px;
+    margin: 0; padding: 0.45rem 0.9rem; min-block-size: 40px;
     border: 0; border-radius: var(--r-btn);
     background: var(--accent); color: var(--accent-ink);
     font-family: var(--f-text); font-size: 0.82rem; font-weight: 700;
@@ -1005,8 +1076,8 @@
     box-shadow: var(--shadow-kartu);
     transition: background-color 0.16s linear, translate 0.16s var(--ease);
   }
-  .nav-main .nav-catat:hover { background: var(--accent-bright); }
-  .nav-main .nav-catat:active { translate: 0 1px; }
+  .nav-catat:hover { background: var(--accent-bright); color: var(--accent-ink); }
+  .nav-catat:active { translate: 0 1px; }
   .nav-catat-ikon { display: grid; place-items: center; }
   .nav-catat-ikon svg {
     inline-size: 16px; block-size: 16px;
@@ -1016,6 +1087,12 @@
 
   /* Ponsel: bilah bawah tetap. */
   @media (max-width: 767px) {
+    header.site .site-inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.45rem;
+    }
+    header.site .site-aksi { grid-column: 2; gap: 0.35rem; }
+    header.site .site-aksi .sakelar-tema__label { font-size: 1.5rem; }
     .nav-main {
       position: fixed;
       inset-inline: 0;
@@ -1028,14 +1105,17 @@
     }
     .nav-main ul {
       display: grid;
-      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      grid-template-columns: repeat(5, 1fr);
       align-items: end;
       gap: 0;
       padding: 0.35rem 0.35rem 0.4rem;
     }
-    .nav-main li { display: flex; justify-content: center; }
-    .nav-main li:not(.nav-catat-sel) { min-inline-size: 0; }
-    /* Empat tab berbagi lebar sama persis. */
+    /* Empat tab berbagi lebar sama persis, menyisakan ruang FAB di tengah. */
+    .nav-main li { display: flex; justify-content: center; min-inline-size: 0; }
+    .nav-main li:nth-child(1) { grid-column: 1; }
+    .nav-main li:nth-child(2) { grid-column: 2; }
+    .nav-main li:nth-child(3) { grid-column: 4; }
+    .nav-main li:nth-child(4) { grid-column: 5; }
     .nav-main a {
       inline-size: 100%;
       flex-direction: column; gap: 0.15rem;
@@ -1044,21 +1124,26 @@
       font-size: 11px; line-height: 1.1;
       border-radius: var(--r-btn);
     }
-    .nav-main a svg { inline-size: 20px; block-size: 20px; }
+    .nav-main a svg { display: block; inline-size: 20px; block-size: 20px; }
     .nav-main a:hover { background: transparent; }
 
-    /* Catat: bulat, terangkat, tetap di tengah. */
-    .nav-catat-sel { align-items: flex-end; }
-    .nav-main .nav-catat {
+    /* Catat: FAB bulat terangkat, tetap di tengah bilah bawah. */
+    .nav-catat {
+      position: fixed;
+      inset-inline-start: 50%;
+      inset-block-end: calc(env(safe-area-inset-bottom, 0px) + 0.35rem);
+      translate: -50% 0;
+      z-index: 51;
       flex-direction: column; gap: 0.1rem;
       inline-size: auto; padding: 0;
-      min-block-size: 52px;
+      min-block-size: 52px; min-inline-size: 64px;
       background: none; color: var(--ink);
       font-size: 11px; line-height: 1.1;
       box-shadow: none;
     }
-    .nav-main .nav-catat:hover { background: none; }
-    .nav-main .nav-catat-ikon {
+    .nav-catat:hover { background: none; color: var(--ink); }
+    .nav-catat:active { translate: -50% 1px; }
+    .nav-catat-ikon {
       inline-size: 52px; block-size: 52px;
       margin-block-start: -1.55rem;
       border-radius: 50%;
@@ -1066,17 +1151,34 @@
       box-shadow: 0 6px 14px -6px var(--shade-50);
       transition: background-color 0.16s linear, translate 0.16s var(--ease);
     }
-    .nav-main .nav-catat:hover .nav-catat-ikon { background: var(--accent-bright); }
-    .nav-main .nav-catat:active .nav-catat-ikon { translate: 0 1px; }
-    .nav-main .nav-catat-ikon svg { inline-size: 24px; block-size: 24px; }
+    .nav-catat:hover .nav-catat-ikon { background: var(--accent-bright); }
+    .nav-catat:active .nav-catat-ikon { translate: 0 1px; }
+    .nav-catat-ikon svg { inline-size: 24px; block-size: 24px; }
   }
 
   @media (max-width: 360px) {
     .nav-main ul { padding-inline: 0.2rem; }
     .nav-main a { font-size: 10px; padding-inline: 0.1rem; }
     .nav-main a svg { inline-size: 18px; block-size: 18px; }
-    .nav-main .nav-catat-ikon { inline-size: 48px; block-size: 48px; margin-block-start: -1.45rem; }
-    .nav-main .nav-catat-teks { font-size: 10px; }
+    .nav-catat-ikon { inline-size: 48px; block-size: 48px; margin-block-start: -1.45rem; }
+    .nav-catat-teks { font-size: 10px; }
+  }
+
+  /* Desktop: tab di tengah header, sejajar tengah layar. */
+  @media (min-width: 768px) {
+    header.site .nav-main { justify-self: center; grid-column: 2; }
+  }
+
+  /* Layar 768-1023: beri ruang untuk brand dan grup aksi tanpa turun baris. */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    header.site .site-inner { gap: 0.4rem; }
+    header.site .brand { font-size: 0.94rem; gap: 0.45rem; }
+    header.site .brand .coin { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.66rem; }
+    .nav-main a { padding-inline: 0.5rem; font-size: 0.78rem; }
+    .site-aksi { gap: 0.35rem; }
+    .nav-catat { padding-inline: 0.7rem; font-size: 0.78rem; }
+    .menu-akun-pemicu { padding-inline: 0.5rem; }
+    .menu-akun-nama { max-inline-size: 5.5rem; }
   }
 
   /* ---- Ruang aman: hanya di ponsel, karena bilah bawah hanya ada di sana ---- */
@@ -1486,22 +1588,12 @@
   @media (max-width: 420px) {
     header.site .brand .coin { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.66rem; }
   }
-  /* ---- Bar akun di atas konten ---- */
-  .akun-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 0.5rem 0.9rem;
-    padding-block: 0.65rem 0.75rem;
-    margin-block-end: 1rem;
-    font-size: 0.8rem; color: var(--muted);
-  }
-  .akun-email { overflow-wrap: anywhere; }
-  .akun-email strong { color: var(--ink); font-weight: 600; }
+  /* ---- Tombol akun (dipakai di menu header) ---- */
   .btn-keluar {
     min-block-size: 44px; padding: 0.35rem 0.75rem;
     font-size: 0.78rem; font-weight: 600;
-    background: var(--bg-soft); border: 0;
+    background: transparent; border: 0;
   }
-  .btn-keluar:hover { background: color-mix(in srgb, var(--bg-soft) 60%, var(--line)); }
   .akun-galat {
     margin: 1rem 0 2rem; padding: 1rem 1.1rem;
     display: grid; gap: 0.75rem; justify-items: start;
@@ -1668,14 +1760,11 @@
   /* ---- Header & isi: rapat di ponsel, tempat navigasi pindah ke bawah ---- */
   @media (max-width: 767px) {
     header.site { padding-block: 0.45rem; }
-    header.site .site-inner { gap: 0.45rem; flex-wrap: nowrap; }
     header.site h1.brand {
       font-size: 0.95rem; gap: 0.45rem; min-inline-size: 0;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    /* Navigasi keluar dari header dan menjadi bilah bawah (lihat .nav-main).
-       Spacer tetap dipakai agar sakelar tema menempel di kanan. */
-    .akun-bar { padding-block: 0.5rem 0.6rem; margin-block-end: 0.35rem; font-size: 0.78rem; }
+    .menu-akun-nama { max-inline-size: 5.5rem; }
   }
 
   @media (max-width: 340px) {
@@ -1692,8 +1781,6 @@
      Bahasa visual sama dengan lapis "Bersih": bidang tenang, sudut 4px, lime hanya
      untuk aksen utama, angka keuangan tabular.
      ========================================================================= */
-  .akun-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-
   /* ---- Potret bulan ini: empat sel berlatarkan lembut, tanpa garis ---- */
   .wawasan { margin-block-end: 1rem; }
   .wawasan-grid {

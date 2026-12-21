@@ -234,7 +234,7 @@
   .nav-main li { display: contents; }
   .nav-main li.nav-indikator {
     display: block; position: absolute; z-index: 0; inset-block: 0; inset-inline-start: 0;
-    border-radius: var(--r-stamp); background: var(--ink); pointer-events: none;
+    border-radius: var(--r-stamp); background: var(--accent); pointer-events: none;
     transition: transform 0.28s var(--ease), inline-size 0.28s var(--ease), opacity 0.18s linear;
   }
   .nav-main a {
@@ -245,7 +245,7 @@
     transition: color 0.16s linear;
   }
   .nav-main a svg { inline-size: 16px; block-size: 16px; fill: currentColor; flex: none; }
-  .nav-main a[aria-current] { color: var(--tanda-ink); }
+  .nav-main a[aria-current] { color: var(--accent-ink); }
   @media (min-width: 720px) {
     .nav-main { inset-inline: 0; inset-block-end: 1.25rem; display: flex; justify-content: center; pointer-events: none; }
     .nav-main ul {

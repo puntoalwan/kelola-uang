@@ -46,6 +46,30 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
     else if (!dialogNama && d.open) d.close();
   }, [dialogNama]);
 
+  // Tutup menu akun saat klik di luar atau tekan Escape.
+  useEffect(function () {
+    function tutup(e: Event) {
+      const menu = document.querySelector<HTMLDetailsElement>('details.menu-akun[open]');
+      if (!menu) return;
+      if (e.type === 'keydown') {
+        if ((e as KeyboardEvent).key === 'Escape') {
+          menu.removeAttribute('open');
+          menu.querySelector<HTMLElement>('summary')?.focus();
+        }
+        return;
+      }
+      if (e.type === 'click' && e.target instanceof Node && !menu.contains(e.target)) {
+        menu.removeAttribute('open');
+      }
+    }
+    document.addEventListener('click', tutup);
+    document.addEventListener('keydown', tutup);
+    return function () {
+      document.removeEventListener('click', tutup);
+      document.removeEventListener('keydown', tutup);
+    };
+  }, []);
+
   function bukaDialogNama(): void {
     setNamaInput(nama);
     setNamaGalat('');
@@ -126,8 +150,8 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         <div className="wrap site-inner">
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
 
-          {/* Satu elemen untuk dua tata letak: di layar lebar ia duduk sebaris di
-              dalam header, di ponsel ia menjadi bilah tetap di bawah. */}
+          {/* Satu elemen untuk dua tata letak: di layar lebar ia duduk di tengah
+              header, di ponsel ia menjadi bilah tetap di bawah. */}
           <nav className="nav-main" aria-label="Navigasi utama">
             <ul>
               <li><a href="#lihat-ringkasan">
@@ -138,14 +162,6 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
                 <span>Anggaran</span>
               </a></li>
-              <li className="nav-catat-sel">
-                <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
-                  <span className="nav-catat-ikon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                  </span>
-                  <span className="nav-catat-teks">Catat</span>
-                </button>
-              </li>
               <li><a href="#lihat-tujuan">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
                 <span>Tujuan</span>
@@ -157,23 +173,54 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
             </ul>
           </nav>
 
-          <span className="spacer"></span>
-          <ThemeToggle />
+          <div className="site-aksi">
+            <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
+              <span className="nav-catat-ikon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span className="nav-catat-teks">Catat</span>
+            </button>
+            <ThemeToggle />
+            <details className="menu-akun">
+              <summary
+                className="menu-akun-pemicu"
+                aria-label={`Menu akun ${nama || samarkanEmail(email)}`}
+              >
+                <span className="menu-akun-nama">{nama || samarkanEmail(email)}</span>
+                <svg className="menu-akun-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className="menu-akun-isi">
+                <p className="menu-akun-email" title={samarkanEmail(email)}>{samarkanEmail(email)}</p>
+                <button
+                  type="button"
+                  className="btn-keluar"
+                  onClick={(e) => {
+                    e.currentTarget.closest('details')?.removeAttribute('open');
+                    bukaDialogNama();
+                  }}
+                >
+                  {nama ? 'Ubah Nama' : 'Isi Nama'}
+                </button>
+                <button
+                  type="button"
+                  id="btn-keluar"
+                  className="btn-keluar"
+                  onClick={(e) => {
+                    e.currentTarget.closest('details')?.removeAttribute('open');
+                    void onKeluar();
+                  }}
+                >
+                  Keluar
+                </button>
+              </div>
+            </details>
+          </div>
         </div>
       </header>
 
       <main id="konten-utama" className="wrap">
-        <div className="akun-bar">
-          <span className="akun-email" title={samarkanEmail(email)}><strong>{nama || samarkanEmail(email)}</strong></span>
-          <div className="akun-aksi">
-            <button type="button" className="btn-keluar" onClick={bukaDialogNama}>
-              {nama ? 'Ubah Nama' : 'Isi Nama'}
-            </button>
-            <button type="button" id="btn-keluar" className="btn-keluar" onClick={() => { void onKeluar(); }}>
-              Keluar
-            </button>
-          </div>
-        </div>
         {statusMuat === 'memuat' && (
           <span className="visually-hidden" role="status">Memuat data akun…</span>
         )}
@@ -508,7 +555,7 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                 <h2 id="kategori-judul">Pengeluaran per Kategori</h2>
                 <p className="muted">Bulan terpilih, dari yang terbesar.</p>
               </div>
-              <button type="button" id="btn-anggaran" className="btn-kecil">Atur Anggaran</button>
+              <button type="button" id="btn-anggaran" className="btn-stamp">Atur Anggaran</button>
             </div>
             <div id="anggaran-ringkas" className="ringkas anggaran-ringkas" hidden></div>
             <ul className="cat-list" id="daftar-kategori"></ul>

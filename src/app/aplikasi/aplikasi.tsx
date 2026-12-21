@@ -42,7 +42,7 @@ function KerangkaSesi() {
     <>
       <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
       <header className="site">
-        <div className="wrap site-inner">
+        <div className="wrap site-inner site-inner--auth">
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
           <span className="spacer"></span>
           <ThemeToggle />
@@ -134,7 +134,7 @@ export default function Aplikasi() {
       <>
         <a className="skip-link" href="#konten-utama">Lewati ke konten utama</a>
         <header className="site">
-          <div className="wrap site-inner">
+          <div className="wrap site-inner site-inner--auth">
             <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
             <span className="spacer"></span>
             <ThemeToggle />

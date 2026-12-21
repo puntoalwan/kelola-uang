@@ -386,3 +386,32 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   anjuran memilih region Singapore atau Jakarta saat membuat project.
 - Service worker naik ke `v12` agar HTML statis baru (form auth + penanda sesi) tidak tersaji dari cache lama.
 - Teks Ketentuan Layanan memakai titik, bukan pola "bukan X" di satu kalimat informasi keuangan.
+
+## Revisi: palet limau, header satu baris, modal solid (Des 2026)
+
+- Palet: aksen utama kembali ke hijau limau `#B8F23B` dengan teks `#0A0A0A` di kedua tema.
+  Latar terang netral `#FAFAFA`, permukaan `#FFFFFF`, blok lembut `#F1F1F2`; mode gelap latar
+  `#101012`, permukaan `#18181B`, blok lembut `#1B1B1F`. Tinta `#0A0A0A`/`#F4F4F5`, teks redup
+  `#5B5B60`/`#A1A1AA`. Token baru `--accent-teks` (`#3F6212`/`#B8F23B`) dan `--accent-teks-hover`
+  dipakai untuk teks berwarna aksen karena limau di atas putih belum cukup kontras sebagai teks;
+  `--focus` memakai warna yang sama. Grafik memakai `--chart-1` (`#4D7C0F`/`#B8F23B`) agar garis,
+  batang, dan label terbaca di kedua tema. Kontras WCAG 2.1: tinta/latar 19,0:1 terang dan 17,3:1
+  gelap; redup 6,5:1 dan 7,4:1; teks aksen 6,8:1 dan 14,3:1; teks gelap di atas limau 14,9:1.
+- `themeColor` viewport, `WARNA_TEMA` sakelar, dan manifest memakai `#FAFAFA`/`#101012`
+  (`theme_color` manifest `#FAFAFA`). Indikator nav landing memakai `--accent` dengan teks
+  `--accent-ink`.
+- Tombol "Atur Anggaran" di panel Anggaran memakai `.btn-stamp` seperti aksi utama lain.
+- Header desktop >= 768 px satu baris dalam grid tiga kolom: brand di kiri, empat tab di tengah
+  (sejajar tengah viewport pada 768, 820, 1024, dan 1440 px), lalu tombol `+ Catat`, sakelar tema,
+  dan menu akun `<details class="menu-akun">` (nama, `Ubah Nama`, `Keluar`) di kanan. Menu akun
+  menggantikan bar akun di atas konten dan menutup saat klik item, klik luar, atau Escape. Ikon
+  tab disembunyikan di desktop agar muat mulai 768 px.
+- Mobile < 768 px tetap bilah bawah dengan empat tab dan FAB `+ Catat` bulat 52 px di tengah
+  (`position: fixed`, `env(safe-area-inset-bottom)`), tanpa overflow horizontal pada 320 px.
+- Dialog: permukaan `var(--surface)` solid dengan `opacity: 1`; animasi hanya menggeser tanpa
+  meredupkan kotak. Backdrop `rgb(0 0 0 / 0.55)` + `backdrop-filter: blur(4px)`. Jarak antar-field
+  diseragamkan lewat gap form, margin ganda dihapus, dan semua kontrol serta aksi tetap di dalam
+  batas modal. Audit 320/360/390/768/820/1024/1440 px: overflow horizontal 0, overflow dialog 0,
+  tidak ada kontrol keluar batas.
+- Service worker naik ke `v13`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
+  nav pada 10 kombinasi tema dan lebar.
