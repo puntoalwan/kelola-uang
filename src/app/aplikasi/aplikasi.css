@@ -858,6 +858,10 @@
   }
   tbody th { background: transparent; font-weight: 600; }
   td, th { border-block-end: 0; }
+  /* Baris data bergantian diberi latar sangat tipis supaya mata tetap punya rel
+     tanpa garis; baris judul hari tidak ikut dihitung. */
+  tbody tr:nth-child(even of :not(.hari)) th,
+  tbody tr:nth-child(even of :not(.hari)) td { background: var(--surface-tipis); }
   tbody tr:not(.hari):hover th,
   tbody tr:not(.hari):hover td { background: color-mix(in srgb, var(--bg-soft) 70%, transparent); }
   tr.hari th {
@@ -1323,6 +1327,12 @@
   .pilih-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem;
     margin-block-end: 0.85rem; padding-block-end: 0.55rem;
+  }
+  .pilih-bar:has(.pilih-semua) {
+    background: var(--bg-soft);
+    border-radius: var(--r-btn);
+    padding: 0.45rem 0.75rem;
+    margin-block-end: 0.95rem;
   }
   .pilih-semua, .pilih-baris {
     display: inline-flex; align-items: flex-start; gap: 0.55rem;
