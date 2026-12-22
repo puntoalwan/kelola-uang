@@ -450,3 +450,9 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Navigasi desktop >= 768 px kembali menjadi bilah mengambang di dasar layar: `position: fixed; bottom: 20px`, lebar 560 px, berisi Ringkasan, Anggaran, + Catat di tengah, Tujuan, dan Aset. Header atas hanya memuat logo di kiri serta sakelar tema dan menu akun di kanan.
 - Konten utama desktop memakai `padding-bottom: 112px` dan footer 112 px agar bilah tidak menimpa konten atau tautan footer. Ponsel < 768 px tetap memakai bilah penuh dengan FAB bulat di tengah. Tombol Catat kini berada di dalam satu pohon `<nav>` yang sama.
 - Service worker naik ke `v15`. Audit visual 10 kombinasi tema dan lebar: 0 garis, 0 overflow horizontal, 0 elemen tertutup nav. Fokus Jumlah dan Keterangan terukur `rgb(184, 242, 59) 0 0 0 2px` dengan latar `rgb(241, 241, 242)` di terang dan `rgb(27, 27, 31)` di gelap.
+
+## Revisi: cincin fokus input mengikuti radius (Des 2026)
+
+- Semua `input`, `select`, dan `textarea` memakai `outline: none !important` pada `:focus` dan `:focus-visible`. Aturan fokus global tidak lagi menyertakan kontrol formulir.
+- Indikator fokus digambar dengan `box-shadow: 0 0 0 2px #b8f23b` sehingga mengikuti `border-radius` 8 px kontrol tanpa sudut siku-siku atau garis ganda. Latar `--bg-soft` tetap dipertahankan, dan isian tidak valid tetap memakai latar `--red-soft` dengan garis merah serta cincin limau.
+- Service worker naik ke `v16`.
