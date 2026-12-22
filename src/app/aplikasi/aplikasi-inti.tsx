@@ -150,8 +150,8 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         <div className="wrap site-inner">
           <h1 className="brand"><span className="coin" aria-hidden="true">Rp</span> Kelola&nbsp;Uang</h1>
 
-          {/* Satu elemen untuk dua tata letak: di layar lebar ia duduk di tengah
-              header, di ponsel ia menjadi bilah tetap di bawah. */}
+          {/* Satu elemen untuk dua tata letak: bilah mengambang di dasar layar
+              pada desktop, bilah tetap penuh dengan FAB tengah di ponsel. */}
           <nav className="nav-main" aria-label="Navigasi utama">
             <ul>
               <li><a href="#lihat-ringkasan">
@@ -162,6 +162,14 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M14 3v7h7a7 7 0 0 0-7-7Z" opacity=".55"/></svg>
                 <span>Anggaran</span>
               </a></li>
+              <li className="nav-catat-sel">
+                <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
+                  <span className="nav-catat-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                  </span>
+                  <span className="nav-catat-teks">Catat</span>
+                </button>
+              </li>
               <li><a href="#lihat-tujuan">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
                 <span>Tujuan</span>
@@ -174,12 +182,6 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
           </nav>
 
           <div className="site-aksi">
-            <button type="button" id="nav-catat" className="nav-catat" aria-label="Catat transaksi">
-              <span className="nav-catat-ikon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
-              <span className="nav-catat-teks">Catat</span>
-            </button>
             <ThemeToggle />
             <details className="menu-akun">
               <summary

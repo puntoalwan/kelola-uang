@@ -442,3 +442,11 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   semula saat dialog terakhir ditutup (termasuk lewat Escape atau klik backdrop).
 - Service worker naik ke `v14`; audit visual melaporkan 0 garis, 0 overflow, 0 elemen tertutup
   nav pada 10 kombinasi tema dan lebar.
+
+## Revisi: modal sejajar, fokus limau, navbar bawah desktop (Des 2026)
+
+- Modal Catat Transaksi: semua `.field` di dalam dialog memakai `align-items: stretch`, dan fieldset, grid, pilihan jenis, baris aksi, input, select, serta textarea memakai `width/inline-size: 100%`, `max-width: 100%`, `box-sizing: border-box`. Audit 320/390/768/1024/1440 px: tepi kanan Jumlah, Keterangan, Tanggal, Sumber dana / Akun, pilihan jenis, baris tombol, dan Simpan Transaksi sama (selisih 0 px).
+- Fokus input, select, dan textarea mempertahankan latar `--bg-soft` dan memakai cincin `box-shadow: 0 0 0 2px var(--accent)` (#B8F23B) dengan `outline: none` serta border transparan. Isian tidak valid tetap memakai latar `--red-soft` dengan garis merah dan cincin limau.
+- Navigasi desktop >= 768 px kembali menjadi bilah mengambang di dasar layar: `position: fixed; bottom: 20px`, lebar 560 px, berisi Ringkasan, Anggaran, + Catat di tengah, Tujuan, dan Aset. Header atas hanya memuat logo di kiri serta sakelar tema dan menu akun di kanan.
+- Konten utama desktop memakai `padding-bottom: 112px` dan footer 112 px agar bilah tidak menimpa konten atau tautan footer. Ponsel < 768 px tetap memakai bilah penuh dengan FAB bulat di tengah. Tombol Catat kini berada di dalam satu pohon `<nav>` yang sama.
+- Service worker naik ke `v15`. Audit visual 10 kombinasi tema dan lebar: 0 garis, 0 overflow horizontal, 0 elemen tertutup nav. Fokus Jumlah dan Keterangan terukur `rgb(184, 242, 59) 0 0 0 2px` dengan latar `rgb(241, 241, 242)` di terang dan `rgb(27, 27, 31)` di gelap.
