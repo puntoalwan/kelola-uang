@@ -456,3 +456,10 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Semua `input`, `select`, dan `textarea` memakai `outline: none !important` pada `:focus` dan `:focus-visible`. Aturan fokus global tidak lagi menyertakan kontrol formulir.
 - Indikator fokus digambar dengan `box-shadow: 0 0 0 2px #b8f23b` sehingga mengikuti `border-radius` 8 px kontrol tanpa sudut siku-siku atau garis ganda. Latar `--bg-soft` tetap dipertahankan, dan isian tidak valid tetap memakai latar `--red-soft` dengan garis merah serta cincin limau.
 - Service worker naik ke `v16`.
+
+## Revisi: fokus modal sama dengan halaman Masuk (Des 2026)
+
+- Aturan fokus isian disatukan untuk `.auth-form` (Email dan Password) serta semua `input`, `select`, dan `textarea` di dialog: latar `--bg-soft`, `outline: none !important`, `border: 0`, dan `box-shadow: 0 0 0 2px #b8f23b` mengikuti `border-radius` 8px.
+- `#form-transaksi` diberi padding 4px dengan margin -4px dan lebar `calc(100% + 8px)` agar cincin fokus 2px tidak terpotong `overflow-x: hidden; overflow-y: auto`, tanpa menggeser tepi kiri-kanan isian, tombol, maupun judul.
+- Audit 320/390/768/1024/1440 px: tepi kanan Jumlah, Keterangan, Kategori/Tanggal, Sumber dana / Akun, pilihan jenis, baris tombol, dan Simpan tetap sama; selisih 0 px. Piksel cincin fokus modal kini utuh di keempat sisi dengan lebar cincin setara input Email di halaman Masuk.
+- Service worker naik ke `v17`.
