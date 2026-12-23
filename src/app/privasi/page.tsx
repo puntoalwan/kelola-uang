@@ -47,6 +47,9 @@ export default function HalamanPrivasi() {
         </ul>
         <p>Browser juga menyimpan salinan lokal di <code>localStorage</code> sebagai cache dan agar aplikasi tetap ringan. Setiap pengguna hanya dapat mengakses datanya sendiri berkat aturan keamanan baris (Row Level Security) di database.</p>
 
+        <h2>Pencatatan dengan suara</h2>
+        <p>Di dialog Catat Transaksi tersedia tombol suara. Saat kamu menekannya, browser meminta izin mikrofon lebih dulu. Bunyi yang ditangkap dikirim ke layanan pengenalan suara milik pembuat browser (misalnya Google untuk Chrome atau Microsoft untuk Edge) untuk diubah menjadi teks, lalu teksnya diolah di perangkatmu menjadi isian transaksi. Rekaman tidak disimpan oleh Kelola Uang, dan mikrofon berhenti begitu dialog ditutup. Kalau kamu tidak ingin memakai fitur ini, cukup ketik transaksinya secara manual; tidak ada yang berjalan di latar.</p>
+
         <h2>Data yang tidak dikumpulkan</h2>
         <ul>
           <li>Tidak ada permintaan nomor telepon, nomor rekening, atau data kartu pembayaran.</li>
@@ -57,6 +60,7 @@ export default function HalamanPrivasi() {
         <h2>Layanan pihak ketiga</h2>
         <ul>
           <li><strong>Supabase</strong> menyimpan akun (autentikasi) dan data keuanganmu di database.</li>
+          <li><strong>Penyedia pengenalan suara browser</strong> mengubah ucapan menjadi teks hanya saat kamu menekan tombol suara. Bunyi tidak disimpan oleh Kelola Uang.</li>
           <li><strong>Vercel</strong> menyajikan situs dan memproses log akses teknis standar seperti alamat IP, jenis peramban, dan waktu permintaan untuk keamanan serta operasi layanan.</li>
           <li><strong>Penyedia email</strong> yang dikonfigurasi pengelola mengirim email verifikasi dan reset password berisi kode OTP.</li>
         </ul>

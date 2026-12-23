@@ -1,0 +1,412 @@
+/* Catatan suara: kalimat bahasa Indonesia diubah menjadi isian transaksi.
+   Parser di sini murni (tanpa DOM) supaya bisa diuji terpisah; pembungkus
+   Web Speech API hanya dibuat saat tombol suara benar-benar dipakai. */
+
+import type { NamaAkun } from './tipe';
+
+export interface HasilSuara {
+  jenis?: 'masuk' | 'keluar' | 'transfer';
+  jumlah?: number;
+  keterangan?: string;
+  kategori?: string;
+  akun?: NamaAkun;
+  dari?: NamaAkun;
+  ke?: NamaAkun;
+}
+
+/* ---------- Angka: digit, satuan, dan kata bilangan ---------- */
+
+const NILAI_KECIL: Record<string, number> = {
+  satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5,
+  enam: 6, tujuh: 7, delapan: 8, sembilan: 9,
+};
+
+const SKALA: Record<string, number> = {
+  ribu: 1e3, rb: 1e3, k: 1e3,
+  juta: 1e6, jt: 1e6,
+  miliar: 1e9, milyar: 1e9,
+};
+
+type BagianAngka =
+  | { tipe: 'nilai'; angka: number }
+  | { tipe: 'kali'; angka: number }
+  | { tipe: 'belas' }
+  | { tipe: 'skala'; angka: number };
+
+function bagianAngka(kata: string): BagianAngka | null {
+  const m = /^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta|miliar|milyar)?$/.exec(kata);
+  if (m) {
+    const dasar = bacaDigit(m[1]);
+    if (dasar === null) return null;
+    const satuan = m[2];
+    if (!satuan) return { tipe: 'nilai', angka: dasar };
+    return { tipe: 'skala', angka: dasar * SKALA[satuan] };
+  }
+  if (kata === 'puluh') return { tipe: 'kali', angka: 10 };
+  if (kata === 'ratus') return { tipe: 'kali', angka: 100 };
+  if (kata === 'belas') return { tipe: 'belas' };
+  if (kata === 'seratus') return { tipe: 'nilai', angka: 100 };
+  if (kata === 'sepuluh') return { tipe: 'nilai', angka: 10 };
+  if (kata === 'sebelas') return { tipe: 'nilai', angka: 11 };
+  if (kata === 'seribu') return { tipe: 'skala', angka: 1e3 };
+  if (kata === 'sejuta') return { tipe: 'skala', angka: 1e6 };
+  const kecil = NILAI_KECIL[kata];
+  if (kecil) return { tipe: 'nilai', angka: kecil };
+  const skala = SKALA[kata];
+  if (skala) return { tipe: 'skala', angka: skala };
+  return null;
+}
+
+/* "25.000" dan "1,5" harus terbaca berbeda: pemisah ribuan dibuang, koma
+   pendek diperlakukan sebagai desimal. */
+function bacaDigit(teks: string): number | null {
+  const bagian = teks.split(/[.,]/);
+  if (bagian.some((b) => b === '')) return null;
+  let angka: number;
+  if (bagian.length === 1) {
+    angka = Number(bagian[0]);
+  } else if (bagian.length > 2 || bagian[bagian.length - 1].length === 3) {
+    angka = Number(bagian.join(''));
+  } else {
+    angka = Number(bagian[0] + '.' + bagian.slice(1).join(''));
+  }
+  return Number.isFinite(angka) && angka > 0 ? angka : null;
+}
+
+interface Segmen {
+  nilai: number;
+  mulai: number;
+  akhir: number;
+}
+
+function bacaSegmen(kata: string[], mulai: number): Segmen | null {
+  let sub = 0;
+  let grup = 0;
+  let total = 0;
+  let i = mulai;
+  for (; i < kata.length; i++) {
+    const b = bagianAngka(kata[i]);
+    if (!b) break;
+    if (b.tipe === 'nilai') sub += b.angka;
+    else if (b.tipe === 'kali') sub = (sub || 1) * b.angka;
+    else if (b.tipe === 'belas') sub = (sub || 1) + 10;
+    else {
+      grup += sub;
+      total += (grup || 1) * b.angka;
+      grup = 0;
+      sub = 0;
+    }
+  }
+  total += grup + sub;
+  if (i === mulai || total <= 0) return null;
+  return { nilai: total, mulai, akhir: i };
+}
+
+/* ---------- Jenis, kategori, akun ---------- */
+
+const POLA_TRANSFER = /\b(transfer|pindahkan|pindah dana|kirim dana|tarik tunai|tarik atm|top up|topup|isi saldo)\b/;
+const POLA_MASUK = /\b(gaji|pemasukan|penghasilan|terima|menerima|dapat|dapet|bonus|thr|honor|jual|jualan|laku|masuk|masukin|angpao|angpau|hadiah)\b/;
+
+const POLA_KATEGORI: Array<[string, RegExp]> = [
+  ['Makanan & Minuman', /\b(makan|makanan|minum|minuman|kopi|teh|susu|nasi|bakso|mie|mi|ayam|sate|jajan|sarapan|siang|malam|resto|restoran|warung|kafe|cafe|kue|roti|buah|sayur|gofood|grabfood|shopeefood|snack|es|jus)\b/],
+  ['Transportasi', /\b(bensin|bbm|transport|transportasi|ojek|ojol|gojek|grab|taksi|taxi|kereta|bus|angkot|parkir|tol|servis|service|tiket|pesawat|kapal)\b/],
+  ['Tagihan & Utilitas', /\b(listrik|token|pln|air|pdam|pulsa|paket data|internet|wifi|indihome|tagihan|iuran|sewa|kos|kontrakan|sampah)\b/],
+  ['Kesehatan', /\b(obat|dokter|rumah sakit|apotek|apotik|kesehatan|klinik|periksa|vitamin|masker|gym|olahraga)\b/],
+  ['Pendidikan', /\b(sekolah|kuliah|kursus|les|buku|pendidikan|uang gedung|spp|seragam|alat tulis|seminar|pelatihan)\b/],
+  ['Hiburan', /\b(nonton|bioskop|film|konser|game|gim|hiburan|netflix|spotify|youtube|langganan|liburan|wisata|rekreasi)\b/],
+  ['Belanja', /\b(belanja|baju|celana|sepatu|tas|perabot|perabotan|elektronik|beli|pakaian|skincare|kosmetik)\b/],
+];
+
+const POLA_KATEGORI_MASUK: Array<[string, RegExp]> = [
+  ['Gaji', /\b(gaji|upah|honor|thr|tunjangan|penghasilan)\b/],
+  ['Bonus', /\b(bonus|komisi|insentif|dividen|bunga)\b/],
+  ['Usaha', /\b(jual|jualan|dagang|usaha|omzet|untung|laba|order|pesanan)\b/],
+  ['Hadiah', /\b(hadiah|dikasih|diberi|angpao|angpau|warisan)\b/],
+];
+
+const POLA_AKUN: Array<[NamaAkun, RegExp]> = [
+  ['Tunai', /\b(tunai|cash|dompet|uang fisik)\b/],
+  ['Bank', /\b(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|debit|tabungan)\b/],
+  ['E-Wallet', /\b(e-?wallet|gopay|go-?pay|ovo|dana|shopeepay|shopee ?pay|spay|qris|dompet digital|linkaja)\b/],
+];
+
+/* Kata yang tidak perlu ikut menjadi keterangan. */
+const KATA_ABAIKAN = /^(catat|catatkan|tambah|tambahkan|input|masukkan|pengeluaran|pemasukan|transaksi|sebesar|seharga|senilai|nominal|rupiah|rp|dong|ya|nih|sih|aja|saja|pakai|pake|via|lewat|menggunakan|dengan)$/;
+
+function akunPada(kata: string): NamaAkun | null {
+  for (const [nama, pola] of POLA_AKUN) if (pola.test(kata)) return nama;
+  return null;
+}
+
+function akunBerbeda(nama: NamaAkun): NamaAkun {
+  return nama === 'Tunai' ? 'Bank' : 'Tunai';
+}
+
+/* ---------- Parser utama ---------- */
+
+export function parseTransaksi(teks: string): HasilSuara {
+  const bersih = teks
+    .toLowerCase()
+    .replace(/\brp\.?\s*/g, ' ')
+    .replace(/[^a-z0-9.,\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!bersih) return {};
+
+  const asli = teks.trim().split(/\s+/);
+  const kata = bersih.split(' ');
+  const hasil: HasilSuara = {};
+
+  /* Jenis. Transfer menang atas pemasukan karena "transfer masuk" tetap transfer. */
+  const transfer = POLA_TRANSFER.test(bersih);
+  hasil.jenis = transfer ? 'transfer' : POLA_MASUK.test(bersih) ? 'masuk' : 'keluar';
+
+  /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan. */
+  const disebut: Array<{ nama: NamaAkun; posisi: number }> = [];
+  kata.forEach(function (k, i) {
+    const nama = akunPada(k);
+    if (nama) disebut.push({ nama, posisi: i });
+  });
+
+  if (transfer) {
+    if (/\btarik (tunai|atm)\b/.test(bersih)) {
+      hasil.dari = 'Bank';
+      hasil.ke = 'Tunai';
+    } else {
+      const dariIdx = kata.findIndex(function (k) {
+        return k === 'dari' || k === 'rekening';
+      });
+      const keIdx = kata.findIndex(function (k) { return k === 'ke'; });
+      const setelah = function (idx: number): NamaAkun | null {
+        if (idx < 0) return null;
+        for (let i = idx + 1; i <= idx + 3 && i < kata.length; i++) {
+          const nama = akunPada(kata[i]);
+          if (nama) return nama;
+        }
+        return null;
+      };
+      let dari = setelah(dariIdx) ?? undefined;
+      let ke = setelah(keIdx) ?? undefined;
+      if (!dari && disebut.length) dari = disebut[0].nama;
+      if (!ke && disebut.length > 1) ke = disebut[1].nama;
+      if (dari && ke && dari === ke) ke = akunBerbeda(dari);
+      if (!dari && !ke) {
+        dari = 'Tunai';
+        ke = 'Bank';
+      } else if (!dari) {
+        dari = akunBerbeda(ke as NamaAkun);
+      } else if (!ke) {
+        ke = akunBerbeda(dari);
+      }
+      hasil.dari = dari;
+      hasil.ke = ke;
+    }
+  } else if (disebut.length) {
+    hasil.akun = disebut[0].nama;
+  }
+
+  /* Jumlah: ambil segmen angka terbesar yang masuk akal sebagai nominal. */
+  const segmen: Segmen[] = [];
+  for (let i = 0; i < kata.length; i++) {
+    const s = bacaSegmen(kata, i);
+    if (s) {
+      segmen.push(s);
+      i = s.akhir - 1;
+    }
+  }
+  const nominal = segmen
+    .filter(function (s) { return s.nilai >= 1000; })
+    .sort(function (a, b) { return b.nilai - a.nilai; })[0];
+  if (nominal) hasil.jumlah = Math.round(nominal.nilai);
+
+  /* Kategori: hanya untuk transaksi biasa. */
+  const daftarKategori = hasil.jenis === 'masuk' ? POLA_KATEGORI_MASUK : POLA_KATEGORI;
+  for (const [kategori, pola] of daftarKategori) {
+    if (pola.test(bersih)) {
+      hasil.kategori = kategori;
+      break;
+    }
+  }
+
+  /* Keterangan: susun ulang dari kata asli tanpa angka, kata perintah,
+     dan penyebutan akun. */
+  if (!transfer) {
+    const buang = new Set<number>();
+    if (nominal) for (let i = nominal.mulai; i < nominal.akhir; i++) buang.add(i);
+    const akunIdx = hasil.akun
+      ? kata.findIndex(function (k) { return akunPada(k) === hasil.akun; })
+      : -1;
+    if (akunIdx >= 0) {
+      buang.add(akunIdx);
+      let sebelum = akunIdx - 1;
+      while (sebelum >= 0 && KATA_ABAIKAN.test(kata[sebelum].toLowerCase()) && !buang.has(sebelum)) {
+        buang.add(sebelum);
+        sebelum--;
+      }
+    }
+    const sisa = asli.filter(function (k, i) {
+      return !buang.has(i) && !KATA_ABAIKAN.test(k.toLowerCase());
+    });
+    /* Kata kerja penutup seperti "masuk" atau "dapat" hanya menandakan arah
+       uang, bukan isi catatan. */
+    while (sisa.length > 1 && /^(dapat|dapet|masuk|masukin|diterima|nih|dong|ya)$/i.test(sisa[sisa.length - 1])) {
+      sisa.pop();
+    }
+    const rapi = sisa.join(' ').replace(/\s+/g, ' ').replace(/^[-\s]+|[-\s]+$/g, '');
+    if (rapi) hasil.keterangan = rapi.charAt(0).toUpperCase() + rapi.slice(1, 80);
+  }
+
+  return hasil;
+}
+
+/* Pesan ringkas setelah kalimat terbaca, untuk status di dialog. */
+export function ringkasHasil(h: HasilSuara): string {
+  const bagian: string[] = [];
+  if (h.jenis === 'transfer' && h.dari && h.ke) bagian.push('Transfer ' + h.dari + ' ke ' + h.ke);
+  else if (h.jenis) bagian.push(h.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran');
+  if (h.jumlah) bagian.push('Rp ' + new Intl.NumberFormat('id-ID').format(h.jumlah));
+  if (h.keterangan) bagian.push(h.keterangan);
+  return bagian.join(' Â· ');
+}
+
+/* ---------- Pembungkus Web Speech API ---------- */
+
+type HasilUcap = { isFinal: boolean; length: number; [i: number]: { transcript: string } };
+type KejadianHasil = Event & { resultIndex: number; results: { length: number; [i: number]: HasilUcap } };
+type KejadianGalat = Event & { error: string };
+
+interface Pengenal {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onstart: (() => void) | null;
+  onresult: ((e: KejadianHasil) => void) | null;
+  onerror: ((e: KejadianGalat) => void) | null;
+  onend: (() => void) | null;
+}
+
+type KonstruktorPengenal = new () => Pengenal;
+
+function ambilKonstruktor(): KonstruktorPengenal | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: KonstruktorPengenal;
+    webkitSpeechRecognition?: KonstruktorPengenal;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+export function adaPengenalanSuara(): boolean {
+  return ambilKonstruktor() !== null;
+}
+
+export function pesanGalatSuara(kode: string): string | null {
+  switch (kode) {
+    case 'aborted':
+      return null;
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Izin mikrofon ditolak. Izinkan akses mikrofon di pengaturan browser, lalu coba lagi.';
+    case 'no-speech':
+      return 'Belum ada suara tertangkap. Coba lagi dan bicara lebih dekat ke mikrofon.';
+    case 'audio-capture':
+      return 'Mikrofon tidak ditemukan. Periksa perangkat lalu coba lagi.';
+    case 'network':
+      return 'Pengenalan suara butuh koneksi internet. Periksa koneksi lalu coba lagi.';
+    case 'language-not-supported':
+      return 'Bahasa Indonesia belum didukung browser ini. Ketik transaksinya saja.';
+    default:
+      return 'Suara belum terbaca. Coba lagi atau ketik transaksinya.';
+  }
+}
+
+export interface OpsiPendengar {
+  onMulai: () => void;
+  onHasil: (teks: string, akhir: boolean) => void;
+  onGalat: (pesan: string | null) => void;
+  onSelesai: () => void;
+}
+
+export class PendengarSuara {
+  private inst: Pengenal | null = null;
+  private berjalan = false;
+  private opsi: OpsiPendengar;
+
+  constructor(opsi: OpsiPendengar) {
+    this.opsi = opsi;
+  }
+
+  aktif(): boolean {
+    return this.berjalan || this.inst !== null;
+  }
+
+  mulai(): boolean {
+    if (this.berjalan || this.inst) return true;
+    const Ctor = ambilKonstruktor();
+    if (!Ctor) return false;
+    const inst = new Ctor();
+    inst.lang = 'id-ID';
+    inst.continuous = false;
+    inst.interimResults = true;
+    inst.maxAlternatives = 1;
+    inst.onstart = () => {
+      this.berjalan = true;
+      this.opsi.onMulai();
+    };
+    inst.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const hasil = e.results[i];
+        const teks = hasil[0]?.transcript ?? '';
+        if (teks) this.opsi.onHasil(teks, hasil.isFinal);
+      }
+    };
+    inst.onerror = (e) => {
+      this.berjalan = false;
+      this.opsi.onGalat(pesanGalatSuara(e.error));
+    };
+    inst.onend = () => {
+      this.berjalan = false;
+      this.inst = null;
+      this.opsi.onSelesai();
+    };
+    this.inst = inst;
+    try {
+      inst.start();
+    } catch {
+      this.berjalan = false;
+      this.inst = null;
+      return false;
+    }
+    return true;
+  }
+
+  hentikan(): void {
+    const inst = this.inst;
+    if (!inst) return;
+    try {
+      inst.stop();
+    } catch {
+      /* Sudah berhenti sendiri. */
+    }
+  }
+
+  lepas(): void {
+    const inst = this.inst;
+    this.inst = null;
+    this.berjalan = false;
+    if (!inst) return;
+    inst.onstart = null;
+    inst.onresult = null;
+    inst.onerror = null;
+    inst.onend = null;
+    try {
+      inst.abort();
+    } catch {
+      /* Sudah berhenti sendiri. */
+    }
+  }
+}

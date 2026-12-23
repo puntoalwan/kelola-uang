@@ -99,6 +99,50 @@
   .btn-ghost:hover { background: var(--bg-soft); color: var(--ink); }
   .btn-danger { color: var(--red); }
   .btn-danger:hover { background: var(--red-soft); }
+
+  /* ---------- Catat dengan suara ----------
+     Satu baris tenang di bawah deskripsi dialog: tombol bergaris tipis saat
+     diam, berisi limau saat mendengarkan. Titik berdenyut hanya penanda
+     status, bukan satu-satunya penanda; teks tombol juga berubah. */
+  .suara-baris {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 0.5rem 0.75rem;
+    inline-size: 100%; min-inline-size: 0;
+  }
+  .btn-suara {
+    border: 1px solid var(--kontrol-line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.92rem; font-weight: 600;
+    min-block-size: 44px; padding: 0.45rem 0.9rem;
+    transition: background-color var(--t-cepat) linear, border-color var(--t-cepat) linear;
+  }
+  .btn-suara:hover { background: var(--bg-soft); }
+  .btn-suara svg { inline-size: 1.1rem; block-size: 1.1rem; flex: none; }
+  .btn-suara[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--accent-ink);
+  }
+  .btn-suara[aria-pressed="true"]:hover { background: var(--accent-bright); }
+  .suara-denyut {
+    inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%;
+    background: currentColor; opacity: 0.35;
+    display: none;
+  }
+  .btn-suara[aria-pressed="true"] .suara-denyut {
+    display: block;
+    animation: suara-denyut 1.4s ease-in-out infinite;
+  }
+  @keyframes suara-denyut {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .suara-status {
+    margin: 0; flex: 1 1 12rem; min-inline-size: 0;
+    color: var(--muted); font-size: 0.85rem;
+  }
+  .suara-status--galat { color: var(--red); }
   .icon-btn {
     padding: 0.4rem; min-block-size: 44px; min-inline-size: 44px;
     justify-content: center; border-radius: var(--r-btn); font-weight: 700;

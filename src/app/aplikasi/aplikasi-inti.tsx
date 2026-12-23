@@ -672,6 +672,22 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
           <h2 id="judul-form">Catat Transaksi</h2>
           <p className="muted" id="desk-form">Isi detail uang yang masuk atau keluar.</p>
 
+          {/* Tombol suara disembunyikan sampai skrip memastikan browser
+              mendukung pengenalan suara. Kalau tidak didukung, isian biasa
+              tetap jadi jalan utama tanpa tombol mati yang membingungkan. */}
+          <div className="suara-baris" id="suara-baris" hidden>
+            <button type="button" id="btn-suara" className="btn-suara" aria-pressed="false">
+              <svg className="suara-ikon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="7.5" y="2.5" width="5" height="9" rx="2.5" />
+                <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0" />
+                <path d="M10 15v2.5" />
+              </svg>
+              <span id="btn-suara-label">Catat dengan suara</span>
+              <span className="suara-denyut" aria-hidden="true"></span>
+            </button>
+            <p className="suara-status" id="suara-status" role="status" aria-live="polite"></p>
+          </div>
+
           <fieldset className="field">
             <legend>Jenis transaksi</legend>
             <div className="type-choice">

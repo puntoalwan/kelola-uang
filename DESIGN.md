@@ -467,6 +467,51 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - Audit 320/390/768/1024/1440 px: tepi kanan Jumlah, Keterangan, Kategori/Tanggal, Sumber dana / Akun, pilihan jenis, baris tombol, dan Simpan tetap sama; selisih 0 px. Piksel cincin fokus modal kini utuh di keempat sisi dengan lebar cincin setara input Email di halaman Masuk.
 - Service worker naik ke `v17`.
 
+## Revisi: catat transaksi lewat suara (Des 2026)
+
+Fitur baru di dialog Catat Transaksi: satu kalimat bahasa Indonesia diubah
+menjadi isian yang siap diperiksa, tanpa menambah dependensi dan tanpa mengubah
+alur simpan yang sudah ada.
+
+- **Alur.** Tombol "Catat dengan suara" memakai Web Speech API bawaan browser
+  (`lang: id-ID`, hasil sementara tampil saat bicara, hasil akhir langsung
+  mengisi form). Teks akhir diolah parser murni di perangkat: jenis, nominal,
+  keterangan, kategori, dan akun. Pengguna tetap menekan Simpan, jadi tidak ada
+  transaksi yang tercatat tanpa persetujuan.
+- **Parser (`logic/suara.ts`).** Murni tanpa DOM agar bisa diuji terpisah.
+  Menerima digit (`25.000`, `350000`), satuan (`15rb`, `50k`, `2,5 juta`), dan
+  kata bilangan (`dua puluh lima ribu`, `seratus ribu`, `tiga juta dua ratus
+  ribu`). Nominal dipilih dari segmen angka terbesar yang bernilai minimal
+  1.000, sehingga "beli 2 kopi 25 ribu" menjadi Rp 25.000. Arah uang dikenali
+  dari kata kunci (gaji/bonus/jual untuk masuk, transfer/tarik tunai untuk
+  transfer), kategori dari kamus kata sehari-hari, akun dari nama bank, dompet
+  digital, atau kata "tunai".
+- **Keadaan tombol.** Diam: garis `--kontrol-line`, latar `--surface`. Aktif:
+  isi limau, teks berubah menjadi "Berhenti mendengarkan", titik berdenyut
+  1,4 detik. Denyut berhenti pada `prefers-reduced-motion: reduce` karena blok
+  motion di akhir berkas sudah mematikan semua animasi. Tinggi tombol 44 px.
+- **Pesan.** Status memakai `role="status"` dan `aria-live="polite"`. Pesan
+  mengikuti isi form yang benar-benar terlihat: menyebut "nominal" atau
+  "keterangan" yang belum terbaca, sehingga isian lama tidak salah disebut
+  kosong. Galat izin mikrofon, mikrofon tidak ada, tidak ada suara, dan tanpa
+  koneksi punya kalimat masing-masing.
+- **Privasi dan kebersihan.** Mikrofon dihentikan dan objek pengenal dilepas
+  saat dialog ditutup atau halaman dilepas. Kalau browser tidak mendukung,
+  baris suara tetap tersembunyi dan form manual berjalan seperti biasa.
+  Kebijakan Privasi menambah bagian "Pencatatan dengan suara" yang menyebut
+  bunyi dikirim ke layanan pengenalan suara pembuat browser saat tombol
+  ditekan, dan tidak disimpan oleh aplikasi.
+- **Verifikasi.** 26 kalimat uji parser menghasilkan jenis, nominal, kategori,
+  keterangan, dan akun yang dimaksud. Uji browser dengan pengenal suara tiruan:
+  tombol tersembunyi saat API tidak ada, isi otomatis untuk pengeluaran dan
+  transfer, penyimpanan menghasilkan transaksi yang benar, galat izin tampil
+  merah, mikrofon berhenti saat Escape. Diukur pada 360, 390, 768, 1024, dan
+  1440 px di kedua tema: 0 px geser horizontal, 0 tumpang tindih tombol dan
+  status, tombol 44 px, label tidak terpotong. Kontras teks: 15,99:1 (tombol
+  aktif), 6,75:1 (status terang), 6,91:1 (status gelap). `tsc --noEmit` dan
+  eslint exit 0, `next build` sukses.
+- Service worker naik ke `v21`.
+
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 
 Audit tujuh tahap pada `redesign-produk-finansial`, dengan pembanding snapshot
