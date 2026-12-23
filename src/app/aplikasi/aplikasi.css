@@ -104,16 +104,20 @@
     justify-content: center; border-radius: var(--r-btn); font-weight: 700;
   }
 
-  /* ---------- Hero: poster saldo ---------- */
+  /* ---------- Hero: poster saldo ----------
+     Dua kolom dengan jarak tetap. `minmax(0, …)` dan `min-inline-size: 0`
+     dipasang di kedua kolom supaya angka saldo yang panjang tidak bisa
+     mendorong atau menimpa kolom kanan. */
   .hero { padding-block: 1.75rem 1.5rem; display: grid; gap: 2rem; }
+  .hero-kiri, .hero-kanan { min-inline-size: 0; min-width: 0; }
   @media (min-width: 940px) {
     .hero {
       grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
       align-items: start;
-      gap: 3rem;
+      gap: clamp(1.5rem, 3.5vw, 3rem);
     }
     .hero-kanan {
-      padding-inline-start: 2.25rem;
+      padding-inline-start: clamp(1rem, 3vw, 1.6rem);
     }
   }
   .hero-label {
@@ -121,26 +125,37 @@
     font-size: 0.85rem; font-weight: 600;
     color: var(--muted);
   }
+  /* Angka saldo. Ukuran dasar datang dari --hero-dasar (satu tempat, di bawah).
+     Skrip saldo menurunkan --hero-fit bila angkanya tidak muat satu baris, jadi
+     nominal panjang mengecil sendiri alih-alih menimpa kolom kanan. flex-wrap
+     menjadi jaring pengaman kalau batas bawah pengecilan tetap tidak cukup. */
   .hero-balance {
-    display: flex; align-items: baseline; gap: 0.1em;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1em;
     margin: 0;
     font-family: var(--f-num);
     font-weight: 600;
-    font-size: clamp(2.4rem, 0.9rem + 8vw, 6.4rem);
-    line-height: 0.95;
+    font-size: calc(var(--hero-dasar, 3rem) * var(--hero-fit, 1));
+    line-height: 1;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
-    margin-left: -0.05em;
+    min-inline-size: 0; max-inline-size: 100%;
   }
   .hero-balance .rp {
     font-size: 0.4em; font-weight: 600; letter-spacing: 0;
     color: var(--accent-teks);
     line-height: 1;
+    white-space: nowrap;
+  }
+  /* Tanda minus duduk sebelum "Rp", bukan menempel di belakangnya. */
+  .hero-balance .tanda {
+    font-size: 0.62em; font-weight: 600; line-height: 1;
+    inline-size: 0.6em; text-align: center;
   }
   .digit {
     display: inline-block;
-    inline-size: 0.58em;
+    flex: 0 0 1ch;
+    inline-size: 1ch;
     block-size: 1em;
     overflow: clip;
   }
@@ -1001,9 +1016,13 @@
     font-family: var(--f-text); font-size: 0.75rem; font-weight: 600;
     color: var(--muted);
   }
+  /* Ukuran dasar saldo hanya diatur lewat --hero-dasar. Skrip saldo memakai
+     variabel ini untuk menghitung batas pengecilan, jadi dua sumber ukuran
+     akan membuat perhitungannya meleset. Angka dasar yang lebih kecil ini
+     menjaga miliaran tetap muat tanpa perlu mengecilkan berlebihan. */
   .hero-balance {
+    --hero-dasar: clamp(1.8rem, 0.55rem + 6.4vw, 5.25rem);
     font-family: var(--f-num); font-weight: 600;
-    font-size: clamp(2.15rem, 0.8rem + 7.2vw, 5.75rem);
     /* Tanpa letter-spacing negatif: lebar tiap digit harus tepat 1ch supaya
        odometer tidak bergeser. Ketegasan diambil dari weight 600. */
     letter-spacing: 0; line-height: 1;
@@ -1011,7 +1030,7 @@
     font-variant-numeric: tabular-nums;
   }
   .hero-balance .rp {
-    font-family: var(--f-num); font-weight: 600; font-size: 0.26em;
+    font-family: var(--f-num); font-weight: 600; font-size: 0.34em;
     letter-spacing: 0; color: var(--muted);
     align-self: center; translate: 0 -0.55em;
   }
@@ -1609,7 +1628,9 @@
   @media (max-width: 719px) {
     .tujuan-aksi button { flex: 1 1 auto; }
     .networth-angka { font-size: 1.9rem; }
-    .hero-balance { font-size: clamp(1.95rem, 9vw, 3rem); }
+    /* Di ponsel dasar angkanya ditahan lebih kecil: satu baris penuh untuk
+       nilai miliaran, dan pengecilan otomatis hanya untuk kasus ekstrem. */
+    .hero-balance { --hero-dasar: clamp(1.6rem, 7.4vw, 2.6rem); }
   }
 
   .empty-state { font-size: 0.9rem; }
