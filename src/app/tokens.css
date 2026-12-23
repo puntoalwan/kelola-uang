@@ -27,18 +27,20 @@
   /* ---------- Teks ---------- */
   --ink: light-dark(#0A0A0A, #F4F4F5);
   --muted: light-dark(#5B5B60, #A1A1AA);
-  --ink-lawan: #0A0A0A; /* teks di atas accent (limau) di kedua tema */
 
   /* ---------- Garis: hanya untuk input, fokus, dan pemisah baris ---------- */
   --line: light-dark(#E4E4E7, #2B2B30);
   --line-strong: light-dark(#C6C6CB, #42424A);
-  --border: var(--line);
+  /* Garis yang membawa makna kontrol (pegangan sheet, segmen kosong meter
+     sandi). Warnanya harus >= 3:1 terhadap permukaan, jadi tidak ikut
+     --line-strong yang sengaja halus untuk dekorasi. */
+  --kontrol-line: light-dark(#8A8A8A, #6E6E78);
 
   /* ---------- Aksen: aksi utama, penanda aktif, fokus ---------- */
   --accent: light-dark(#B8F23B, #B8F23B);
   --accent-bright: light-dark(#C9F762, #C9F762);
   --accent-soft: light-dark(#F0FAD5, #242E12);
-  --accent-ink: var(--ink-lawan);
+  --accent-ink: #0A0A0A; /* teks di atas accent (limau) di kedua tema */
   /* Teks berwarna aksen: hijau zaitun gelap di mode terang, limau di gelap. */
   --accent-teks: light-dark(#3F6212, #B8F23B);
   --accent-teks-hover: light-dark(#2F4A0E, #D4FF6E);
@@ -48,7 +50,6 @@
   --red-soft: light-dark(#FEF1F0, #2E1615);
   --ok: light-dark(#2F6B3E, #B8F23B);
   --warn: light-dark(#8A5A12, #F2C14E);
-  --warn-soft: light-dark(#FBF3E0, #2A2110);
 
   /* ---------- Grafik: tiga seri yang tetap terbedakan buta warna ---------- */
   --chart-1: light-dark(#4D7C0F, #B8F23B); /* saldo / masuk (lime gelap di terang) */
@@ -58,9 +59,6 @@
   --chart-label: var(--muted);
 
   --green: var(--ink);
-  --green-soft: light-dark(#F1F1F2, #1C1C20);
-  --primary: var(--ink);
-  --primary-soft: var(--bg-soft);
   --focus: light-dark(#3F6212, #B8F23B);
 
   /* ---------- Penanda blok (koin brand, ikon nav aktif) ---------- */
@@ -88,11 +86,10 @@
   /* ---------- Bentuk ---------- */
   --r-card: 10px;
   --r-btn: 8px;
-  --r-input: 8px;
   --r-stamp: 8px;
   --r-pill: 999px;
   --r-sheet: 16px; /* sudut atas bottom sheet */
-  --r-bar: 4px; /* ujung batang grafik, seperempat lingkar */
+  --r-bar: 8px; /* ujung batang grafik, sama dengan radius kontrol */
 
   /* ---------- Bayangan: satu lapis tipis, bukan garis ---------- */
   --shadow-kartu: light-dark(
@@ -107,14 +104,16 @@
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* ---------- Motion: satu rentang 160-250ms untuk semua transisi ---------- */
+  --t-cepat: 0.16s; /* hover, tekan, tombol ikon */
+  --t-standar: 0.22s; /* masuk/keluar dialog, panel, tab */
+  --t-lambat: 0.25s; /* progress dan angka saldo */
+
   /* ---------- Bayangan bersama halaman lain ---------- */
   --shade-18: rgb(0 0 0 / 0.18);
-  --shade-35: rgb(0 0 0 / 0.35);
-  --shade-40: rgb(0 0 0 / 0.4);
   --shade-45: rgb(0 0 0 / 0.45);
   --shade-50: rgb(0 0 0 / 0.5);
-  --shade-55: rgb(0 0 0 / 0.55);
-  --backdrop-dialog: rgb(0 0 0 / 0.55);
+  /* Satu nilai untuk semua backdrop dialog. */
   --backdrop-modal: rgb(0 0 0 / 0.55);
 }
 

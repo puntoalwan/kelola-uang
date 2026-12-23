@@ -640,7 +640,7 @@ export default function AuthPanel({ onSelesai }: Props) {
                 </button>
               }
             />
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk} aria-busy={sibuk}>
               {sibuk ? 'Memproses…' : 'Masuk'}
             </button>
           </form>
@@ -697,7 +697,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               value={sandiDaftarUlang}
               onChange={setSandiDaftarUlang}
             />
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk} aria-busy={sibuk}>
               {sibuk ? 'Memproses…' : 'Daftar dan kirim OTP'}
             </button>
           </form>
@@ -709,7 +709,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               <label htmlFor="auth-otp-daftar-0">Kode OTP</label>
               <OtpKotak id="auth-otp-daftar" nilai={otpDaftar} onUbah={(v) => setOtpDaftar(v.replace(/\D/g, '').slice(0, PANJANG_OTP))} />
             </div>
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpDaftar.length < PANJANG_OTP}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpDaftar.length < PANJANG_OTP} aria-busy={sibuk}>
               {sibuk ? 'Memverifikasi…' : 'Verifikasi email'}
             </button>
             <div className="auth-tautan">
@@ -738,7 +738,7 @@ export default function AuthPanel({ onSelesai }: Props) {
                 onChange={(e) => setEmailLupa(e.target.value)}
               />
             </div>
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk} aria-busy={sibuk}>
               {sibuk ? 'Mengirim…' : 'Kirim kode OTP'}
             </button>
             <div className="auth-tautan">
@@ -777,7 +777,7 @@ export default function AuthPanel({ onSelesai }: Props) {
               value={sandiResetUlang}
               onChange={setSandiResetUlang}
             />
-            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpReset.length < PANJANG_OTP}>
+            <button type="submit" className="btn-stamp auth-submit" disabled={sibuk || otpReset.length < PANJANG_OTP} aria-busy={sibuk}>
               {sibuk ? 'Menyimpan…' : 'Simpan password baru'}
             </button>
             <div className="auth-tautan">

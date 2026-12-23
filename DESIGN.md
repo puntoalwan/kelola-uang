@@ -112,13 +112,11 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   uang masuk memakai tinta, bukan hijau.
 - Mode gelap: latar #0A0A0A, permukaan #171715, kartu #121211, tinta #F5F5EF, redup #9A9A90,
   garis #262624 dan #3C3C39, lime #D0F45E, merah #FF7A5E.
-- Huruf: Plus Jakarta Sans (400–700) untuk seluruh teks antarmuka, judul, label, dan tombol;
-  IBM Plex Mono (400–700) untuk semua angka keuangan (saldo, total, nominal tabel, grafik,
-  skor, ringkasan) dengan `font-variant-numeric: tabular-nums`, jadi kolom uang sejajar dan
-  odometer tidak goyang. Dimuat lewat `next/font/google` (diunduh saat build lalu di-host
-  sendiri di `/_next/static/media/`), `font-display: swap`, tanpa permintaan ke Google Fonts
-  saat runtime. (Revisi Des 2026: kembali ke Plus Jakarta Sans + IBM Plex Mono setelah
-  sempat memakai Inter.)
+- Huruf: Inter untuk seluruh teks antarmuka, judul, label, tombol, dan angka keuangan
+  dengan `font-variant-numeric: tabular-nums`, jadi kolom uang sejajar dan odometer tidak
+  goyang. Dimuat lewat `next/font/google` (diunduh saat build lalu di-host sendiri di
+  `/_next/static/media/`), `font-display: swap`, tanpa permintaan ke Google Fonts saat
+  runtime. (Diganti ke Inter pada revisi audit konsistensi Des 2026.)
 - Bentuk: kartu 4px, tombol/input 3px, stempel 2px. Struktur dibentuk jarak, latar lembut
   (`--bg-soft`, `--surface-tipis`), dan judul seksi — bukan garis keliling. Garis hanya untuk
   penanda fokus, pemisah baris pada daftar kekayaan/contoh, dan tabel yang benar-benar tabular.
@@ -259,7 +257,12 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
   dan password. Kode verifikasi dikirim ke email Anda."; tautan "Lupa password?" pindah ke baris label
   Password (`.sandi-label`, tinggi sentuh 44 px) di atas input sehingga area bawah tombol Masuk lebih ringkas.
 
-## Revisi: tipografi Plus Jakarta Sans + IBM Plex Mono (Des 2026)
+## Revisi: tipografi Plus Jakarta Sans + IBM Plex Mono (Des 2026, dicabut)
+
+> Bagian ini menggambarkan keadaan Desember 2026 yang kemudian dicabut. Tipografi
+> kini Inter untuk semua teks dan angka; lihat "Revisi: audit konsistensi sistem
+> desain" di bagian akhir.
+
 - Inter dan berkas `public/fonts/inter-400-800-latin.woff2` dihapus. `src/app/layout.tsx` kini memuat
   Plus Jakarta Sans dan IBM Plex Mono lewat `next/font/google` (subset latin, bobot 400/500/600/700,
   `display: swap`) dan meneruskannya sebagai variabel CSS `--font-plus-jakarta` dan
@@ -463,3 +466,59 @@ Pemilik menolak palet hijau-krem sebelumnya dan menunjuk palet ColorHunt ini.
 - `#form-transaksi` diberi padding 4px dengan margin -4px dan lebar `calc(100% + 8px)` agar cincin fokus 2px tidak terpotong `overflow-x: hidden; overflow-y: auto`, tanpa menggeser tepi kiri-kanan isian, tombol, maupun judul.
 - Audit 320/390/768/1024/1440 px: tepi kanan Jumlah, Keterangan, Kategori/Tanggal, Sumber dana / Akun, pilihan jenis, baris tombol, dan Simpan tetap sama; selisih 0 px. Piksel cincin fokus modal kini utuh di keempat sisi dengan lebar cincin setara input Email di halaman Masuk.
 - Service worker naik ke `v17`.
+
+## Revisi: audit konsistensi sistem desain (Des 2026)
+
+Audit tujuh tahap pada `redesign-produk-finansial`, dengan pembanding snapshot
+58 grup (5 lebar x 2 tema x 5 tab, ditambah 4 lebar Auth) yang mengukur 29 selector
+dan 30 properti. Setiap tahap dibandingkan terhadap baseline sebelum dinyatakan selesai.
+
+- **Duplikasi CSS.** `input/select/textarea` sebelumnya punya dua blok identik; kini satu.
+  Tabel buku besar tiga blok menjadi satu, dan `tr.hari th` dipindah sesudah container
+  query agar nilai tipografinya menang tanpa salinan kedua. `dialog::backdrop`,
+  `.cat-bar`, `.cat-sisa`, `.tren-*`, dan `.grafik-*` masing-masing satu definisi.
+  Selisih snapshot terhadap baseline: 0 dari 58 grup.
+- **Bahasa fokus.** Isian, OTP, dan kartu pilih Kesehatan memakai satu penanda: cincin
+  `box-shadow 0 0 0 2px #b8f23b`, `outline: none`, latar `--bg-soft` yang dipertahankan.
+  Kartu pilih memakai cincin inset karena tombolnya menutupi seluruh kartu. Tombol mata
+  password kini punya umpan balik hover, tekan, dan fokus.
+- **Sheet mobile satu area gulir.** `dialog` memakai `overflow: hidden` dengan
+  `block-size: min(92dvh, 100%)`; hanya `dialog > form` yang menggulir. Terukur di
+  360x640, 360x780, 390x844, dan 767x700: jumlah wadah yang bisa digulir = 1, tinggi sheet
+  588,8 sampai 776,5 px, jarak ke tepi bawah 0 px, radius atas 16 px, pegangan sticky.
+- **Token motion.** Tiga variabel durasi di `tokens.css`: `--t-cepat: 0.16s`,
+  `--t-standar: 0.22s`, `--t-lambat: 0.25s`. Semua transisi dan animasi aplikasi memakai
+  rentang itu. Durasi di luar rentang yang sebelumnya ada (0,3s, 0,32s, 0,34s, 0,45s,
+  0,55s, 0,6s) tidak lagi muncul di hasil `getComputedStyle` saat login.
+- **Dialog masuk dan keluar.** Memakai properti diskret (`opacity`, `scale`, `translate`)
+  dengan `allow-discrete` dan `@starting-style`, jadi dialog berangsur turun saat ditutup
+  alih-alih hilang seketika. Terukur: saat ditutup `display: flex`, `opacity` 0,1 sisa
+  animasi, lalu `display: none`; `::backdrop` memudar bersamaan.
+- **Reduced motion.** Satu blok `prefers-reduced-motion: reduce` di akhir berkas
+  menggantikan lima blok tersebar. Terukur dengan emulasi: durasi transisi 0,01ms.
+- **Kontras kontrol.** Token baru `--kontrol-line` (`#8A8A8A` / `#6E6E78`) khusus untuk
+  garis yang membawa makna kontrol: pegangan sheet dan segmen kosong meter sandi. Rasio
+  terhadap permukaan 3,45 / 3,51 (surface), 3,20 / 3,29 (surface-tipis), 3,06 / 3,40
+  (bg-soft). `--line-strong` tetap untuk dekorasi garis bawah dan garis putus grafik.
+- **Token mati dihapus:** `--ink-lawan`, `--border`, `--warn-soft`, `--green-soft`,
+  `--primary`, `--primary-soft`, `--r-input`, `--shade-35`, `--shade-40`, `--shade-55`,
+  `--backdrop-dialog`.
+- **Target sentuh.** `.menu-akun-pemicu` 40 menjadi 44 px, `.ring-filter select` 36
+  menjadi 44 px, dan sakelar tema mendapat lapisan transparan 44 px sehingga klik 12 px
+  di luar kenop tetap mengubah tema tanpa mengubah ukuran visualnya. Kotak centang pilih
+  transaksi tetap 18,4 px di dalam label 44 px yang menerima klik.
+- **Bentuk.** `--r-bar` 4 menjadi 8 px agar batang grafik sewarna dengan kontrol lain.
+  Terukur: 0 elemen beradius di bawah 8 px pada 360, 390, dan 1440 px di kelima tab.
+- **Tabel.** Tinggi gulir turun dari `min(520px, 75vh)` ke `min(460px, 58vh)` dan diberi
+  `scroll-margin-block-end: 5.5rem`. Pengukuran terdahulu yang melaporkan 7 sel tertutup
+  nav ternyata menghitung sel yang sudah dipotong `overflow: auto`; setelah dihitung
+  dengan pemotongan, 0 sel tertutup di 768, 1024, dan 1440 px.
+- **Tipografi.** Inter untuk semua teks dan angka. Komentar CSS yang masih menyebut
+  IBM Plex Mono diperbaiki. Angka tetap `tabular-nums`; `--f-num` menunjuk Inter.
+- **Auth.** Tombol submit sudah punya teks memuat sejak awal (`Memproses...`,
+  `Mengirim...`, `Menyimpan...`); yang ditambahkan hanya `aria-busy` agar pembaca layar
+  menerima keadaan yang sama.
+- Hasil verifikasi: `tsc --noEmit` exit 0, `eslint src` tanpa keluaran, `next build`
+  Compiled successfully, snapshot 58 grup 0 selisih untuk perubahan non-motion, dan
+  290 selisih hanya pada `transitionDuration`/`transitionProperty` saat motion diseragamkan.
+- Service worker naik ke `v18`.
