@@ -257,6 +257,49 @@ async function dorongSekarang(tampilkanError: boolean): Promise<void> {
   }
 }
 
+/**
+ * Hentikan antrean sinkron seketika, amankan snapshot terakhir, lalu bersihkan
+ * data lokal saat itu juga. Dipakai saat keluar akun: tampilan dan data
+ * perangkat dilepas tanpa menunggu jaringan, snapshot tetap dikirim sesudahnya.
+ */
+export function hentikanDanAmankan(): { userId: string; paket: PaketData } | null {
+  if (timerKirim) {
+    clearTimeout(timerKirim);
+    timerKirim = undefined;
+  }
+  const userId = penggunaAktif;
+  const paket = userId ? snapshotLokal() : null;
+  penggunaAktif = null;
+  perluKirimUlang = false;
+  bersihkanDataLokal();
+  return userId && paket ? { userId, paket } : null;
+}
+
+/** Kirim snapshot yang sudah diamankan lebih dulu, sekali jalan. */
+export async function kirimPaket(userId: string, paket: PaketData): Promise<void> {
+  // Tunggu kiriman yang sedang berjalan selesai agar snapshot terbaru menang.
+  let tunggu = 0;
+  while (sedangKirim && tunggu < 50) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    tunggu++;
+  }
+  try {
+    const supabase = await ambilSupabase();
+    if (!supabase) return;
+    const { error } = await supabase.from("user_data").upsert(
+      {
+        user_id: userId,
+        data: paket,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+    if (error) console.error("Sinkron gagal:", error);
+  } catch (err) {
+    console.error("Sinkron gagal:", err);
+  }
+}
+
 /** Paksa kirim perubahan terakhir, dipakai sebelum keluar akun. */
 export async function flushSinkron(): Promise<void> {
   if (timerKirim) {

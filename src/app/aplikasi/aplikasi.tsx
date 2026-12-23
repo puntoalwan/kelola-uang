@@ -7,7 +7,7 @@ import ThemeToggle from '@/components/theme-toggle';
 import { ambilSupabase, supabaseSiap } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
 import './aplikasi.css';
-import { bersihkanDataLokal, flushSinkron } from './logic/sinkron';
+import { hentikanDanAmankan, kirimPaket } from './logic/sinkron';
 import AuthPanel from './auth-panel';
 
 // Dasbor (logika buku, dialog, tabel) dipisah ke chunk sendiri dan baru diunduh
@@ -117,12 +117,34 @@ export default function Aplikasi() {
     };
   }, []);
 
-  async function keluar(): Promise<void> {
-    await flushSinkron();
-    const sb = await ambilSupabase();
-    await sb?.auth.signOut();
-    bersihkanDataLokal();
+  // Keluar harus seketika. Menunggu jaringan di depan tombol membuat menu
+  // terlihat tidak bereaksi saat koneksi lambat atau offline, dan signOut()
+  // bawaan Supabase memakai scope global yang hanya menandatangani sesi lokal
+  // setelah server menjawab. Karena itu urutannya: lepas sesi perangkat dulu
+  // (scope local), baru urus server di latar belakang.
+  function keluar(): void {
     tandaiSesi(false);
+    setSesi(null);
+    // Data perangkat diamankan lalu dilepas seketika; pengiriman snapshot
+    // terakhir berjalan di latar belakang agar tombol tidak terasa macet.
+    const aman = hentikanDanAmankan();
+    void (async function () {
+      if (aman) {
+        try {
+          await kirimPaket(aman.userId, aman.paket);
+        } catch {
+          /* Snapshot gagal terkirim; sesi perangkat tetap sudah dilepas. */
+        }
+      }
+      const sb = await ambilSupabase();
+      if (sb) {
+        try {
+          await sb.auth.signOut({ scope: 'local' });
+        } catch {
+          /* Sesi perangkat sudah dilepas lewat setSesi. */
+        }
+      }
+    })();
   }
 
   if (sesi === undefined) {
