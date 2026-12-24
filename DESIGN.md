@@ -500,6 +500,14 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
 - **Pesan.** Status memakai `role="status"` dan `aria-live="polite"`. Galat izin
   mikrofon, mikrofon tidak ada, tidak ada suara, dan tanpa koneksi punya kalimat
   masing-masing.
+- **Saat layanan suara tidak terjangkau.** Web Speech mengirim bunyi ke layanan
+  milik pembuat browser, dan layanan itu bisa gagal dihubungi walau internet
+  pengguna normal (misalnya diblokir jaringan kantor atau build browser tanpa
+  dukungan). Kalau kode galatnya `network` atau `language-not-supported`, dialog
+  menampilkan kotak bantuan berisi dua jalan keluar: buka di Chrome ponsel
+  Android, atau pakai isian biasa di form Catat. Status memakai kalimat
+  "Layanan pengenalan suara browser tidak bisa dihubungi dari perangkat ini",
+  bukan menyalahkan koneksi pengguna.
 - **Privasi dan kebersihan.** Mikrofon dihentikan dan objek pengenal dilepas
   saat dialog ditutup, Batal, Escape, atau halaman dilepas. Kalau browser tidak
   mendukung, tombol suara tetap tersembunyi dan form manual berjalan seperti
@@ -515,7 +523,7 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   1440 px di kedua tema: 0 px geser horizontal, semua kontrol di dalam dialog,
   0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1 dan 6,91:1
   (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v22`.
+- Service worker naik ke `v23`.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

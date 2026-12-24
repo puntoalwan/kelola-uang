@@ -224,7 +224,6 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     .sort(function (a, b) { return b.nilai - a.nilai; })[0];
   if (nominal) hasil.jumlah = Math.round(nominal.nilai);
 
-  /* Kategori: hanya untuk transaksi biasa. */
   /* Kategori: hanya untuk transaksi biasa. Kalimat tanpa kata kategori tetap
      mendapat "Lainnya" supaya ringkasan tidak pernah menampilkan tanda kosong. */
   const daftarKategori = hasil.jenis === 'masuk' ? POLA_KATEGORI_MASUK : POLA_KATEGORI;
@@ -274,7 +273,7 @@ export function ringkasHasil(h: HasilSuara): string {
   else if (h.jenis) bagian.push(h.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran');
   if (h.jumlah) bagian.push('Rp ' + new Intl.NumberFormat('id-ID').format(h.jumlah));
   if (h.keterangan) bagian.push(h.keterangan);
-  return bagian.join(' Â· ');
+  return bagian.join(' · ');
 }
 
 /* ---------- Pembungkus Web Speech API ---------- */
@@ -324,7 +323,7 @@ export function pesanGalatSuara(kode: string): string | null {
     case 'audio-capture':
       return 'Mikrofon tidak ditemukan. Periksa perangkat lalu coba lagi.';
     case 'network':
-      return 'Pengenalan suara butuh koneksi internet. Periksa koneksi lalu coba lagi.';
+      return 'Layanan pengenalan suara browser tidak bisa dihubungi dari perangkat ini.';
     case 'language-not-supported':
       return 'Bahasa Indonesia belum didukung browser ini. Ketik transaksinya saja.';
     default:
@@ -335,7 +334,9 @@ export function pesanGalatSuara(kode: string): string | null {
 export interface OpsiPendengar {
   onMulai: () => void;
   onHasil: (teks: string, akhir: boolean) => void;
-  onGalat: (pesan: string | null) => void;
+  /* Kode asli dari Web Speech ikut diteruskan supaya pemanggil bisa
+     membedakan salah izin, tidak ada suara, dan layanan tak terjangkau. */
+  onGalat: (pesan: string | null, kode: string) => void;
   onSelesai: () => void;
 }
 
@@ -374,7 +375,7 @@ export class PendengarSuara {
     };
     inst.onerror = (e) => {
       this.berjalan = false;
-      this.opsi.onGalat(pesanGalatSuara(e.error));
+      this.opsi.onGalat(pesanGalatSuara(e.error), e.error);
     };
     inst.onend = () => {
       this.berjalan = false;

@@ -414,6 +414,17 @@
   }
   .suara-nilai-kosong { color: var(--muted); font-weight: 500; }
   .suara-catatan { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.82rem; }
+  /* Bantuan hanya muncul saat mesin suara browser gagal. */
+  .suara-bantuan {
+    inline-size: 100%;
+    background: var(--bg-soft);
+    border-radius: var(--r-card);
+    padding: 0.75rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .suara-bantuan p { margin: 0 0 0.45rem; }
+  .suara-bantuan ol { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: 0.3rem; }
+  .suara-bantuan li { line-height: 1.45; }
   .suara-petunjuk { color: var(--muted); font-size: 0.85rem; }
 
   /* ---------- Filter ---------- */

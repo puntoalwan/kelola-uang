@@ -803,6 +803,16 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
           Tekan tombol, lalu ucapkan nominal dan keterangannya.
         </p>
 
+        {/* Muncul hanya saat pengenalan suara tidak bisa dipakai, supaya
+            pengguna tahu jalan lain yang pasti bekerja. */}
+        <div className="suara-bantuan" id="suara-bantuan" hidden>
+          <p>Suara tidak bisa dipakai di sini. Dua jalan yang bisa langsung dicoba:</p>
+          <ol>
+            <li>Buka halaman ini lewat Chrome di ponsel Android, lalu ulangi. Pengenalan suara di sana berjalan tanpa layanan tambahan.</li>
+            <li>Pakai isian biasa di form Catat. Semua kolom yang sama tersedia di sana.</li>
+          </ol>
+        </div>
+
         {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}
         <div className="suara-ringkasan" id="suara-ringkasan" hidden>
           <dl className="suara-daftar">

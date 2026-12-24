@@ -111,7 +111,7 @@ function bindFormTransaksi(): void {
       dasar = {
         jenis: jenis,
         jumlah: n,
-        keterangan: $<HTMLInputElement>('f-keterangan').value.trim() || ('Transfer ' + dari + ' Ã¢â€ â€™ ' + ke.value),
+        keterangan: $<HTMLInputElement>('f-keterangan').value.trim() || ('Transfer ' + dari + ' → ' + ke.value),
         kategori: 'Transfer',
         tanggal: tanggal,
         dari: dari,
@@ -166,6 +166,7 @@ function bindSuara(): void {
   const status = $('suara-status');
   const ringkasan = $('suara-ringkasan');
   const catatan = $('suara-catatan');
+  const bantuan = $('suara-bantuan');
   const btnUlangi = $<HTMLButtonElement>('btn-suara-ulangi');
   const btnSimpan = $<HTMLButtonElement>('btn-suara-simpan');
   $('suara-baris').hidden = false;
@@ -268,12 +269,16 @@ function bindSuara(): void {
     },
     onHasil: function (teks, akhir) {
       if (akhir) olah(teks);
-      else tulisStatus('Mendengar: ' + teks + 'â€¦');
+      else tulisStatus('Mendengar: ' + teks + '…');
     },
-    onGalat: function (pesan) {
+    onGalat: function (pesan, kode) {
       if (!pesan) return;
       aturTombol(false);
       tulisStatus(pesan, true);
+      /* Layanan suara browser tidak selalu bisa dihubungi (jaringan kantor,
+         wilayah, atau build browser tertentu). Tampilkan langkah nyata alih-
+         alih hanya menyarankan "periksa koneksi" berulang kali. */
+      bantuan.hidden = kode !== 'network' && kode !== 'language-not-supported';
     },
     onSelesai: function () {
       aturTombol(false);
@@ -290,6 +295,7 @@ function bindSuara(): void {
   }
 
   function tulisStatusAwal(): void {
+    bantuan.hidden = true;
     tulisStatus('Tekan tombol, lalu ucapkan nominal dan keterangannya.');
   }
 
@@ -649,7 +655,7 @@ function bindCsv(): void {
     const baris = ['Tanggal;Keterangan;Kategori;Akun;Jenis;Jumlah (Rp)'];
     list.forEach(function (t) {
       const akun = t.jenis === 'transfer'
-        ? (t.dari || 'Tunai') + ' Ã¢â€ â€™ ' + (t.ke || 'Bank')
+        ? (t.dari || 'Tunai') + ' → ' + (t.ke || 'Bank')
         : (t.akun || 'Tunai');
       baris.push([
         csvEscape(t.tanggal), csvEscape(t.keterangan), csvEscape(t.kategori),
