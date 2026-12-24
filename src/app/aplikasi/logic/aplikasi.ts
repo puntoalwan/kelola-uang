@@ -111,7 +111,7 @@ function bindFormTransaksi(): void {
       dasar = {
         jenis: jenis,
         jumlah: n,
-        keterangan: $<HTMLInputElement>('f-keterangan').value.trim() || ('Transfer ' + dari + ' â†’ ' + ke.value),
+        keterangan: $<HTMLInputElement>('f-keterangan').value.trim() || ('Transfer ' + dari + ' Ã¢â€ â€™ ' + ke.value),
         kategori: 'Transfer',
         tanggal: tanggal,
         dari: dari,
@@ -151,20 +151,34 @@ function bindFormTransaksi(): void {
   });
 }
 
-/* ---------- Input suara pada form transaksi ---------- */
+/* ---------- Catat lewat suara ----------
+   Alur terpisah dari form: dialog sendiri dengan tombol mikrofon besar,
+   ringkasan hasil, lalu Simpan. Mikrofon tidak pernah merekam tanpa
+   persetujuan, dan tidak ada transaksi masuk sebelum Simpan ditekan. */
 let pendengarSuara: PendengarSuara | null = null;
 
 function bindSuara(): void {
   if (!adaPengenalanSuara()) return;
-  const baris = $('suara-baris');
-  const tombol = $<HTMLButtonElement>('btn-suara');
-  const label = $('btn-suara-label');
+  const buka = $('btn-buka-suara');
+  const dialog = $<HTMLDialogElement>('dialog-suara');
+  const tombol = $<HTMLButtonElement>('btn-suarakan');
+  const label = $('btn-suarakan-label');
   const status = $('suara-status');
-  baris.hidden = false;
+  const ringkasan = $('suara-ringkasan');
+  const catatan = $('suara-catatan');
+  const btnUlangi = $<HTMLButtonElement>('btn-suara-ulangi');
+  const btnSimpan = $<HTMLButtonElement>('btn-suara-simpan');
+  $('suara-baris').hidden = false;
+
+  /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara. */
+  let siap: { jenis: 'masuk' | 'keluar' | 'transfer'; jumlah: number; keterangan: string; kategori: string; akun: string; dari?: string; ke?: string } | null = null;
+  let arah: 'masuk' | 'keluar' | 'transfer' = 'keluar';
+  /* Form asal yang perlu dibuka lagi setelah dialog suara selesai. */
+  let pulihkanForm = false;
 
   function aturTombol(aktif: boolean): void {
     tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
-    label.textContent = aktif ? 'Berhenti mendengarkan' : 'Catat dengan suara';
+    label.textContent = aktif ? 'Berhenti mendengarkan' : 'Tekan untuk bicara';
   }
 
   function tulisStatus(teks: string, galat?: boolean): void {
@@ -172,53 +186,88 @@ function bindSuara(): void {
     status.classList.toggle('suara-status--galat', Boolean(galat));
   }
 
-  function isiForm(teks: string): void {
-    const h = parseTransaksi(teks);
-    const form = $<HTMLFormElement>('form-transaksi');
-    if (!h.jumlah && !h.keterangan && !h.dari) {
-      tulisStatus('Suara belum terbaca. Coba lagi atau ketik transaksinya.', true);
+  function kosongkanHasil(): void {
+    siap = null;
+    ringkasan.hidden = true;
+    btnUlangi.hidden = true;
+    btnSimpan.hidden = true;
+    btnSimpan.disabled = true;
+    catatan.textContent = '';
+  }
+
+  function tampilkanRingkasan(): void {
+    if (!siap) {
+      ringkasan.hidden = true;
+      btnUlangi.hidden = true;
+      btnSimpan.hidden = true;
       return;
     }
+    const fmt = new Intl.NumberFormat('id-ID');
+    const jenisTeks = siap.jenis === 'masuk' ? 'Pemasukan' : siap.jenis === 'transfer' ? 'Transfer' : 'Pengeluaran';
+    $('suara-r-jenis').textContent = jenisTeks;
+    $('suara-r-jumlah').textContent = siap.jumlah ? 'Rp ' + fmt.format(siap.jumlah) : 'Belum terbaca';
+    $('suara-r-jumlah').classList.toggle('suara-nilai-kosong', !siap.jumlah);
+    $('suara-r-keterangan').textContent = siap.keterangan || 'Belum terbaca';
+    $('suara-r-keterangan').classList.toggle('suara-nilai-kosong', !siap.keterangan);
+    $('suara-r-kategori').textContent = siap.kategori;
+    $('suara-r-akun').textContent =
+      siap.jenis === 'transfer' ? siap.dari + ' ke ' + siap.ke : siap.akun;
+    const kurang: string[] = [];
+    if (!siap.jumlah) kurang.push('jumlah');
+    if (!siap.keterangan) kurang.push('keterangan');
+    catatan.textContent = kurang.length
+      ? 'Belum terbaca: ' + kurang.join(' dan ') + '. Ulangi dengan kalimat yang lebih jelas.'
+      : 'Periksa sekali lagi, lalu simpan.';
+    ringkasan.hidden = false;
+    btnUlangi.hidden = false;
+    btnSimpan.hidden = false;
+    btnSimpan.disabled = kurang.length > 0;
+  }
 
-    if (h.jenis === 'transfer' && h.dari && h.ke) {
-      form.querySelector<HTMLInputElement>('input[name="jenis"][value="transfer"]')!.checked = true;
-      perbaruiJenis('transfer');
-      $<HTMLSelectElement>('f-dari').value = h.dari;
-      $<HTMLSelectElement>('f-ke').value = h.ke;
-      $<HTMLInputElement>('f-keterangan').value = 'Transfer ' + h.dari + ' â†’ ' + h.ke;
+  function olah(teks: string): void {
+    const h = parseTransaksi(teks, arah === 'transfer' ? 'keluar' : arah);
+    const terdeteksi = h.jenis === 'transfer' || h.jenis === 'masuk' || h.jenis === 'keluar';
+    const jenis = terdeteksi ? h.jenis! : arah;
+    const jumlah = h.jumlah ?? 0;
+
+    if (jenis === 'transfer') {
+      const dari = h.dari ?? 'Tunai';
+      const ke = h.ke ?? (dari === 'Tunai' ? 'Bank' : 'Tunai');
+      siap = {
+        jenis,
+        jumlah,
+        keterangan: 'Transfer ' + dari + ' ke ' + ke,
+        kategori: 'Transfer',
+        akun: dari,
+        dari,
+        ke,
+      };
     } else {
-      const jenis = h.jenis === 'masuk' ? 'masuk' : 'keluar';
-      form.querySelector<HTMLInputElement>('input[name="jenis"][value="' + jenis + '"]')!.checked = true;
-      perbaruiJenis(jenis, h.kategori ?? null);
-      if (h.keterangan) $<HTMLInputElement>('f-keterangan').value = h.keterangan;
-      if (h.akun) $<HTMLSelectElement>('f-akun').value = h.akun;
+      const kategori = h.kategori ?? (jenis === 'masuk' ? 'Lainnya' : 'Lainnya');
+      siap = {
+        jenis,
+        jumlah,
+        keterangan: h.keterangan ?? '',
+        kategori,
+        akun: h.akun ?? 'Tunai',
+      };
     }
 
-    if (h.jumlah) {
-      const jumlah = $<HTMLInputElement>('f-jumlah');
-      jumlah.value = new Intl.NumberFormat('id-ID').format(h.jumlah);
-      jumlah.setCustomValidity('');
+    tampilkanRingkasan();
+    if (jumlah && siap.keterangan) {
+      tulisStatus('Terbaca: ' + ringkasHasil(h) + '. Periksa ringkasan di bawah.');
+    } else {
+      tulisStatus('Sebagian terbaca. Lengkapi dengan mengulangi kalimatnya.', true);
     }
-    ['f-jumlah', 'f-keterangan', 'f-tanggal'].forEach(function (id) { syncAria($(id)); });
-
-    /* Pesan mengikuti isi form yang benar-benar terlihat, bukan hanya hasil
-       ucapannya: isian lama yang sudah terisi tidak disebut "belum terbaca". */
-    const jumlahKosong = !$<HTMLInputElement>('f-jumlah').value.trim();
-    const ketKosong = h.jenis !== 'transfer' && !$<HTMLInputElement>('f-keterangan').value.trim();
-    let kurang = '';
-    if (jumlahKosong && ketKosong) kurang = ' Nominal dan keterangan belum terbaca, isi dulu sebelum menyimpan.';
-    else if (jumlahKosong) kurang = ' Nominal belum terbaca, isi dulu sebelum menyimpan.';
-    else if (ketKosong) kurang = ' Keterangan belum terbaca, isi dulu sebelum menyimpan.';
-    tulisStatus('Terbaca: ' + ringkasHasil(h) + '.' + (kurang || ' Periksa isian lalu simpan.'));
   }
 
   const pendengar = new PendengarSuara({
     onMulai: function () {
       aturTombol(true);
-      tulisStatus('Mendengarkan. Ucapkan misalnya "beli kopi 25 ribu".');
+      tulisStatus('Mendengarkan. Ucapkan nominal dan keterangannya.');
     },
     onHasil: function (teks, akhir) {
-      if (akhir) isiForm(teks);
+      if (akhir) olah(teks);
       else tulisStatus('Mendengar: ' + teks + 'â€¦');
     },
     onGalat: function (pesan) {
@@ -232,23 +281,93 @@ function bindSuara(): void {
   });
   pendengarSuara = pendengar;
 
+  function tutup(): void {
+    pendengar.lepas();
+    aturTombol(false);
+    kosongkanHasil();
+    tulisStatusAwal();
+    dialog.close();
+  }
+
+  function tulisStatusAwal(): void {
+    tulisStatus('Tekan tombol, lalu ucapkan nominal dan keterangannya.');
+  }
+
+  function mulaiUlang(): void {
+    pendengar.lepas();
+    aturTombol(false);
+    kosongkanHasil();
+    tulisStatusAwal();
+    pendengar.mulai();
+  }
+
+  dengar(buka, 'click', function () {
+    arah = 'keluar';
+    const awal = document.querySelector<HTMLInputElement>('input[name="arah-suara"][value="keluar"]');
+    if (awal) awal.checked = true;
+    kosongkanHasil();
+    tulisStatusAwal();
+    const form = $<HTMLDialogElement>('dialog-form');
+    /* Dua dialog modal tidak boleh bertumpuk: form ditutup dulu. Setelah dialog
+       suara selesai, form dibuka lagi supaya hasil suara tetap bisa diperbaiki
+       lewat isian biasa. Simpan lewat suara menandai pulihkanForm = false. */
+    pulihkanForm = form.hasAttribute('open');
+    if (pulihkanForm) form.close();
+    dialog.showModal();
+    pendengar.mulai();
+  });
+
   dengar(tombol, 'click', function () {
     if (pendengar.aktif()) {
       tulisStatus('Pengenalan suara dihentikan.');
       pendengar.hentikan();
       return;
     }
-    if (!pendengar.mulai()) {
-      aturTombol(false);
-      tulisStatus('Mikrofon tidak bisa dinyalakan. Periksa izin browser lalu coba lagi.', true);
-    }
+    kosongkanHasil();
+    pendengar.mulai();
   });
 
-  /* Menutup dialog menghentikan mikrofon supaya tidak merekam di latar. */
-  dengar($<HTMLDialogElement>('dialog-form'), 'close', function () {
+  document.querySelectorAll<HTMLInputElement>('input[name="arah-suara"]').forEach(function (r) {
+    dengar(r, 'change', function () {
+      arah = r.value as 'masuk' | 'keluar' | 'transfer';
+      /* Pilihan arah hanya membentuk hasil berikutnya; hasil yang sudah ada
+         tidak diubah diam-diam supaya ringkasan tetap jujur. */
+      kosongkanHasil();
+      tulisStatusAwal();
+    });
+  });
+
+  dengar(btnUlangi, 'click', mulaiUlang);
+  dengar($('btn-suara-batal'), 'click', tutup);
+  dengar(dialog, 'close', function () {
     pendengar.lepas();
     aturTombol(false);
-    tulisStatus('');
+    kosongkanHasil();
+    const form = $<HTMLDialogElement>('dialog-form');
+    if (pulihkanForm && !form.hasAttribute('open')) {
+      pulihkanForm = false;
+      form.showModal();
+    }
+  });
+  /* Klik di area gelap sekitar kartu juga menutup dialog. */
+  dengar(dialog, 'click', function (e) {
+    if (e.target === dialog) tutup();
+  });
+
+  dengar(btnSimpan, 'click', function () {
+    if (!siap) return;
+    const h = siap;
+    const tanggal = new Date().toISOString().slice(0, 10);
+    const baru: Transaksi =
+      h.jenis === 'transfer'
+        ? { id: uid(), tanggal, jenis: 'transfer', jumlah: h.jumlah, keterangan: h.keterangan, kategori: 'Transfer', dari: h.dari, ke: h.ke }
+        : { id: uid(), tanggal, jenis: h.jenis, jumlah: h.jumlah, keterangan: h.keterangan, kategori: h.kategori, akun: h.akun };
+    data.transaksi.push(baru);
+    data.barisBaruId = baru.id;
+    if (simpanTransaksi()) render();
+    toast('Tercatat lewat suara: ' + h.keterangan + ', Rp ' + new Intl.NumberFormat('id-ID').format(h.jumlah));
+    pulihkanForm = false;
+    tutup();
   });
 }
 
@@ -530,7 +649,7 @@ function bindCsv(): void {
     const baris = ['Tanggal;Keterangan;Kategori;Akun;Jenis;Jumlah (Rp)'];
     list.forEach(function (t) {
       const akun = t.jenis === 'transfer'
-        ? (t.dari || 'Tunai') + ' â†’ ' + (t.ke || 'Bank')
+        ? (t.dari || 'Tunai') + ' Ã¢â€ â€™ ' + (t.ke || 'Bank')
         : (t.akun || 'Tunai');
       baris.push([
         csvEscape(t.tanggal), csvEscape(t.keterangan), csvEscape(t.kategori),

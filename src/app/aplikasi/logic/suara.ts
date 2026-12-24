@@ -144,7 +144,7 @@ function akunBerbeda(nama: NamaAkun): NamaAkun {
 
 /* ---------- Parser utama ---------- */
 
-export function parseTransaksi(teks: string): HasilSuara {
+export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = 'keluar'): HasilSuara {
   const bersih = teks
     .toLowerCase()
     .replace(/\brp\.?\s*/g, ' ')
@@ -157,9 +157,14 @@ export function parseTransaksi(teks: string): HasilSuara {
   const kata = bersih.split(' ');
   const hasil: HasilSuara = {};
 
-  /* Jenis. Transfer menang atas pemasukan karena "transfer masuk" tetap transfer. */
+  /* Jenis. Transfer menang atas pemasukan karena "transfer masuk" tetap transfer.
+     Kalau kalimat tidak menyebut arah sama sekali, arah pilihan pengguna yang
+     dipakai (misalnya "gaji lima juta" saat arah Pemasukan aktif). */
   const transfer = POLA_TRANSFER.test(bersih);
-  hasil.jenis = transfer ? 'transfer' : POLA_MASUK.test(bersih) ? 'masuk' : 'keluar';
+  const menyebutArah = POLA_MASUK.test(bersih);
+  if (transfer) hasil.jenis = 'transfer';
+  else if (menyebutArah) hasil.jenis = 'masuk';
+  else hasil.jenis = jenisBawaan;
 
   /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan. */
   const disebut: Array<{ nama: NamaAkun; posisi: number }> = [];
@@ -220,6 +225,8 @@ export function parseTransaksi(teks: string): HasilSuara {
   if (nominal) hasil.jumlah = Math.round(nominal.nilai);
 
   /* Kategori: hanya untuk transaksi biasa. */
+  /* Kategori: hanya untuk transaksi biasa. Kalimat tanpa kata kategori tetap
+     mendapat "Lainnya" supaya ringkasan tidak pernah menampilkan tanda kosong. */
   const daftarKategori = hasil.jenis === 'masuk' ? POLA_KATEGORI_MASUK : POLA_KATEGORI;
   for (const [kategori, pola] of daftarKategori) {
     if (pola.test(bersih)) {
@@ -227,6 +234,7 @@ export function parseTransaksi(teks: string): HasilSuara {
       break;
     }
   }
+  if (!hasil.kategori && hasil.jenis !== 'transfer') hasil.kategori = 'Lainnya';
 
   /* Keterangan: susun ulang dari kata asli tanpa angka, kata perintah,
      dan penyebutan akun. */

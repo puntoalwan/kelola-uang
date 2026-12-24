@@ -100,10 +100,9 @@
   .btn-danger { color: var(--red); }
   .btn-danger:hover { background: var(--red-soft); }
 
-  /* ---------- Catat dengan suara ----------
-     Satu baris tenang di bawah deskripsi dialog: tombol bergaris tipis saat
-     diam, berisi limau saat mendengarkan. Titik berdenyut hanya penanda
-     status, bukan satu-satunya penanda; teks tombol juga berubah. */
+  /* ---------- Catat lewat suara ----------
+     Baris pintasan di dialog form membuka dialog suara tersendiri. Tombolnya
+     bergaris tipis supaya tidak bersaing dengan Simpan Transaksi. */
   .suara-baris {
     display: flex; flex-wrap: wrap; align-items: center;
     gap: 0.5rem 0.75rem;
@@ -119,27 +118,8 @@
   }
   .btn-suara:hover { background: var(--bg-soft); }
   .btn-suara svg { inline-size: 1.1rem; block-size: 1.1rem; flex: none; }
-  .btn-suara[aria-pressed="true"] {
-    background: var(--accent);
-    border-color: transparent;
-    color: var(--accent-ink);
-  }
-  .btn-suara[aria-pressed="true"]:hover { background: var(--accent-bright); }
-  .suara-denyut {
-    inline-size: 0.55rem; block-size: 0.55rem; border-radius: 50%;
-    background: currentColor; opacity: 0.35;
-    display: none;
-  }
-  .btn-suara[aria-pressed="true"] .suara-denyut {
-    display: block;
-    animation: suara-denyut 1.4s ease-in-out infinite;
-  }
-  @keyframes suara-denyut {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-  }
   .suara-status {
-    margin: 0; flex: 1 1 12rem; min-inline-size: 0;
+    margin: 0; min-inline-size: 0;
     color: var(--muted); font-size: 0.85rem;
   }
   .suara-status--galat { color: var(--red); }
@@ -363,6 +343,78 @@
   }
   .type-choice input { accent-color: var(--accent); inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
   .type-choice label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+
+  /* Pilihan arah suara memakai bentuk yang sama dengan pemilih jenis di form
+     supaya keduanya terbaca sebagai kontrol yang setara. */
+  .suara-arah { display: grid; gap: 0.4rem; inline-size: 100%; }
+  .suara-arah-label { margin: 0; font-weight: 600; font-size: 0.82rem; letter-spacing: 0.01em; }
+  .suara-arah-pilihan {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; inline-size: 100%;
+  }
+  .suara-arah-pilihan label {
+    display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+    background: var(--bg-soft); border: 0; border-radius: var(--r-btn);
+    padding: 0.5rem 0.4rem; min-block-size: 44px; min-inline-size: 0;
+    cursor: pointer; text-align: center; font-size: 0.85rem;
+  }
+  .suara-arah-pilihan input { accent-color: var(--accent); inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
+  .suara-arah-pilihan label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+
+  /* Tombol bicara: satu lingkaran besar yang jadi titik perhatian dialog. */
+  .btn-suarakan {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.55rem;
+    inline-size: 100%; min-block-size: 108px;
+    border: 1px solid var(--kontrol-line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--r-card);
+    padding: 0.9rem 1rem;
+    font-size: 0.95rem; font-weight: 600;
+    transition: background-color var(--t-cepat) linear, border-color var(--t-cepat) linear;
+  }
+  .btn-suarakan:hover { background: var(--bg-soft); }
+  .suara-lingkar {
+    display: grid; place-items: center;
+    inline-size: 3rem; block-size: 3rem; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-teks);
+    transition: background-color var(--t-cepat) linear, color var(--t-cepat) linear;
+  }
+  .suara-lingkar svg { inline-size: 1.5rem; block-size: 1.5rem; }
+  .btn-suarakan[aria-pressed="true"] {
+    background: var(--accent); border-color: transparent; color: var(--accent-ink);
+  }
+  .btn-suarakan[aria-pressed="true"]:hover { background: var(--accent-bright); }
+  .btn-suarakan[aria-pressed="true"] .suara-lingkar {
+    background: var(--accent-ink); color: var(--accent);
+    animation: suara-denyut 1.4s ease-in-out infinite;
+  }
+  @keyframes suara-denyut {
+    0%, 100% { opacity: 1; scale: 1; }
+    50% { opacity: 0.75; scale: 0.94; }
+  }
+
+  /* Ringkasan hasil: daftar label-nilai yang ringkas, bukan tabel. */
+  .suara-ringkasan {
+    background: var(--surface-tipis);
+    border-radius: var(--r-card);
+    padding: 0.85rem 0.95rem;
+    inline-size: 100%;
+  }
+  .suara-daftar { margin: 0; display: grid; gap: 0.45rem; }
+  .suara-daftar > div {
+    display: grid; grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.5rem; align-items: baseline;
+  }
+  .suara-daftar dt { margin: 0; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+  .suara-daftar dd {
+    margin: 0; min-inline-size: 0;
+    font-weight: 600; font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .suara-nilai-kosong { color: var(--muted); font-weight: 500; }
+  .suara-catatan { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.82rem; }
+  .suara-petunjuk { color: var(--muted); font-size: 0.85rem; }
 
   /* ---------- Filter ---------- */
   .buku-kontrol { display: grid; gap: 0.7rem; margin-block-end: 1.1rem; }

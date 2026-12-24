@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Service worker Kelola Uang versi Next.js.
  *
  * Strategi:
@@ -10,7 +10,7 @@
  *
  * Naikkan VERSI saat aset precache berubah agar cache lama terhapus di activate.
  */
-const VERSI = "kelola-uang-v21";
+const VERSI = "kelola-uang-v22";
 
 const ASET_PRECACHE = [
   "/",

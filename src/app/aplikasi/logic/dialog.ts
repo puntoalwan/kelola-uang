@@ -60,16 +60,6 @@ export function bukaForm(t: Transaksi | null, salin?: boolean): void {
     : t ? 'Perbarui detail transaksi ini.' : 'Isi detail uang yang masuk atau keluar.';
   $('btn-simpan').textContent = salin || !t ? 'Simpan Transaksi' : 'Simpan Perubahan';
   ['f-jumlah', 'f-keterangan', 'f-tanggal'].forEach(function (id) { syncAria($(id)); });
-  /* Form dibuka bersih: sisa status suara dari pemakaian sebelumnya dibuang. */
-  const tombolSuara = document.getElementById('btn-suara');
-  if (tombolSuara) tombolSuara.setAttribute('aria-pressed', 'false');
-  const labelSuara = document.getElementById('btn-suara-label');
-  if (labelSuara) labelSuara.textContent = 'Catat dengan suara';
-  const statusSuara = document.getElementById('suara-status');
-  if (statusSuara) {
-    statusSuara.textContent = '';
-    statusSuara.classList.remove('suara-status--galat');
-  }
   $<HTMLDialogElement>('dialog-form').showModal();
   $('f-jumlah').focus();
 }

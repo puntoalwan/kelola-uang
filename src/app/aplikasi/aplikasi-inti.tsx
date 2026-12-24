@@ -672,20 +672,18 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
           <h2 id="judul-form">Catat Transaksi</h2>
           <p className="muted" id="desk-form">Isi detail uang yang masuk atau keluar.</p>
 
-          {/* Tombol suara disembunyikan sampai skrip memastikan browser
-              mendukung pengenalan suara. Kalau tidak didukung, isian biasa
-              tetap jadi jalan utama tanpa tombol mati yang membingungkan. */}
+          {/* Jalan pintas: mikrofon membuka dialog suara. Tombol disembunyikan
+              sampai skrip memastikan browser mendukung pengenalan suara. */}
           <div className="suara-baris" id="suara-baris" hidden>
-            <button type="button" id="btn-suara" className="btn-suara" aria-pressed="false">
-              <svg className="suara-ikon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <button type="button" id="btn-buka-suara" className="btn-suara">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="7.5" y="2.5" width="5" height="9" rx="2.5" />
                 <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0" />
                 <path d="M10 15v2.5" />
               </svg>
-              <span id="btn-suara-label">Catat dengan suara</span>
-              <span className="suara-denyut" aria-hidden="true"></span>
+              Catat lewat suara
             </button>
-            <p className="suara-status" id="suara-status" role="status" aria-live="polite"></p>
+            <span className="suara-petunjuk">Satu kalimat, tanpa mengetik.</span>
           </div>
 
           <fieldset className="field">
@@ -773,6 +771,70 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
             <button type="submit" id="btn-simpan" className="btn-stamp">Simpan Transaksi</button>
           </div>
         </form>
+      </dialog>
+
+      <dialog id="dialog-suara" aria-labelledby="judul-suara">
+        <h2 id="judul-suara">Catat lewat suara</h2>
+        <p className="muted" id="desk-suara">Ucapkan satu kalimat, misalnya &ldquo;beli kopi 25 ribu&rdquo;. Hasilnya muncul di sini sebelum disimpan.</p>
+
+        {/* Tombol menentukan arah bicara: "pengeluaran" atau "pemasukan".
+            Tanpa kata kunci, jenisnya mengikuti pilihan ini. */}
+        <div className="suara-arah" role="group" aria-labelledby="suara-arah-label">
+          <p className="suara-arah-label" id="suara-arah-label">Arah uang</p>
+          <div className="suara-arah-pilihan">
+            <label><input type="radio" name="arah-suara" value="keluar" defaultChecked /> Pengeluaran</label>
+            <label><input type="radio" name="arah-suara" value="masuk" /> Pemasukan</label>
+            <label><input type="radio" name="arah-suara" value="transfer" /> Transfer</label>
+          </div>
+        </div>
+
+        <button type="button" id="btn-suarakan" className="btn-suarakan" aria-pressed="false">
+          <span className="suara-lingkar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0" />
+              <path d="M12 18v3" />
+            </svg>
+          </span>
+          <span id="btn-suarakan-label">Tekan untuk bicara</span>
+        </button>
+
+        <p className="suara-status" id="suara-status" role="status" aria-live="polite">
+          Tekan tombol, lalu ucapkan nominal dan keterangannya.
+        </p>
+
+        {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}
+        <div className="suara-ringkasan" id="suara-ringkasan" hidden>
+          <dl className="suara-daftar">
+            <div>
+              <dt>Jenis</dt>
+              <dd id="suara-r-jenis">-</dd>
+            </div>
+            <div>
+              <dt>Jumlah</dt>
+              <dd id="suara-r-jumlah">-</dd>
+            </div>
+            <div>
+              <dt>Keterangan</dt>
+              <dd id="suara-r-keterangan">-</dd>
+            </div>
+            <div>
+              <dt>Kategori</dt>
+              <dd id="suara-r-kategori">-</dd>
+            </div>
+            <div>
+              <dt>Akun</dt>
+              <dd id="suara-r-akun">-</dd>
+            </div>
+          </dl>
+          <p className="suara-catatan" id="suara-catatan"></p>
+        </div>
+
+        <div className="dialog-actions">
+          <button type="button" id="btn-suara-batal" className="btn-ghost">Batal</button>
+          <button type="button" id="btn-suara-ulangi" className="btn-ghost" hidden>Ulangi</button>
+          <button type="button" id="btn-suara-simpan" className="btn-stamp" hidden>Simpan</button>
+        </div>
       </dialog>
 
       <dialog id="dialog-hapus" aria-labelledby="judul-hapus">
