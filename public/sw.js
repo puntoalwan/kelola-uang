@@ -10,7 +10,7 @@
  *
  * Naikkan VERSI saat aset precache berubah agar cache lama terhapus di activate.
  */
-const VERSI = "kelola-uang-v23";
+const VERSI = "kelola-uang-v24";
 
 const ASET_PRECACHE = [
   "/",

@@ -491,7 +491,10 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
 - **Parser (`logic/suara.ts`).** Murni tanpa DOM agar bisa diuji terpisah.
   Menerima digit (`25.000`, `350000`), satuan (`15rb`, `50k`, `2,5 juta`), dan
   kata bilangan (`dua puluh lima ribu`, `seratus ribu`, `tiga juta dua ratus
-  ribu`). Nominal diambil dari segmen angka terbesar yang minimal 1.000.
+  ribu`). Pengenal suara menutup kalimat dengan titik, jadi pemisah di ujung
+  token (`15.000.`, `25.000,`) dibuang sebelum angka dibaca; ini juga berlaku
+  untuk kata satuan (`15 ribu.`, `2,5 juta.`) dan titik di ujung keterangan.
+  Nominal diambil dari segmen angka terbesar yang minimal 1.000.
   Kategori jatuh ke "Lainnya" kalau tidak ada kata yang cocok, sehingga
   ringkasan tidak pernah kosong.
 - **Keadaan tombol.** Diam: garis `--kontrol-line`, latar `--surface`. Aktif:
@@ -523,7 +526,7 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   1440 px di kedua tema: 0 px geser horizontal, semua kontrol di dalam dialog,
   0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1 dan 6,91:1
   (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v23`.
+- Service worker naik ke `v24`.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

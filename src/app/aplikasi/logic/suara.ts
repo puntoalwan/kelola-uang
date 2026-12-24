@@ -34,7 +34,12 @@ type BagianAngka =
   | { tipe: 'skala'; angka: number };
 
 function bagianAngka(kata: string): BagianAngka | null {
-  const m = /^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta|miliar|milyar)?$/.exec(kata);
+  /* Pengenal suara hampir selalu menutup kalimat dengan titik, sehingga token
+     bisa berbentuk "15.000." atau "25.000,". Pemisah di ujung bukan bagian
+     angka, jadi dibuang dulu sebelum dicocokkan. */
+  const bersih = kata.replace(/^[.,]+|[.,]+$/g, '');
+  if (!bersih) return null;
+  const m = /^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta|miliar|milyar)?$/.exec(bersih);
   if (m) {
     const dasar = bacaDigit(m[1]);
     if (dasar === null) return null;
@@ -42,17 +47,17 @@ function bagianAngka(kata: string): BagianAngka | null {
     if (!satuan) return { tipe: 'nilai', angka: dasar };
     return { tipe: 'skala', angka: dasar * SKALA[satuan] };
   }
-  if (kata === 'puluh') return { tipe: 'kali', angka: 10 };
-  if (kata === 'ratus') return { tipe: 'kali', angka: 100 };
-  if (kata === 'belas') return { tipe: 'belas' };
-  if (kata === 'seratus') return { tipe: 'nilai', angka: 100 };
-  if (kata === 'sepuluh') return { tipe: 'nilai', angka: 10 };
-  if (kata === 'sebelas') return { tipe: 'nilai', angka: 11 };
-  if (kata === 'seribu') return { tipe: 'skala', angka: 1e3 };
-  if (kata === 'sejuta') return { tipe: 'skala', angka: 1e6 };
-  const kecil = NILAI_KECIL[kata];
+  if (bersih === 'puluh') return { tipe: 'kali', angka: 10 };
+  if (bersih === 'ratus') return { tipe: 'kali', angka: 100 };
+  if (bersih === 'belas') return { tipe: 'belas' };
+  if (bersih === 'seratus') return { tipe: 'nilai', angka: 100 };
+  if (bersih === 'sepuluh') return { tipe: 'nilai', angka: 10 };
+  if (bersih === 'sebelas') return { tipe: 'nilai', angka: 11 };
+  if (bersih === 'seribu') return { tipe: 'skala', angka: 1e3 };
+  if (bersih === 'sejuta') return { tipe: 'skala', angka: 1e6 };
+  const kecil = NILAI_KECIL[bersih];
   if (kecil) return { tipe: 'nilai', angka: kecil };
-  const skala = SKALA[kata];
+  const skala = SKALA[bersih];
   if (skala) return { tipe: 'skala', angka: skala };
   return null;
 }
@@ -147,7 +152,10 @@ function akunBerbeda(nama: NamaAkun): NamaAkun {
 export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = 'keluar'): HasilSuara {
   const bersih = teks
     .toLowerCase()
-    .replace(/\brp\.?\s*/g, ' ')
+    /* "Rp" yang menempel ke angka ("rp15.000") dibuang. Kalau berdiri sendiri,
+       kata itu dibiarkan utuh supaya jumlah kata tetap sama dengan teks asli
+       dan keterangan tidak bergeser satu kata. */
+    .replace(/\brp\.?(?=\d)/g, ' ')
     .replace(/[^a-z0-9.,\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -256,10 +264,15 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     });
     /* Kata kerja penutup seperti "masuk" atau "dapat" hanya menandakan arah
        uang, bukan isi catatan. */
-    while (sisa.length > 1 && /^(dapat|dapet|masuk|masukin|diterima|nih|dong|ya)$/i.test(sisa[sisa.length - 1])) {
+    while (sisa.length > 1 && /^(dapat|dapet|masuk|masukin|diterima|nih|dong|ya)$/i.test(sisa[sisa.length - 1].replace(/[.,]+$/g, ''))) {
       sisa.pop();
     }
-    const rapi = sisa.join(' ').replace(/\s+/g, ' ').replace(/^[-\s]+|[-\s]+$/g, '');
+    /* "dari bank" hanya menyebut sumber dana, jadi tidak ikut keterangan. */
+    if (sisa.length > 2 && /^dari$/i.test(sisa[sisa.length - 2])) sisa.length -= 2;
+    /* Kata sambung yang menggantung di ujung juga dibuang. */
+    while (sisa.length && /^(dari|ke|lewat)$/i.test(sisa[sisa.length - 1].replace(/[.,]+$/g, ''))) sisa.pop();
+    /* Titik penutup dari pengenal suara bukan bagian keterangan. */
+    const rapi = sisa.join(' ').replace(/\s+/g, ' ').replace(/^[-\s.,]+|[-\s.,]+$/g, '');
     if (rapi) hasil.keterangan = rapi.charAt(0).toUpperCase() + rapi.slice(1, 80);
   }
 
