@@ -497,6 +497,17 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   Nominal diambil dari segmen angka terbesar yang minimal 1.000.
   Kategori jatuh ke "Lainnya" kalau tidak ada kata yang cocok, sehingga
   ringkasan tidak pernah kosong.
+- **Keterangan bersih.** Sebelum keterangan disimpan, kata cara bayar dibuang
+  sebagai satu frasa, bukan satu per satu: `pesen nasi goreng 25.000 bayar
+  pakai gopay` menjadi "Pesen nasi goreng", bukan "Pesen nasi goreng bayar".
+  Penyebutan akun dibuang bersama kata sambung di depannya (`pakai`, `pake`,
+  `lewat`, `dari`, `ke`, `bayar`), begitu juga kata `bayar`, `dibayar`, dan
+  `harga` yang berdiri sendiri. Sisa angka yang bukan nominal terpilih tidak
+  pernah masuk keterangan, jadi `beli kopi 15.000 harga 20.000` menjadi
+  "Beli kopi" dengan jumlah Rp 20.000.
+- **Kotak bantuan.** Hanya terlihat saat pengenalan suara gagal dan langsung
+  disembunyikan begitu kalimat berhasil terbaca, sehingga ringkasan tidak
+  bercampur petunjuk.
 - **Keadaan tombol.** Diam: garis `--kontrol-line`, latar `--surface`. Aktif:
   isi limau dan lingkaran berdenyut 1,4 detik. Blok reduced-motion di akhir
   berkas mematikan denyut. Tinggi tombol 111 px, aksi 48 px.
@@ -526,7 +537,7 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   1440 px di kedua tema: 0 px geser horizontal, semua kontrol di dalam dialog,
   0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1 dan 6,91:1
   (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v24`.
+- Service worker naik ke `v25`.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

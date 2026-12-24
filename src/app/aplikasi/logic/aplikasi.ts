@@ -255,6 +255,8 @@ function bindSuara(): void {
     }
 
     tampilkanRingkasan();
+    /* Kalau kalimatnya sudah terbaca, kotak bantuan tidak relevan lagi. */
+    bantuan.hidden = true;
     if (jumlah && siap.keterangan) {
       tulisStatus('Terbaca: ' + ringkasHasil(h) + '. Periksa ringkasan di bawah.');
     } else {

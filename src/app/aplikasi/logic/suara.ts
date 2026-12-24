@@ -244,23 +244,39 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
   if (!hasil.kategori && hasil.jenis !== 'transfer') hasil.kategori = 'Lainnya';
 
   /* Keterangan: susun ulang dari kata asli tanpa angka, kata perintah,
-     dan penyebutan akun. */
+     penyebutan akun, dan frasa cara bayar. Urutannya bebas, misalnya
+     "pesen nasi goreng 25.000 bayar pakai gopay" tetap menghasilkan
+     "Pesen nasi goreng" tanpa sisa kata cara bayar. */
   if (!transfer) {
     const buang = new Set<number>();
     if (nominal) for (let i = nominal.mulai; i < nominal.akhir; i++) buang.add(i);
-    const akunIdx = hasil.akun
-      ? kata.findIndex(function (k) { return akunPada(k) === hasil.akun; })
-      : -1;
-    if (akunIdx >= 0) {
-      buang.add(akunIdx);
-      let sebelum = akunIdx - 1;
-      while (sebelum >= 0 && KATA_ABAIKAN.test(kata[sebelum].toLowerCase()) && !buang.has(sebelum)) {
-        buang.add(sebelum);
-        sebelum--;
+
+    /* Setiap penyebutan akun dibuang bersama kata sambung di depannya
+       ("pakai gopay", "lewat bank", "bayar pake tunai"). */
+    kata.forEach(function (k, i) {
+      if (!akunPada(k)) return;
+      buang.add(i);
+      let s = i - 1;
+      while (s >= 0 && /^(pakai|pake|dengan|lewat|via|menggunakan|dari|ke|bayar|dibayar)$/.test(kata[s])) {
+        buang.add(s);
+        s--;
       }
-    }
+    });
+
+    /* Kata cara bayar yang berdiri tanpa nama akun ("bayar", "dibayar",
+       "harga") hanya menjelaskan pembayaran, bukan isi catatan. */
+    kata.forEach(function (k, i) {
+      if (/^(bayar|dibayar|harga|seharga)$/.test(k)) buang.add(i);
+    });
+
+    /* Sisa angka yang bukan nominal terpilih tidak boleh masuk keterangan
+       ("beli kopi 15.000 harga 20.000" tidak menyisakan 15.000). */
+    kata.forEach(function (k, i) {
+      if (/\d/.test(k)) buang.add(i);
+    });
+
     const sisa = asli.filter(function (k, i) {
-      return !buang.has(i) && !KATA_ABAIKAN.test(k.toLowerCase());
+      return !buang.has(i) && !KATA_ABAIKAN.test(k.toLowerCase()) && !/\d/.test(k);
     });
     /* Kata kerja penutup seperti "masuk" atau "dapat" hanya menandakan arah
        uang, bukan isi catatan. */
