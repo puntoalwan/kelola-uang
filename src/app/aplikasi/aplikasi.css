@@ -423,9 +423,31 @@
     font-size: 0.85rem;
   }
   .suara-bantuan p { margin: 0 0 0.45rem; }
-  .suara-bantuan ol { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: 0.3rem; }
+  .suara-bantuan ol { margin: 0 0 0.7rem; padding-inline-start: 1.15rem; display: grid; gap: 0.3rem; }
   .suara-bantuan li { line-height: 1.45; }
+  .suara-bantuan .btn-stamp { inline-size: 100%; justify-content: center; }
   .suara-petunjuk { color: var(--muted); font-size: 0.85rem; }
+
+  /* Dialog suara tingginya berubah: ringkasan dan kotak bantuan bisa
+     memanjang setelah kalimat terbaca. Isinya yang digulir, bukan dialog
+     terpotong, jadi tidak ada baris yang hilang di layar pendek. */
+  #dialog-suara { overflow-y: auto; overscroll-behavior: contain; }
+  /* Anak dialog tidak boleh dipadatkan: kalau ruang kurang, dialog yang
+     menggulir, bukan teks yang saling menimpa. */
+  #dialog-suara > * { flex: none; }
+  @media (max-width: 767px) {
+    #dialog-suara {
+      /* Mengikuti isi, dan paling tinggi selebar layar penuh. */
+      block-size: auto;
+      max-block-size: 100dvh;
+      padding-block-end: 0;
+    }
+    /* Baris aksi menempel di dasar layar, termasuk saat ringkasan panjang. */
+    #dialog-suara .dialog-actions {
+      inset-block-end: 0;
+      padding-block-end: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
 
   /* ---------- Filter ---------- */
   .buku-kontrol { display: grid; gap: 0.7rem; margin-block-end: 1.1rem; }

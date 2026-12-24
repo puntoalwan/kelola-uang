@@ -169,6 +169,7 @@ function bindSuara(): void {
   const bantuan = $('suara-bantuan');
   const btnUlangi = $<HTMLButtonElement>('btn-suara-ulangi');
   const btnSimpan = $<HTMLButtonElement>('btn-suara-simpan');
+  const btnTulis = $('btn-suara-tulis');
   $('suara-baris').hidden = false;
 
   /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara. */
@@ -176,10 +177,20 @@ function bindSuara(): void {
   let arah: 'masuk' | 'keluar' | 'transfer' = 'keluar';
   /* Form asal yang perlu dibuka lagi setelah dialog suara selesai. */
   let pulihkanForm = false;
+  /* Kalimat yang sudah pasti dari sesi ini. */
+  let kumpul = '';
+  let adaFinal = false;
+  /* Benar selama pengguna masih ingin didengarkan, walaupun pendengar browser
+     sempat berhenti sendiri karena jeda hening. */
+  let inginDengar = false;
+  /* Berapa kali pendengar berhenti sendiri sebelum satu kalimat pun selesai. */
+  let diamBeruntun = 0;
+  /* Galat berat (izin ditolak, layanan mati) menghentikan percobaan ulang. */
+  let galatBerat = false;
 
   function aturTombol(aktif: boolean): void {
     tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
-    label.textContent = aktif ? 'Berhenti mendengarkan' : 'Tekan untuk bicara';
+    label.textContent = aktif ? 'Selesai bicara' : 'Tekan untuk bicara';
   }
 
   function tulisStatus(teks: string, galat?: boolean): void {
@@ -264,17 +275,78 @@ function bindSuara(): void {
     }
   }
 
+  /* Dua potongan ucapan digabung tanpa mengulang kata yang terkirim dua kali
+     saat browser menyambung ulang sesi pengenalan. */
+  function gabungUcap(a: string, b: string): string {
+    const x = a.trim();
+    const y = b.trim();
+    if (!y) return x;
+    if (!x) return y;
+    const kataA = x.split(/\s+/);
+    const kataB = y.split(/\s+/);
+    for (let n = Math.min(4, kataA.length, kataB.length); n > 0; n--) {
+      if (kataA.slice(-n).join(' ').toLowerCase() === kataB.slice(0, n).join(' ').toLowerCase()) {
+        return kataA.concat(kataB.slice(n)).join(' ');
+      }
+    }
+    return x + ' ' + y;
+  }
+
+  function sudahLengkap(): boolean {
+    return Boolean(siap && siap.jumlah && siap.keterangan);
+  }
+
+  /* Pengenalan suara dimulai dari nol: kalimat lama dibuang, lalu pendengar
+     dipegang tetap terbuka sampai kalimatnya lengkap. */
+  function mulaiDengar(bersih: boolean): void {
+    if (bersih) {
+      kumpul = '';
+      adaFinal = false;
+      diamBeruntun = 0;
+      galatBerat = false;
+    }
+    inginDengar = true;
+    pendengar.mulai();
+  }
+
+  function berhenti(): void {
+    inginDengar = false;
+    pendengar.lepas();
+    aturTombol(false);
+  }
+
   const pendengar = new PendengarSuara({
     onMulai: function () {
       aturTombol(true);
-      tulisStatus('Mendengarkan. Ucapkan nominal dan keterangannya.');
+      tulisStatus(
+        kumpul
+          ? 'Mendengarkan lagi. Ucapkan sisa kalimatnya, misalnya nominalnya.'
+          : 'Mendengarkan. Ucapkan nominal dan keterangannya.',
+      );
     },
     onHasil: function (teks, akhir) {
-      if (akhir) olah(teks);
-      else tulisStatus('Mendengar: ' + teks + '…');
+      if (!akhir) {
+        tulisStatus('Mendengar: ' + gabungUcap(kumpul, teks));
+        return;
+      }
+      kumpul = gabungUcap(kumpul, teks);
+      adaFinal = true;
+      diamBeruntun = 0;
+      olah(kumpul);
+      /* Satu kalimat lengkap cukup. Mikrofon langsung ditutup supaya tidak
+         ikut merekam percakapan di sekitar. */
+      if (sudahLengkap()) {
+        inginDengar = false;
+        pendengar.hentikan();
+      }
     },
     onGalat: function (pesan, kode) {
+      /* Hening sesaat bukan kegagalan: pendengar browser memang berhenti
+         sendiri. Cukup nyalakan lagi tanpa menakut-nakuti pengguna. */
+      if (kode === 'no-speech') return;
       if (!pesan) return;
+      galatBerat = true;
+      inginDengar = false;
       aturTombol(false);
       tulisStatus(pesan, true);
       /* Layanan suara browser tidak selalu bisa dihubungi (jaringan kantor,
@@ -283,12 +355,27 @@ function bindSuara(): void {
       bantuan.hidden = kode !== 'network' && kode !== 'language-not-supported';
     },
     onSelesai: function () {
-      aturTombol(false);
+      if (!inginDengar) aturTombol(false);
+    },
+    /* Dipanggil saat pendengar berhenti sendiri. Kalau kalimatnya belum
+       lengkap, nyalakan lagi; kalau sudah, biarkan berhenti. */
+    onJeda: function () {
+      if (!inginDengar || galatBerat) return false;
+      if (sudahLengkap()) return false;
+      if (!adaFinal) {
+        diamBeruntun += 1;
+        if (diamBeruntun > 3) {
+          inginDengar = false;
+          return false;
+        }
+      }
+      return true;
     },
   });
   pendengarSuara = pendengar;
 
   function tutup(): void {
+    inginDengar = false;
     pendengar.lepas();
     aturTombol(false);
     kosongkanHasil();
@@ -298,6 +385,10 @@ function bindSuara(): void {
 
   function tulisStatusAwal(): void {
     bantuan.hidden = true;
+    kumpul = '';
+    adaFinal = false;
+    diamBeruntun = 0;
+    galatBerat = false;
     tulisStatus('Tekan tombol, lalu ucapkan nominal dan keterangannya.');
   }
 
@@ -306,7 +397,7 @@ function bindSuara(): void {
     aturTombol(false);
     kosongkanHasil();
     tulisStatusAwal();
-    pendengar.mulai();
+    mulaiDengar(true);
   }
 
   dengar(buka, 'click', function () {
@@ -322,17 +413,25 @@ function bindSuara(): void {
     pulihkanForm = form.hasAttribute('open');
     if (pulihkanForm) form.close();
     dialog.showModal();
-    pendengar.mulai();
+    mulaiDengar(true);
   });
 
   dengar(tombol, 'click', function () {
-    if (pendengar.aktif()) {
-      tulisStatus('Pengenalan suara dihentikan.');
-      pendengar.hentikan();
+    if (pendengar.aktif() || inginDengar) {
+      berhenti();
+      tulisStatus(sudahLengkap() ? 'Sudah cukup. Periksa ringkasan lalu simpan.' : 'Pengenalan suara dihentikan.');
       return;
     }
     kosongkanHasil();
-    pendengar.mulai();
+    tulisStatusAwal();
+    mulaiDengar(true);
+  });
+
+  /* Jalan keluar yang pasti: pindah ke isian biasa tanpa mengetik ulang. */
+  dengar(btnTulis, 'click', function () {
+    berhenti();
+    pulihkanForm = true;
+    tutup();
   });
 
   document.querySelectorAll<HTMLInputElement>('input[name="arah-suara"]').forEach(function (r) {

@@ -806,11 +806,12 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         {/* Muncul hanya saat pengenalan suara tidak bisa dipakai, supaya
             pengguna tahu jalan lain yang pasti bekerja. */}
         <div className="suara-bantuan" id="suara-bantuan" hidden>
-          <p>Suara tidak bisa dipakai di sini. Dua jalan yang bisa langsung dicoba:</p>
+          <p>Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:</p>
           <ol>
             <li>Buka halaman ini lewat Chrome di ponsel Android, lalu ulangi. Pengenalan suara di sana berjalan tanpa layanan tambahan.</li>
-            <li>Pakai isian biasa di form Catat. Semua kolom yang sama tersedia di sana.</li>
+            <li>Ketik saja transaksinya. Semua kolom yang sama tersedia di form Catat.</li>
           </ol>
+          <button type="button" id="btn-suara-tulis" className="btn-stamp">Ketik transaksi</button>
         </div>
 
         {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}

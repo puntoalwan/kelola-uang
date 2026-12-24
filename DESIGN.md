@@ -507,7 +507,23 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   "Beli kopi" dengan jumlah Rp 20.000.
 - **Kotak bantuan.** Hanya terlihat saat pengenalan suara gagal dan langsung
   disembunyikan begitu kalimat berhasil terbaca, sehingga ringkasan tidak
-  bercampur petunjuk.
+  bercampur petunjuk. Isinya dua jalan keluar, dan tombol "Ketik transaksi"
+  berpindah ke form Catat tanpa mengetik ulang apa pun.
+- **Mikrofon dipegang sampai kalimat lengkap.** Pendengar browser berhenti
+  sendiri setelah beberapa detik hening, jadi pengguna yang masih menyiapkan
+  kalimat kehilangan giliran. Dialog menyalakannya lagi otomatis selama
+  nominal atau keterangan belum lengkap (paling banyak tiga kali berhenti tanpa
+  satu kata). Hening tidak dilaporkan sebagai galat. Potongan ucapan yang
+  terbelah dua sesi digabung tanpa mengulang kata yang sama, jadi "beli kopi
+  susu" lalu "dua puluh lima ribu rupiah" menjadi satu transaksi Rp 25.000
+  "Beli kopi susu". Setelah lengkap mikrofon langsung ditutup supaya tidak ikut
+  merekam percakapan sekitar, dan tombol berubah dari "Selesai bicara" menjadi
+  "Tekan untuk bicara".
+- **Dialog tidak terpotong di layar pendek.** Tingginya mengikuti isi dengan
+  batas 100dvh, isinya yang menggulir, dan baris aksi menempel di dasar layar
+  beserta safe-area. Diukur 360x640: isi 766 px, tombol Simpan terjangkau
+  setelah menggulir, 0 px terpotong. Sebelumnya sheet terkunci 92dvh dengan
+  overflow hidden sehingga ringkasan dan tombol Simpan hilang di layar pendek.
 - **Keadaan tombol.** Diam: garis `--kontrol-line`, latar `--surface`. Aktif:
   isi limau dan lingkaran berdenyut 1,4 detik. Blok reduced-motion di akhir
   berkas mematikan denyut. Tinggi tombol 111 px, aksi 48 px.
@@ -533,11 +549,13 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   ringkasan muncul benar, Simpan menambah satu transaksi dan menutup dialog tanpa
   membuka form lagi, Batal memulihkan form beserta isiannya (12.000 dan Parkir),
   arah Pemasukan bekerja untuk kalimat tanpa kata arah, kalimat tanpa nominal
-  mengunci Simpan, galat izin tampil merah. Diukur pada 360, 390, 768, 1024, dan
+  mengunci Simpan, galat izin tampil merah. Uji sambung ulang: sesi pertama mati
+  tanpa suara lalu menyala lagi, ucapan terbelah dua sesi menghasilkan Rp 25.000
+  "Beli kopi susu" dan mikrofon berhenti setelah lengkap. Diukur pada 360, 390, 768, 1024, dan
   1440 px di kedua tema: 0 px geser horizontal, semua kontrol di dalam dialog,
   0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1 dan 6,91:1
   (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v25`.
+- Service worker naik ke `v26`.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

@@ -367,12 +367,19 @@ export interface OpsiPendengar {
      membedakan salah izin, tidak ada suara, dan layanan tak terjangkau. */
   onGalat: (pesan: string | null, kode: string) => void;
   onSelesai: () => void;
+  /* Pendengar browser berhenti sendiri setelah beberapa detik hening, bahkan
+     saat pengguna masih bersiap bicara. Kalau pengguna belum menekan berhenti,
+     pemanggil bisa meminta pendengar menyala lagi. */
+  onJeda?: () => boolean;
 }
 
 export class PendengarSuara {
   private inst: Pengenal | null = null;
   private berjalan = false;
   private opsi: OpsiPendengar;
+  /* Benar saat pengguna sendiri yang menghentikan, supaya pendengar tidak
+     menyala lagi setelah browser menutup sesinya. */
+  private jeda = false;
 
   constructor(opsi: OpsiPendengar) {
     this.opsi = opsi;
@@ -393,6 +400,7 @@ export class PendengarSuara {
     inst.maxAlternatives = 1;
     inst.onstart = () => {
       this.berjalan = true;
+      this.jeda = false;
       this.opsi.onMulai();
     };
     inst.onresult = (e) => {
@@ -410,6 +418,15 @@ export class PendengarSuara {
       this.berjalan = false;
       this.inst = null;
       this.opsi.onSelesai();
+      /* Jeda hening bukan akhir: pengguna masih memegang tombol dengar.
+         Tanpa sambung ulang, kalimat kedua tidak pernah tertangkap. */
+      if (!this.jeda && this.opsi.onJeda?.()) {
+        try {
+          this.mulai();
+        } catch {
+          /* Biarkan berhenti kalau browser menolak menyala lagi. */
+        }
+      }
     };
     this.inst = inst;
     try {
@@ -423,6 +440,7 @@ export class PendengarSuara {
   }
 
   hentikan(): void {
+    this.jeda = true;
     const inst = this.inst;
     if (!inst) return;
     try {
@@ -433,6 +451,7 @@ export class PendengarSuara {
   }
 
   lepas(): void {
+    this.jeda = true;
     const inst = this.inst;
     this.inst = null;
     this.berjalan = false;
