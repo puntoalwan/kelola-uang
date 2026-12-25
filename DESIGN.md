@@ -514,13 +514,45 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   `harga` yang berdiri sendiri. Sisa angka yang bukan nominal terpilih tidak
   pernah masuk keterangan, jadi `beli kopi 15.000 harga 20.000` menjadi
   "Beli kopi" dengan jumlah Rp 20.000.
+- **Tombol suara ringkas di form Catat.** Baris di atas isian memuat tombol
+  "Suara" setinggi 40 px (ikon mikrofon 18 px + satu kata) dan satu kalimat
+  petunjuk. Di 360 px tombol 86 px dan baris 325 px, 0 px luber; sheet Catat
+  tetap satu area gulir.
+- **Transkrip langsung.** Selama mikrofon menyala, teks yang sedang dikenali
+  tampil di kotak `#suara-transkrip` dengan label "Mendengarkan" dan titik
+  berdenyut. Sesudah mikrofon berhenti, labelnya menjadi "Terdengar" dan teks
+  akhir menetap supaya bisa dibaca ulang sebelum menyimpan.
+- **Balasan singkat.** Di atas ringkasan ada satu kalimat yang menyebut jenis,
+  kategori, nominal, cara bayar, dan keterangan, lalu bertanya "Sudah sesuai?".
+  Contoh hasil uji: "Oke, pengeluaran Makanan & Minuman Rp 25.000 via QRIS untuk
+  Beli kopi. Sudah sesuai?". Kalimatnya disusun dari hasil parser, jadi nominal
+  yang tidak terdengar disebut sebagai belum terbaca, bukan dikarang.
+- **Ubah Jenis dan Akun.** Dua pemilih di bawah ringkasan langsung mengubah
+  hasil: ke Transfer menyusun "Transfer X ke Y", kembali ke Pengeluaran atau
+  Pemasukan memulihkan keterangan dan kategori ucapan asli. Kalau kalimatnya
+  sejak awal memang transfer, keterangan berubah menjadi "Transfer ke <tujuan>"
+  supaya tidak menyebut akun asal padahal jenisnya sudah pengeluaran.
+- **Tanggal dari ucapan.** Kalimat yang menyebut waktu mengisi tanggal: "kemarin"
+  dan "3 hari lalu" dihitung dari hari ini, "12 desember" dan "tanggal 12
+  desember 2026" dibaca sebagai tanggal penuh. Kata waktu itu dibuang dari
+  keterangan, dan angkanya tidak ikut dihitung sebagai nominal. Isian tanggal
+  tetap bisa dibetulkan sebelum disimpan, dan simpan memakai tanggal itu.
+- **Endpoint `/api/ekstrak`.** Menerima `{ teks, arah, tanggal }` dan membalas
+  `{ arah, jumlah, kategori, akun, keterangan, tanggal, balasan, dari?, ke? }`.
+  Parser yang sama dipakai di perangkat dan di server, jadi tidak ada layanan
+  AI luar, tanpa kunci API, dan tanpa dependensi baru. Tanggal divalidasi ke
+  bentuk `YYYY-MM-DD`. Kalau jawaban server datang setelah pengguna membetulkan
+  jenis atau akun, balasan server tidak dipakai supaya tidak bertentangan dengan
+  ringkasan.
 - **Cara bayar.** Nama cara bayar dikenali sebelum arah ditentukan: `qris`,
   `kris`, `qr`, `q-ris`, `kyu ris`, `q r` semuanya terbaca sebagai E-Wallet,
   bukan Tunai. Kalau kalimat belanja menyebut cara bayar (`beli kopi 25 ribu
   bayar pakai transfer`, `bayar listrik 200 ribu transfer`, `bayar 50 ribu
   pakai qris`), jenisnya tetap Pengeluaran dan bukan Transfer. Transfer hanya
   berlaku kalau tidak ada cara bayar yang disebut, atau kalimatnya memang
-  memindahkan dana (`dari`, `ke`, `rekening`, `atm`).
+  memindahkan dana (`dari`, `ke`, `rekening`, `atm`). Untuk balasan, label yang
+  disebut pengguna dipakai apa adanya: QRIS, GoPay, OVO, DANA, ShopeePay,
+  LinkAja, debit, kartu kredit, transfer, BCA, Mandiri, BRI, BNI, BSI, BJB.
 - **Akun dari ucapan.** Nama akun dicocokkan tanpa spasi dan tanda hubung,
   jadi "e wallet", "e-wallet", "ewalet", "go pay", "dompet digital", dan
   "m banking" semuanya terbaca. Frasa terpanjang dicoba lebih dulu supaya
@@ -569,11 +601,39 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   "Layanan pengenalan suara browser tidak bisa dihubungi dari perangkat ini",
   bukan menyalahkan koneksi pengguna.
 - **Privasi dan kebersihan.** Mikrofon dihentikan dan objek pengenal dilepas
-  saat dialog ditutup, Batal, Escape, atau halaman dilepas. Kalau browser tidak
-  mendukung, tombol suara tetap tersembunyi dan form manual berjalan seperti
-  biasa. Kebijakan Privasi punya bagian "Pencatatan dengan suara" yang menyebut
-  bunyi dikirim ke layanan pengenalan suara pembuat browser saat tombol ditekan,
-  dan tidak disimpan oleh aplikasi.
+  saat dialog ditutup, Batal, Escape, atau halaman dilepas. Kebijakan Privasi
+  punya bagian "Pencatatan dengan suara" yang menyebut bunyi dikirim ke layanan
+  pengenalan suara pembuat browser saat tombol ditekan, dan tidak disimpan oleh
+  aplikasi.
+- **Fallback tanpa suara.** Kalau browser tidak punya Web Speech API, baris
+  tombol suara disembunyikan dan diganti satu catatan: "Browser ini belum
+  mendukung pencatatan suara. Isi form di bawah seperti biasa." Kalau izin
+  mikrofon ditolak, status berbunyi "Izin mikrofon ditolak...", kotak bantuan
+  berganti menjadi satu paragraf tanpa daftar langkah, dan tombolnya berbunyi
+  "Isi form manual" yang membuka form Catat dengan isian apa adanya. Dua jalur
+  itu diuji dengan pengenal suara tiruan yang melempar `not-allowed` dan dengan
+  `SpeechRecognition` dihapus.
+- **Verifikasi.** Kalimat uji parser menghasilkan jenis, nominal, kategori,
+  keterangan, akun, dan tanggal yang dimaksud, termasuk lima ejaan QRIS,
+  kalimat belanja yang menyebut transfer, dan empat bentuk waktu. Uji browser
+  dengan pengenal suara tiruan: transkrip sementara tampil dengan label
+  "Mendengarkan", kalimat akhir mengisi ringkasan `Pengeluaran / Rp 25.000 /
+  Beli kopi / Makanan & Minuman / E-Wallet` dan balasan "Oke, pengeluaran
+  Makanan & Minuman Rp 25.000 via QRIS untuk Beli kopi. Sudah sesuai?", sesudah
+  mikrofon berhenti labelnya menjadi "Terdengar", dan Simpan menulis tanggal
+  2026-12-25. Ucapan "kemarin beli kopi 25 ribu pakai qris" mengisi tanggal
+  2026-12-24 dan yang tersimpan juga 2026-12-24. Simpan menambah satu transaksi
+  dan menutup dialog tanpa membuka form lagi; Batal memulihkan form beserta
+  isiannya; kalimat tanpa nominal mengunci Simpan. Mengubah Jenis ke Transfer
+  lalu kembali ke Pengeluaran memulihkan "Beli kopi" / "Makanan & Minuman".
+  Diukur pada 360x640, 390x844, 414x896, ditambah uji lama pada 768, 1024, dan
+  1440 px di kedua tema: 0 px geser horizontal, tombol suara 40 px dan tidak
+  luber, isian tanggal di dalam dialog, 0 tumpang tindih dengan baris aksi.
+  Uji endpoint langsung: `POST /api/ekstrak` dengan "beli kopi 25 ribu pakai
+  qris" membalas 200 dengan `{ arah: "keluar", jumlah: 25000, kategori:
+  "Makanan & Minuman", akun: "E-Wallet", keterangan: "Beli kopi", tanggal:
+  "2026-12-25" }`. `tsc --noEmit` dan eslint exit 0, `next build` sukses.
+- Service worker naik ke `v29`.
 - **Verifikasi.** 18 kalimat uji parser menghasilkan jenis, nominal, kategori,
   keterangan, dan akun yang dimaksud, termasuk lima ejaan QRIS dan kalimat
   belanja yang menyebut transfer. Uji browser dengan pengenal suara tiruan:
@@ -588,7 +648,8 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   768, 1024, dan 1440 px di kedua tema: 0 px geser horizontal, semua kontrol di
   dalam dialog, 0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1
   dan 6,91:1 (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v28`.
+- Service worker naik ke `v29` setelah tombol suara, transkrip, balasan, dan
+  isian tanggal masuk.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

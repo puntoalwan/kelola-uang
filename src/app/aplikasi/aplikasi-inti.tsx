@@ -672,8 +672,9 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
           <h2 id="judul-form">Catat Transaksi</h2>
           <p className="muted" id="desk-form">Isi detail uang yang masuk atau keluar.</p>
 
-          {/* Jalan pintas: mikrofon membuka dialog suara. Tombol disembunyikan
-              sampai skrip memastikan browser mendukung pengenalan suara. */}
+          {/* Tombol mikrofon ringkas sejajar judul. Tingginya 40px dan hanya
+              ikon + teks pendek supaya tidak menambah tinggi sheet di 360px.
+              Disembunyikan sampai skrip memastikan browser mendukung suara. */}
           <div className="suara-baris" id="suara-baris" hidden>
             <button type="button" id="btn-buka-suara" className="btn-suara">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -681,10 +682,11 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                 <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0" />
                 <path d="M10 15v2.5" />
               </svg>
-              Catat lewat suara
+              Suara
             </button>
-            <span className="suara-petunjuk">Satu kalimat, tanpa mengetik.</span>
+            <span className="suara-petunjuk">Ucapkan satu kalimat, tanpa mengetik.</span>
           </div>
+          <p className="suara-cadangan" id="suara-cadangan" hidden></p>
 
           <fieldset className="field">
             <legend>Jenis transaksi</legend>
@@ -808,15 +810,30 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
             Tekan tombol, lalu ucapkan nominal dan keterangannya.
           </p>
 
+          {/* Transkrip langsung. Muncul selama mendengarkan dan tetap tampil
+              sesudahnya supaya pengguna bisa membaca ulang apa yang tertangkap
+              sebelum menyimpan. */}
+          <div className="suara-transkrip" id="suara-transkrip" hidden>
+            <p className="suara-transkrip-label" id="suara-transkrip-label">Terdengar</p>
+            <p className="suara-transkrip-teks" id="suara-transkrip-teks"></p>
+          </div>
+
           {/* Muncul hanya saat pengenalan suara tidak bisa dipakai, supaya
               pengguna tahu jalan lain yang pasti bekerja. */}
           <div className="suara-bantuan" id="suara-bantuan" hidden>
-            <p>Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:</p>
-            <ol>
+            <p id="suara-bantuan-teks">Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:</p>
+            <ol id="suara-bantuan-langkah">
               <li>Buka halaman ini lewat Chrome di ponsel Android, lalu ulangi. Pengenalan suara di sana berjalan tanpa layanan tambahan.</li>
               <li>Ketik saja transaksinya. Semua kolom yang sama tersedia di form Catat.</li>
             </ol>
             <button type="button" id="btn-suara-tulis" className="btn-stamp">Ketik transaksi</button>
+          </div>
+
+          {/* Balasan singkat AI: satu kalimat yang merangkum hasil dan menanyakan
+              kesesuaiannya. Isinya disusun dari hasil parser, jadi tidak ada
+              angka yang muncul tanpa terbaca dari ucapan. */}
+          <div className="suara-jawab" id="suara-jawab" hidden>
+            <p id="suara-jawab-teks"></p>
           </div>
 
           {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}
@@ -872,6 +889,13 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                     <path d="M4 6l4 4 4-4" />
                   </svg>
                 </div>
+              </div>
+              {/* Tanggal ikut bisa dibetulkan sebelum simpan. Kalau kalimatnya
+                  menyebut "kemarin" atau "tiga hari lalu", parser mengisinya;
+                  kalau tidak, nilainya hari ini. */}
+              <div className="suara-betulkan-baris">
+                <label htmlFor="suara-tanggal">Tanggal</label>
+                <input type="date" id="suara-tanggal" name="tanggal-suara" />
               </div>
             </div>
             <p className="suara-catatan" id="suara-catatan"></p>

@@ -12,6 +12,12 @@ export interface HasilSuara {
   akun?: NamaAkun;
   dari?: NamaAkun;
   ke?: NamaAkun;
+  /* Kata cara bayar yang benar-benar terdengar ("qris", "debit bca", "gopay").
+     Dipakai untuk balasan singkat, bukan untuk disimpan. */
+  metode?: string;
+  /* Tanggal YYYY-MM-DD kalau kalimat menyebut waktu ("kemarin", "3 hari
+     lalu"). Kosong berarti hari ini, dan pemanggil yang mengisinya. */
+  tanggal?: string;
 }
 
 /* ---------- Angka: digit, satuan, dan kata bilangan ---------- */
@@ -84,12 +90,14 @@ interface Segmen {
   akhir: number;
 }
 
-function bacaSegmen(kata: string[], mulai: number): Segmen | null {
+function bacaSegmen(kata: string[], mulai: number, lewati?: Set<number>): Segmen | null {
   let sub = 0;
   let grup = 0;
   let total = 0;
   let i = mulai;
   for (; i < kata.length; i++) {
+    /* Kata tanggal ("3 hari lalu") tidak boleh ikut menjadi angka nominal. */
+    if (lewati && lewati.has(i)) break;
     const b = bagianAngka(kata[i]);
     if (!b) break;
     if (b.tipe === 'nilai') sub += b.angka;
@@ -117,6 +125,27 @@ const POLA_MASUK = /\b(gaji|pemasukan|penghasilan|terima|menerima|dapat|dapet|bo
    transfer. */
 const POLA_CARA_BAYAR = /\b(bayar|dibayar|bayarin|pakai|pake|dengan|lewat|via|menggunakan)\s+(transfer|qris|kris|qr|kyu\s?ris)\b/;
 const POLA_BELANJA = /\b(beli|membeli|bayar|dibayar|bayarin|jajan|pesan|pesen|makan|minum|belanja|pulsa|beli pulsa)\b/;
+
+/* Cara bayar yang sering diucapkan beserta ejaan hasil pengenalan suara di
+   ponsel. "Qris" bisa keluar sebagai "kris", "kyu ris", atau "q r". Urutan
+   menentukan label balasan: QRIS dulu, lalu dompet digital, lalu kartu. */
+const METODE_AWAM: Array<[string, RegExp]> = [
+  ['QRIS', /\b(qris|kris|kyu\s?ris|quris|q-?r\s?is|qr\s?code|q\s?r)\b/],
+  ['GoPay', /\b(gopay|gopey|go\s?pay|gojek\s?pay)\b/],
+  ['OVO', /\b(ovo)\b/],
+  ['DANA', /\b(dana)\b/],
+  ['ShopeePay', /\b(shopeepay|shopee\s?pay|shopepay|spay)\b/],
+  ['LinkAja', /\b(linkaja|link\s?aja)\b/],
+  ['debit', /\b(debit|kartu\s?debit)\b/],
+  ['kartu kredit', /\b(kartu\s?kredit|kredit)\b/],
+  ['transfer', /\b(transfer|tf|m-?transfer)\b/],
+  ['BCA', /\b(bca|bank\s?bca)\b/],
+  ['Mandiri', /\b(mandiri|bank\s?mandiri|livin)\b/],
+  ['BRI', /\b(bri|bank\s?bri)\b/],
+  ['BNI', /\b(bni|bank\s?bni)\b/],
+  ['BSI', /\b(bsi|bank\s?bsi)\b/],
+  ['BJB', /\b(bjb|bank\s?bjb)\b/],
+];
 
 const POLA_KATEGORI: Array<[string, RegExp]> = [
   ['Makanan & Minuman', /\b(makan|makanan|minum|minuman|kopi|teh|susu|nasi|bakso|mie|mi|ayam|sate|jajan|sarapan|siang|malam|resto|restoran|warung|kafe|cafe|kue|roti|buah|sayur|gofood|grabfood|shopeefood|snack|es|jus)\b/],
@@ -189,6 +218,95 @@ function akunBerbeda(nama: NamaAkun): NamaAkun {
   return nama === 'Tunai' ? 'Bank' : 'Tunai';
 }
 
+/* ---------- Tanggal dari ucapan ---------- */
+
+const BULAN_ID: Record<string, number> = {
+  januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
+  juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11,
+};
+
+/* Tanggal lokal (bukan UTC) sebagai YYYY-MM-DD. Hitungan hari memakai tengah
+   hari supaya perubahan zona waktu tidak menggeser satu hari. */
+function keYMD(d: Date): string {
+  const th = d.getFullYear();
+  const bl = String(d.getMonth() + 1).padStart(2, '0');
+  const tg = String(d.getDate()).padStart(2, '0');
+  return th + '-' + bl + '-' + tg;
+}
+
+function geserHari(mundur: number): string {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - mundur);
+  return keYMD(d);
+}
+
+/* Rentang kata yang dipakai sebagai tanggal, dalam indeks kata (bukan huruf).
+   Nominal yang menempel pada "3 hari lalu" tidak boleh ikut terhitung sebagai
+   jumlah uang. */
+export interface RentangTanggal {
+  tanggal: string;
+  /* Indeks kata pertama dan sesudah kata terakhir. */
+  mulai: number;
+  akhir: number;
+}
+
+/* Rentang karakter diubah menjadi rentang kata dengan menghitung spasi. */
+function keRentangKata(teks: string, mulaiHuruf: number, akhirHuruf: number): { mulai: number; akhir: number } {
+  const sebelum = teks.slice(0, mulaiHuruf).trim();
+  const mulai = sebelum ? sebelum.split(/\s+/).length : 0;
+  const potongan = teks.slice(mulaiHuruf, akhirHuruf).trim();
+  const panjang = potongan ? potongan.split(/\s+/).length : 0;
+  return { mulai, akhir: mulai + panjang };
+}
+
+/* Tanggal hanya diisi kalau kalimat benar-benar menyebutnya. Kalau tidak,
+   dibiarkan kosong dan pemanggil memakai hari ini, supaya angka yang tidak
+   diucapkan tidak pernah muncul. */
+export function tanggalDariUcapan(teks: string): string | undefined {
+  const r = rentangTanggal(teks);
+  return r ? r.tanggal : undefined;
+}
+
+export function rentangTanggal(teks: string): RentangTanggal | null {
+  const t = teks.toLowerCase();
+  const trov = t.match(/\b(kemarin|kemaren|kmrn|hari ini|tadi|barusan|baru saja)\b/);
+  if (trov) {
+    const hariIni = /^(hari ini|tadi|barusan|baru saja)$/.test(trov[1]);
+    const k = keRentangKata(t, trov.index!, trov.index! + trov[0].length);
+    return { tanggal: geserHari(hariIni ? 0 : 1), mulai: k.mulai, akhir: k.akhir };
+  }
+
+  const mundur = t.match(/\b(\d{1,2})\s*hari\s*(yang\s*)?(lalu|kemarin)\b/);
+  if (mundur) {
+    const k = keRentangKata(t, mundur.index!, mundur.index! + mundur[0].length);
+    return { tanggal: geserHari(Math.min(31, Number(mundur[1]))), mulai: k.mulai, akhir: k.akhir };
+  }
+
+  const maju = t.match(/\b(\d{1,2})\s*hari\s*(yang\s*)?(lagi|kedepan|ke depan)\b/);
+  if (maju) {
+    const k = keRentangKata(t, maju.index!, maju.index! + maju[0].length);
+    return { tanggal: geserHari(-Math.min(31, Number(maju[1]))), mulai: k.mulai, akhir: k.akhir };
+  }
+
+  /* "tanggal 12 desember" atau "12 desember". Tahun dipakai kalau disebut. */
+  const nyebut = t.match(/\b(?:tanggal\s*)?(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)(?:\s+(\d{4}))?\b/);
+  if (nyebut) {
+    const tgl = Number(nyebut[1]);
+    const bln = BULAN_ID[nyebut[2]];
+    const tahun = nyebut[3] ? Number(nyebut[3]) : new Date().getFullYear();
+    if (tgl >= 1 && tgl <= 31) {
+      const d = new Date(tahun, bln, tgl, 12, 0, 0, 0);
+      if (d.getMonth() === bln) {
+        const k = keRentangKata(t, nyebut.index!, nyebut.index! + nyebut[0].length);
+        return { tanggal: keYMD(d), mulai: k.mulai, akhir: k.akhir };
+      }
+    }
+  }
+
+  return null;
+}
+
 /* ---------- Parser utama ---------- */
 
 export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = 'keluar'): HasilSuara {
@@ -206,6 +324,23 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
   const asli = teks.trim().split(/\s+/);
   const kata = bersih.split(' ');
   const hasil: HasilSuara = {};
+
+  /* Nama cara bayar yang terdengar, untuk balasan singkat. Deteksinya tidak
+     mengubah jenis transaksi; hanya label yang disebutkan pengguna. */
+  for (const [nama, pola] of METODE_AWAM) {
+    if (pola.test(bersih)) {
+      hasil.metode = nama;
+      break;
+    }
+  }
+
+  /* Tanggal hanya diisi kalau disebut. "kemarin" dan "3 hari lalu" dihitung;
+     selain itu pemanggil memakai hari ini. Rentangnya dihitung pada `bersih`
+     supaya indeks katanya sejajar dengan `kata`. */
+  const rentang = rentangTanggal(bersih);
+  if (rentang) hasil.tanggal = rentang.tanggal;
+  const kataTanggal = new Set<number>();
+  if (rentang) for (let i = rentang.mulai; i < rentang.akhir; i++) kataTanggal.add(i);
 
   /* Jenis. Transfer menang atas pemasukan karena "transfer masuk" tetap transfer.
      Kalau kalimat tidak menyebut arah sama sekali, arah pilihan pengguna yang
@@ -287,10 +422,13 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     hasil.akun = sebutan[0].nama;
   }
 
-  /* Jumlah: ambil segmen angka terbesar yang masuk akal sebagai nominal. */
+  /* Jumlah: ambil segmen angka terbesar yang masuk akal sebagai nominal.
+     Kata yang sudah jadi bagian tanggal ("3 hari lalu", "12 desember")
+     dilewati supaya angkanya tidak menempel ke nominal. */
   const segmen: Segmen[] = [];
   for (let i = 0; i < kata.length; i++) {
-    const s = bacaSegmen(kata, i);
+    if (kataTanggal.has(i)) continue;
+    const s = bacaSegmen(kata, i, kataTanggal);
     if (s) {
       segmen.push(s);
       i = s.akhir - 1;
@@ -358,6 +496,17 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       if (/\d/.test(k)) buang.add(i);
     });
 
+    /* Kata waktu yang sudah menjadi tanggal dibuang seluruhnya, termasuk
+       "yang" dan "lalu", supaya keterangan tidak menyisakan kata menggantung. */
+    kataTanggal.forEach(function (i) { buang.add(i); });
+    kata.forEach(function (k, i) {
+      const bersihKata = k.replace(/[.,]+$/g, '');
+      if (/^(kemarin|kemaren|kmrn|hari|ini|tadi|barusan|lalu|lagi|kedepan|tanggal)$/.test(bersihKata)
+        || BULAN_ID[bersihKata] !== undefined) {
+        buang.add(i);
+      }
+    });
+
     const sisa = asli.filter(function (k, i) {
       return !buang.has(i) && !KATA_ABAIKAN.test(k.toLowerCase()) && !/\d/.test(k);
     });
@@ -386,6 +535,55 @@ export function ringkasHasil(h: HasilSuara): string {
   if (h.jumlah) bagian.push('Rp ' + new Intl.NumberFormat('id-ID').format(h.jumlah));
   if (h.keterangan) bagian.push(h.keterangan);
   return bagian.join(' · ');
+}
+
+/* Tanggal lokal hari ini, dipakai saat kalimat tidak menyebut waktu. */
+export function tanggalHariIni(): string {
+  return geserHari(0);
+}
+
+/* Tanggal yang aman dipakai untuk menyimpan: hanya YYYY-MM-DD yang benar. */
+export function tanggalSah(nilai: string | null | undefined): string {
+  if (!nilai || !/^\d{4}-\d{2}-\d{2}$/.test(nilai)) return tanggalHariIni();
+  const uji = new Date(nilai + 'T12:00:00');
+  if (Number.isNaN(uji.getTime())) return tanggalHariIni();
+  return nilai;
+}
+
+/* ---------- Balasan singkat ---------- */
+
+/* Balasan AI disusun dari hasil parser: satu kalimat utuh yang menyebut jenis,
+   kategori, nominal, dan cara bayar, lalu pertanyaan konfirmasi. Kalimat ini
+   selalu jujur pada data yang akan disimpan: kalau nominal atau keterangan
+   belum terbaca, balasan menyebutnya, bukan mengarang angka. */
+export function balasHasil(h: HasilSuara): string {
+  const kurang: string[] = [];
+  if (h.jenis === 'transfer') {
+    const dari = h.dari ?? 'akun asal';
+    const ke = h.ke ?? 'akun tujuan';
+    const depan = 'Oke, transfer ' + dari + ' ke ' + ke;
+    if (!h.jumlah) {
+      kurang.push('nominalnya');
+      return depan + '. Nominalnya belum terdengar, ulangi dengan jumlahnya.';
+    }
+    return depan + ' sebesar Rp ' + rupiah(h.jumlah) + '. Sudah sesuai?';
+  }
+
+  const jenisTeks = h.jenis === 'masuk' ? 'pemasukan' : 'pengeluaran';
+  let dasar = 'Oke, ' + jenisTeks;
+  if (h.kategori && h.kategori !== 'Lainnya') dasar += ' ' + h.kategori;
+  if (h.jumlah) dasar += ' Rp ' + rupiah(h.jumlah);
+  else kurang.push('nominalnya');
+  const metode = h.metode ?? h.akun;
+  if (metode) dasar += ' via ' + metode;
+  if (h.keterangan) dasar += ' untuk ' + h.keterangan;
+  dasar += '.';
+  if (kurang.length) return dasar + ' Nominalnya belum terdengar, ulangi dengan jumlahnya.';
+  return dasar + ' Sudah sesuai?';
+}
+
+function rupiah(n: number): string {
+  return new Intl.NumberFormat('id-ID').format(n);
 }
 
 /* ---------- Pembungkus Web Speech API ---------- */

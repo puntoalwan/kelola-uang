@@ -48,7 +48,7 @@ export default function HalamanPrivasi() {
         <p>Browser juga menyimpan salinan lokal di <code>localStorage</code> sebagai cache dan agar aplikasi tetap ringan. Setiap pengguna hanya dapat mengakses datanya sendiri berkat aturan keamanan baris (Row Level Security) di database.</p>
 
         <h2>Pencatatan dengan suara</h2>
-        <p>Di dialog Catat Transaksi tersedia tombol suara. Saat kamu menekannya, browser meminta izin mikrofon lebih dulu. Bunyi yang ditangkap dikirim ke layanan pengenalan suara milik pembuat browser (misalnya Google untuk Chrome atau Microsoft untuk Edge) untuk diubah menjadi teks, lalu teksnya diolah di perangkatmu menjadi isian transaksi. Rekaman tidak disimpan oleh Kelola Uang, dan mikrofon berhenti begitu dialog ditutup. Kalau kamu tidak ingin memakai fitur ini, cukup ketik transaksinya secara manual; tidak ada yang berjalan di latar.</p>
+        <p>Di dialog Catat Transaksi tersedia tombol suara. Saat kamu menekannya, browser meminta izin mikrofon lebih dulu. Bunyi yang ditangkap dikirim ke layanan pengenalan suara milik pembuat browser (misalnya Google untuk Chrome atau Microsoft untuk Edge) untuk diubah menjadi teks, lalu teksnya diolah di perangkatmu menjadi isian transaksi. Teks yang sama dikirim ke endpoint ekstraksi di server Kelola Uang untuk memeriksa tanggal dan menyusun balasan singkat; teks itu tidak disimpan di server. Rekaman tidak disimpan oleh Kelola Uang, dan mikrofon berhenti begitu dialog ditutup. Kalau kamu tidak ingin memakai fitur ini, cukup ketik transaksinya secara manual; tidak ada yang berjalan di latar.</p>
 
         <h2>Data yang tidak dikumpulkan</h2>
         <ul>

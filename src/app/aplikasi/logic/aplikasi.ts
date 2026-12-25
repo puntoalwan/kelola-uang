@@ -11,7 +11,7 @@ import { render, renderTampilan, bacaFilter, terapkanFilter, perbaruiPilihBar } 
 import { renderKeuangan } from './render-keuangan';
 import { bukaForm, bukaHapus, bukaHapusBanyak, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
 import { initNavigasi, pindahLihat } from './navigasi';
-import { adaPengenalanSuara, parseTransaksi, ringkasHasil, PendengarSuara } from './suara';
+import { adaPengenalanSuara, parseTransaksi, ringkasHasil, balasHasil, tanggalHariIni, tanggalSah, PendengarSuara } from './suara';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
 
@@ -158,7 +158,23 @@ function bindFormTransaksi(): void {
 let pendengarSuara: PendengarSuara | null = null;
 
 function bindSuara(): void {
-  if (!adaPengenalanSuara()) return;
+  /* Catatan kecil di form Catat: muncul hanya kalau suara tidak bisa dipakai
+     (browser tanpa Web Speech atau izin mikrofon ditolak). Isinya satu kalimat
+     dan tidak menambah tinggi sheet lebih dari satu baris. */
+  function tampilkanCadangan(pesan: string): void {
+    const kotak = document.getElementById('suara-cadangan');
+    if (!kotak) return;
+    kotak.textContent = pesan;
+    kotak.hidden = false;
+    const baris = $('suara-baris');
+    baris.hidden = true;
+  }
+
+  if (!adaPengenalanSuara()) {
+    tampilkanCadangan('Browser ini belum mendukung pencatatan suara. Isi form di bawah seperti biasa.');
+    return;
+  }
+  $('suara-baris').hidden = false;
   const buka = $('btn-buka-suara');
   const dialog = $<HTMLDialogElement>('dialog-suara');
   const tombol = $<HTMLButtonElement>('btn-suarakan');
@@ -170,7 +186,21 @@ function bindSuara(): void {
   const btnUlangi = $<HTMLButtonElement>('btn-suara-ulangi');
   const btnSimpan = $<HTMLButtonElement>('btn-suara-simpan');
   const btnTulis = $('btn-suara-tulis');
+  const transkrip = $('suara-transkrip');
+  const transkripLabel = $('suara-transkrip-label');
+  const transkripTeks = $('suara-transkrip-teks');
+  const jawab = $('suara-jawab');
+  const jawabTeks = $('suara-jawab-teks');
+  const tanggalInput = $<HTMLInputElement>('suara-tanggal');
   $('suara-baris').hidden = false;
+  tanggalInput.value = tanggalHariIni();
+
+  /* Label cara bayar yang terdengar ("QRIS", "BCA", "GoPay"). Dipakai di
+     balasan singkat; dikosongkan kalau pengguna mengubah akun atau jenis. */
+  let metodeUcap: string | undefined = undefined;
+  /* Nomor revisi isian. Balasan dari server hanya dipakai kalau isian belum
+     berubah sejak kalimat dikirim. */
+  let versiIsian = 0;
 
   /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara. */
   let siap: { jenis: 'masuk' | 'keluar' | 'transfer'; jumlah: number; keterangan: string; kategori: string; akun: string; dari?: string; ke?: string } | null = null;
@@ -227,6 +257,9 @@ function bindSuara(): void {
   function aturTombol(aktif: boolean): void {
     tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
     label.textContent = aktif ? 'Selesai bicara' : 'Tekan untuk bicara';
+    /* Penanda mendengarkan ikut berhenti saat mikrofon berhenti, jadi label
+       transkrip berubah dari "Mendengarkan" menjadi "Terdengar". */
+    if (!aktif && transkripTeks.textContent.trim()) tulisTranskrip(transkripTeks.textContent, false);
   }
 
   function tulisStatus(teks: string, galat?: boolean): void {
@@ -237,11 +270,53 @@ function bindSuara(): void {
   function kosongkanHasil(): void {
     siap = null;
     asal = null;
+    metodeUcap = undefined;
     ringkasan.hidden = true;
     btnUlangi.hidden = true;
     btnSimpan.hidden = true;
     btnSimpan.disabled = true;
     catatan.textContent = '';
+    jawab.hidden = true;
+    jawabTeks.textContent = '';
+    transkrip.hidden = true;
+    transkripTeks.textContent = '';
+    transkrip.removeAttribute('data-dengar');
+  }
+
+  /* Transkrip ditulis apa adanya. Interim dipakai saat bicara, hasil akhir
+     menetap sesudah mikrofon berhenti. */
+  function tulisTranskrip(teks: string, aktif: boolean): void {
+    const rapi = teks.replace(/\s+/g, ' ').trim();
+    if (!rapi) {
+      transkrip.hidden = true;
+      return;
+    }
+    transkrip.hidden = false;
+    transkripTeks.textContent = rapi;
+    transkripLabel.textContent = aktif ? 'Mendengarkan' : 'Terdengar';
+    if (aktif) transkrip.setAttribute('data-dengar', 'ya');
+    else transkrip.removeAttribute('data-dengar');
+  }
+
+  /* Balasan disusun ulang dari hasil yang sedang tampil. Dipakai saat pengguna
+     membetulkan jenis atau akun, supaya kalimat balasan tidak bertentangan
+     dengan ringkasan di bawahnya. */
+  function tulisJawab(): void {
+    if (!siap) {
+      jawab.hidden = true;
+      return;
+    }
+    jawab.hidden = false;
+    jawabTeks.textContent = balasHasil({
+      jenis: siap.jenis,
+      jumlah: siap.jumlah,
+      kategori: siap.kategori,
+      akun: siap.akun as never,
+      keterangan: siap.keterangan,
+      dari: siap.dari as never,
+      ke: siap.ke as never,
+      metode: metodeUcap,
+    });
   }
 
   /* Menyesuaikan ringkasan setelah pengguna membetulkan jenis atau akun.
@@ -259,6 +334,7 @@ function bindSuara(): void {
       siap.kategori = 'Transfer';
       siap.keterangan = 'Transfer ' + dari + ' ke ' + siap.ke;
     } else {
+      const keTujuan = siap.ke;
       siap.jenis = jenis;
       siap.dari = undefined;
       siap.ke = undefined;
@@ -270,9 +346,16 @@ function bindSuara(): void {
         siap.kategori = asal.kategori === 'Transfer' ? 'Lainnya' : asal.kategori;
       } else if (siap.kategori === 'Transfer') {
         siap.kategori = 'Lainnya';
+        /* Kalimat yang sejak awal memang transfer ("transfer 50 ribu ke gopay")
+           tidak punya keterangan asli. Yang tersisa hanya tujuannya, jadi
+           teksnya ditulis ke tujuan itu, bukan "Transfer Tunai ke E-Wallet"
+           yang menyebut akun asal padahal jenisnya sudah pengeluaran. */
+        siap.keterangan = keTujuan ? 'Transfer ke ' + keTujuan : siap.keterangan;
       }
     }
+    versiIsian += 1;
     tampilkanRingkasan();
+    tulisJawab();
   }
 
   function akunLain(nama: string): string {
@@ -311,13 +394,17 @@ function bindSuara(): void {
     btnSimpan.hidden = false;
     btnSimpan.disabled = kurang.length > 0;
   }
-
   function olah(teks: string): void {
     const h = parseTransaksi(teks, arah === 'transfer' ? 'keluar' : arah);
     const terdeteksi = h.jenis === 'transfer' || h.jenis === 'masuk' || h.jenis === 'keluar';
     const jenis = terdeteksi ? h.jenis! : arah;
     const jumlah = h.jumlah ?? 0;
     asal = null;
+    metodeUcap = h.metode;
+    /* Tanggal ikut diperbarui hanya kalau kalimat menyebutnya. Kalau tidak,
+       pilihan tanggal yang sudah ada dibiarkan supaya tidak menimpa
+       pembetulan pengguna. */
+    if (h.tanggal) tanggalInput.value = h.tanggal;
 
     if (jenis === 'transfer') {
       const dari = h.dari ?? 'Tunai';
@@ -343,6 +430,7 @@ function bindSuara(): void {
     }
 
     tampilkanRingkasan();
+    tulisJawab();
     /* Kalau kalimatnya sudah terbaca, kotak bantuan tidak relevan lagi. */
     bantuan.hidden = true;
     if (jumlah && siap.keterangan) {
@@ -350,7 +438,37 @@ function bindSuara(): void {
     } else {
       tulisStatus('Sebagian terbaca. Lengkapi dengan mengulangi kalimatnya.', true);
     }
+    /* Hasil di layar sudah tampil. Endpoint dipanggil di latar; kalau
+       jawabannya datang, balasan diganti dengan versi server yang memakai
+       tanggal dan kategori tervalidasi. Kalau gagal, balasan di perangkat
+       tetap dipakai. */
+    const versiSaatKirim = versiIsian;
+    void ekstrakServer(teks, versiSaatKirim);
   }
+
+  /* Endpoint /api/ekstrak mengolah teks yang sama di server. Balasan yang
+     dipakai hanya kalimatnya; angka dan isian tetap dari hasil di perangkat
+     supaya tidak ada dua sumber yang bisa berbeda diam-diam. */
+  async function ekstrakServer(teks: string, versi: number): Promise<void> {
+    try {
+      const respon = await fetch('/api/ekstrak', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ teks: teks, arah: arah === 'transfer' ? 'keluar' : arah }),
+      });
+      if (!respon.ok) return;
+      const isi = (await respon.json()) as { balasan?: unknown };
+      if (typeof isi.balasan !== 'string' || !isi.balasan.trim()) return;
+      /* Pengguna mungkin sudah membetulkan jenis atau akun selagi menunggu.
+         Balasan server hanya berlaku untuk isian yang belum disentuh. */
+      if (!siap || versi !== versiIsian) return;
+      jawab.hidden = false;
+      jawabTeks.textContent = isi.balasan;
+    } catch {
+      /* Offline atau server tidak terjangkau: balasan di perangkat tetap ada. */
+    }
+  }
+
 
   /* Dua potongan ucapan digabung tanpa mengulang kata yang terkirim dua kali
      saat browser menyambung ulang sesi pengenalan. */
@@ -404,11 +522,13 @@ function bindSuara(): void {
     onHasil: function (teks, akhir) {
       if (!akhir) {
         tulisStatus('Mendengar: ' + gabungUcap(kumpul, teks));
+        tulisTranskrip(gabungUcap(kumpul, teks), true);
         return;
       }
       kumpul = gabungUcap(kumpul, teks);
       adaFinal = true;
       diamBeruntun = 0;
+      tulisTranskrip(kumpul, true);
       olah(kumpul);
       /* Jumlah dan keterangan sudah ada, tapi kalimatnya bisa belum selesai
          ("... pakai"). Tunggu potongan berikutnya dulu sebelum menutup. */
@@ -428,9 +548,16 @@ function bindSuara(): void {
       aturTombol(false);
       tulisStatus(pesan, true);
       /* Layanan suara browser tidak selalu bisa dihubungi (jaringan kantor,
-         wilayah, atau build browser tertentu). Tampilkan langkah nyata alih-
-         alih hanya menyarankan "periksa koneksi" berulang kali. */
-      bantuan.hidden = kode !== 'network' && kode !== 'language-not-supported';
+         wilayah, atau build browser tertentu). Izin yang ditolak juga butuh
+         jalan keluar yang jelas: kembalikan pengguna ke isian manual. */
+      const izin = kode === 'not-allowed' || kode === 'service-not-allowed';
+      const layanan = kode === 'network' || kode === 'language-not-supported';
+      bantuan.hidden = !izin && !layanan;
+      if (izin) {
+        $('suara-bantuan-teks').textContent = 'Izin mikrofon belum diberikan, jadi suara tidak bisa dipakai. Isi form manual di bawah, isinya sama lengkapnya.';
+        $('suara-bantuan-langkah').hidden = true;
+        if (btnTulis) btnTulis.textContent = 'Isi form manual';
+      }
     },
     onSelesai: function () {
       if (!inginDengar) aturTombol(false);
@@ -469,6 +596,10 @@ function bindSuara(): void {
   function tulisStatusAwal(): void {
     batalkanTunda();
     bantuan.hidden = true;
+    /* Teks bantuan bisa berubah ke pesan izin; kembalikan ke versi awal. */
+    $('suara-bantuan-teks').textContent = 'Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:';
+    $('suara-bantuan-langkah').hidden = false;
+    if (btnTulis) btnTulis.textContent = 'Ketik transaksi';
     kumpul = '';
     adaFinal = false;
     diamBeruntun = 0;
@@ -489,6 +620,7 @@ function bindSuara(): void {
     arah = 'keluar';
     const awal = document.querySelector<HTMLInputElement>('input[name="arah-suara"][value="keluar"]');
     if (awal) awal.checked = true;
+    tanggalInput.value = tanggalHariIni();
     kosongkanHasil();
     tulisStatusAwal();
     const form = $<HTMLDialogElement>('dialog-form');
@@ -518,7 +650,6 @@ function bindSuara(): void {
     pulihkanForm = true;
     tutup();
   });
-
   document.querySelectorAll<HTMLInputElement>('input[name="arah-suara"]').forEach(function (r) {
     dengar(r, 'change', function () {
       arah = r.value as 'masuk' | 'keluar' | 'transfer';
@@ -542,7 +673,11 @@ function bindSuara(): void {
     if (!siap || siap.jenis === 'transfer') return;
     const nilai = $<HTMLSelectElement>('suara-akun').value;
     siap.akun = nilai;
-    $('suara-r-akun').textContent = nilai;
+    /* Cara bayar yang tadi diucapkan tidak lagi berlaku setelah akun diubah. */
+    metodeUcap = undefined;
+    versiIsian += 1;
+    tampilkanRingkasan();
+    tulisJawab();
   });
   dengar($('btn-suara-batal'), 'click', tutup);
   dengar(dialog, 'close', function () {
@@ -563,7 +698,7 @@ function bindSuara(): void {
   dengar(btnSimpan, 'click', function () {
     if (!siap) return;
     const h = siap;
-    const tanggal = new Date().toISOString().slice(0, 10);
+    const tanggal = tanggalSah(tanggalInput.value);
     const baru: Transaksi =
       h.jenis === 'transfer'
         ? { id: uid(), tanggal, jenis: 'transfer', jumlah: h.jumlah, keterangan: h.keterangan, kategori: 'Transfer', dari: h.dari, ke: h.ke }
