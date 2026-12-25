@@ -505,6 +505,18 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   `harga` yang berdiri sendiri. Sisa angka yang bukan nominal terpilih tidak
   pernah masuk keterangan, jadi `beli kopi 15.000 harga 20.000` menjadi
   "Beli kopi" dengan jumlah Rp 20.000.
+- **Akun dari ucapan.** Nama akun dicocokkan tanpa spasi dan tanda hubung,
+  jadi "e wallet", "e-wallet", "ewalet", "go pay", "dompet digital", dan
+  "m banking" semuanya terbaca. Frasa terpanjang dicoba lebih dulu supaya
+  "dompet digital" tidak menjadi "dompet" yang menyisakan kata "digital".
+  Di ponsel pengenal suara sering memecah satu kalimat menjadi dua hasil akhir
+  ("beli kopi lima belas ribu", lalu "pakai e wallet"). Karena itu mikrofon
+  tidak langsung ditutup saat jumlah dan keterangan terbaca: penutupan ditunda
+  1,6 detik, dan ditahan selama kalimat berhenti di kata sambung seperti
+  "pakai", "lewat", "bayar", atau "e". Ringkasan juga punya pemilih
+  "Ubah sumber dana" berisi Tunai / Bank / E-Wallet yang langsung dipakai saat
+  menyimpan, jadi salah tangkap akun bisa dibetulkan tanpa mengulang kalimat.
+  Pemilih itu tidak muncul untuk transfer, karena transfer memakai Dari dan Ke.
 - **Kotak bantuan.** Hanya terlihat saat pengenalan suara gagal dan langsung
   disembunyikan begitu kalimat berhasil terbaca, sehingga ringkasan tidak
   bercampur petunjuk. Isinya dua jalan keluar, dan tombol "Ketik transaksi"

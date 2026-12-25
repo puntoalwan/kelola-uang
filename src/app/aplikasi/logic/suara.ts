@@ -129,18 +129,52 @@ const POLA_KATEGORI_MASUK: Array<[string, RegExp]> = [
   ['Hadiah', /\b(hadiah|dikasih|diberi|angpao|angpau|warisan)\b/],
 ];
 
+/* Nama akun dicocokkan tanpa spasi dan tanda hubung karena pengenal suara di
+   ponsel sering memecah "e-wallet" menjadi "e wallet" atau menuliskannya
+   "e walet", sedangkan di desktop keluar sebagai satu kata. */
 const POLA_AKUN: Array<[NamaAkun, RegExp]> = [
-  ['Tunai', /\b(tunai|cash|dompet|uang fisik)\b/],
-  ['Bank', /\b(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|debit|tabungan)\b/],
-  ['E-Wallet', /\b(e-?wallet|gopay|go-?pay|ovo|dana|shopeepay|shopee ?pay|spay|qris|dompet digital|linkaja)\b/],
+  ['Tunai', /^(tunai|cash|dompet|dompetfisik|uangfisik|duitfisik|uangcash)$/],
+  ['Bank', /^(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|debit|kartudebit|tabungan|mbanking|mobilebanking|internetbanking|ibanking)$/],
+  ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|qris|linkaja|dompetdigital|dompetonline)$/],
 ];
 
 /* Kata yang tidak perlu ikut menjadi keterangan. */
 const KATA_ABAIKAN = /^(catat|catatkan|tambah|tambahkan|input|masukkan|pengeluaran|pemasukan|transaksi|sebesar|seharga|senilai|nominal|rupiah|rp|dong|ya|nih|sih|aja|saja|pakai|pake|via|lewat|menggunakan|dengan)$/;
 
 function akunPada(kata: string): NamaAkun | null {
-  for (const [nama, pola] of POLA_AKUN) if (pola.test(kata)) return nama;
+  const rapat = kata.replace(/[^a-z0-9]/g, '');
+  if (!rapat) return null;
+  for (const [nama, pola] of POLA_AKUN) if (pola.test(rapat)) return nama;
   return null;
+}
+
+interface SebutanAkun {
+  nama: NamaAkun;
+  mulai: number;
+  akhir: number;
+}
+
+/* Frasa terpanjang dicoba lebih dulu supaya "dompet digital" tidak terbaca
+   sebagai "dompet" lalu menyisakan kata "digital" di keterangan. */
+function akunDalam(kata: string[]): SebutanAkun[] {
+  const hasil: SebutanAkun[] = [];
+  for (let i = 0; i < kata.length; i++) {
+    let nama: NamaAkun | null = null;
+    let panjang = 0;
+    for (let n = Math.min(3, kata.length - i); n >= 1; n--) {
+      const cocok = akunPada(kata.slice(i, i + n).join(''));
+      if (cocok) {
+        nama = cocok;
+        panjang = n;
+        break;
+      }
+    }
+    if (nama) {
+      hasil.push({ nama, mulai: i, akhir: i + panjang });
+      i += panjang - 1;
+    }
+  }
+  return hasil;
 }
 
 function akunBerbeda(nama: NamaAkun): NamaAkun {
@@ -175,11 +209,7 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
   else hasil.jenis = jenisBawaan;
 
   /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan. */
-  const disebut: Array<{ nama: NamaAkun; posisi: number }> = [];
-  kata.forEach(function (k, i) {
-    const nama = akunPada(k);
-    if (nama) disebut.push({ nama, posisi: i });
-  });
+  const sebutan = akunDalam(kata);
 
   if (transfer) {
     if (/\btarik (tunai|atm)\b/.test(bersih)) {
@@ -192,16 +222,15 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       const keIdx = kata.findIndex(function (k) { return k === 'ke'; });
       const setelah = function (idx: number): NamaAkun | null {
         if (idx < 0) return null;
-        for (let i = idx + 1; i <= idx + 3 && i < kata.length; i++) {
-          const nama = akunPada(kata[i]);
-          if (nama) return nama;
+        for (const s of sebutan) {
+          if (s.mulai > idx && s.mulai <= idx + 4) return s.nama;
         }
         return null;
       };
       let dari = setelah(dariIdx) ?? undefined;
       let ke = setelah(keIdx) ?? undefined;
-      if (!dari && disebut.length) dari = disebut[0].nama;
-      if (!ke && disebut.length > 1) ke = disebut[1].nama;
+      if (!dari && sebutan.length) dari = sebutan[0].nama;
+      if (!ke && sebutan.length > 1) ke = sebutan[1].nama;
       if (dari && ke && dari === ke) ke = akunBerbeda(dari);
       if (!dari && !ke) {
         dari = 'Tunai';
@@ -214,8 +243,8 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       hasil.dari = dari;
       hasil.ke = ke;
     }
-  } else if (disebut.length) {
-    hasil.akun = disebut[0].nama;
+  } else if (sebutan.length) {
+    hasil.akun = sebutan[0].nama;
   }
 
   /* Jumlah: ambil segmen angka terbesar yang masuk akal sebagai nominal. */
@@ -252,14 +281,13 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     if (nominal) for (let i = nominal.mulai; i < nominal.akhir; i++) buang.add(i);
 
     /* Setiap penyebutan akun dibuang bersama kata sambung di depannya
-       ("pakai gopay", "lewat bank", "bayar pake tunai"). */
-    kata.forEach(function (k, i) {
-      if (!akunPada(k)) return;
-      buang.add(i);
-      let s = i - 1;
-      while (s >= 0 && /^(pakai|pake|dengan|lewat|via|menggunakan|dari|ke|bayar|dibayar)$/.test(kata[s])) {
-        buang.add(s);
-        s--;
+       ("pakai gopay", "lewat bank", "bayar pake tunai", "pakai e wallet"). */
+    sebutan.forEach(function (s) {
+      for (let i = s.mulai; i < s.akhir; i++) buang.add(i);
+      let t = s.mulai - 1;
+      while (t >= 0 && /^(pakai|pake|dengan|lewat|via|menggunakan|dari|ke|bayar|dibayar|pindah)$/.test(kata[t])) {
+        buang.add(t);
+        t--;
       }
     });
 

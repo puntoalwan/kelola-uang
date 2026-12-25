@@ -187,6 +187,38 @@ function bindSuara(): void {
   let diamBeruntun = 0;
   /* Galat berat (izin ditolak, layanan mati) menghentikan percobaan ulang. */
   let galatBerat = false;
+  /* Pengenal suara di ponsel sering memecah satu kalimat menjadi beberapa
+     hasil akhir: "beli kopi lima belas ribu", lalu "pakai e wallet". Kalau
+     mikrofon ditutup tepat saat jumlah dan keterangan terbaca, bagian cara
+     bayar tidak pernah terdengar dan akun tertinggal di Tunai. Karena itu
+     penutupan ditunda sebentar supaya potongan berikutnya masih tertangkap. */
+  let tundaBerhenti: number | null = null;
+  const JEDA_TUTUP = 1600;
+
+  function batalkanTunda(): void {
+    if (tundaBerhenti !== null) {
+      window.clearTimeout(tundaBerhenti);
+      tundaBerhenti = null;
+    }
+  }
+
+  /* Kalimat yang berhenti di kata sambung belum selesai: "beli kopi lima
+     belas ribu pakai ..." masih menunggu nama akunnya. */
+  function menggantung(): boolean {
+    return /(^|\s)(pakai|pake|lewat|via|bayar|dibayar|pindah|dari|ke|e|dompet)$/i.test(
+      kumpul.trim().replace(/[.,]+$/, ''),
+    );
+  }
+
+  function jadwalkanBerhenti(): void {
+    batalkanTunda();
+    tundaBerhenti = window.setTimeout(function () {
+      tundaBerhenti = null;
+      if (!inginDengar || !sudahLengkap()) return;
+      inginDengar = false;
+      pendengar.hentikan();
+    }, JEDA_TUTUP);
+  }
 
   function aturTombol(aktif: boolean): void {
     tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
@@ -201,6 +233,7 @@ function bindSuara(): void {
   function kosongkanHasil(): void {
     siap = null;
     ringkasan.hidden = true;
+    $('suara-betulkan-akun').hidden = true;
     btnUlangi.hidden = true;
     btnSimpan.hidden = true;
     btnSimpan.disabled = true;
@@ -230,6 +263,9 @@ function bindSuara(): void {
     catatan.textContent = kurang.length
       ? 'Belum terbaca: ' + kurang.join(' dan ') + '. Ulangi dengan kalimat yang lebih jelas.'
       : 'Periksa sekali lagi, lalu simpan.';
+    const betulkan = $('suara-betulkan-akun');
+    betulkan.hidden = siap.jenis === 'transfer';
+    if (siap.jenis !== 'transfer') $<HTMLSelectElement>('suara-akun').value = siap.akun;
     ringkasan.hidden = false;
     btnUlangi.hidden = false;
     btnSimpan.hidden = false;
@@ -333,11 +369,12 @@ function bindSuara(): void {
       adaFinal = true;
       diamBeruntun = 0;
       olah(kumpul);
-      /* Satu kalimat lengkap cukup. Mikrofon langsung ditutup supaya tidak
-         ikut merekam percakapan di sekitar. */
-      if (sudahLengkap()) {
-        inginDengar = false;
-        pendengar.hentikan();
+      /* Jumlah dan keterangan sudah ada, tapi kalimatnya bisa belum selesai
+         ("... pakai"). Tunggu potongan berikutnya dulu sebelum menutup. */
+      if (sudahLengkap() && !menggantung()) {
+        jadwalkanBerhenti();
+      } else {
+        batalkanTunda();
       }
     },
     onGalat: function (pesan, kode) {
@@ -361,7 +398,11 @@ function bindSuara(): void {
        lengkap, nyalakan lagi; kalau sudah, biarkan berhenti. */
     onJeda: function () {
       if (!inginDengar || galatBerat) return false;
-      if (sudahLengkap()) return false;
+      if (sudahLengkap() && !menggantung()) {
+        /* Potongan akun mungkin masih tersusul; beri satu putaran lagi. */
+        if (tundaBerhenti === null) jadwalkanBerhenti();
+        return tundaBerhenti !== null;
+      }
       if (!adaFinal) {
         diamBeruntun += 1;
         if (diamBeruntun > 3) {
@@ -375,6 +416,7 @@ function bindSuara(): void {
   pendengarSuara = pendengar;
 
   function tutup(): void {
+    batalkanTunda();
     inginDengar = false;
     pendengar.lepas();
     aturTombol(false);
@@ -384,6 +426,7 @@ function bindSuara(): void {
   }
 
   function tulisStatusAwal(): void {
+    batalkanTunda();
     bantuan.hidden = true;
     kumpul = '';
     adaFinal = false;
@@ -393,6 +436,7 @@ function bindSuara(): void {
   }
 
   function mulaiUlang(): void {
+    batalkanTunda();
     pendengar.lepas();
     aturTombol(false);
     kosongkanHasil();
@@ -445,6 +489,14 @@ function bindSuara(): void {
   });
 
   dengar(btnUlangi, 'click', mulaiUlang);
+  /* Membetulkan sumber dana dari ringkasan. Nilai yang dipilih langsung
+     dipakai saat menyimpan, tanpa perlu mengulang kalimat. */
+  dengar($<HTMLSelectElement>('suara-akun'), 'change', function () {
+    if (!siap || siap.jenis === 'transfer') return;
+    const nilai = $<HTMLSelectElement>('suara-akun').value;
+    siap.akun = nilai;
+    $('suara-r-akun').textContent = nilai;
+  });
   dengar($('btn-suara-batal'), 'click', tutup);
   dengar(dialog, 'close', function () {
     pendengar.lepas();

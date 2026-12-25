@@ -413,6 +413,19 @@
     overflow-wrap: anywhere;
   }
   .suara-nilai-kosong { color: var(--muted); font-weight: 500; }
+  /* Pembetulan sumber dana langsung dari ringkasan. */
+  .suara-betulkan {
+    display: grid;
+    gap: 0.35rem;
+    margin-block-start: 0.75rem;
+  }
+  .suara-betulkan label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .suara-betulkan .pilih-bungkus { display: block; }
+  .suara-betulkan select { inline-size: 100%; min-block-size: 44px; }
   .suara-catatan { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.82rem; }
   /* Bantuan hanya muncul saat mesin suara browser gagal. */
   .suara-bantuan {

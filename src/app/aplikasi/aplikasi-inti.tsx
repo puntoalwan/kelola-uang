@@ -838,6 +838,21 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
               <dd id="suara-r-akun">-</dd>
             </div>
           </dl>
+          {/* Sumber dana bisa langsung dibetulkan di sini: pengenal suara
+              sering menangkap ucapannya terpisah, jadi akun mudah tertinggal. */}
+          <div className="suara-betulkan" id="suara-betulkan-akun" hidden>
+            <label htmlFor="suara-akun">Ubah sumber dana</label>
+            <div className="pilih-bungkus">
+              <select id="suara-akun" name="akun-suara" defaultValue="Tunai">
+                <option value="Tunai">Tunai</option>
+                <option value="Bank">Bank</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
+              <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </div>
+          </div>
           <p className="suara-catatan" id="suara-catatan"></p>
         </div>
 
