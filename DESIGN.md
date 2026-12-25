@@ -478,12 +478,21 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   form Catat kembali terbuka dengan isian yang tadi, jadi hasil suara bisa
   diperbaiki secara manual.
 - **Dialog suara.** Pilihan arah uang (Pengeluaran / Pemasukan / Transfer)
-  memakai bentuk yang sama dengan pemilih jenis di form. Tombol mikrofon besar
-  dengan lingkaran limau saat mendengarkan. Hasil akhir muncul sebagai ringkasan
-  lima baris: jenis, jumlah, keterangan, kategori, akun. Tombol Simpan baru
-  muncul dan aktif setelah nominal dan keterangan terbaca. Kalau belum lengkap,
-  tombol Ulangi disediakan dan nilai kosong ditulis "Belum terbaca", bukan
-  "Rp 0".
+  memakai segmented control: radio bawaan disembunyikan di dalam `label` (tetap
+  ada di pohon aksesibilitas) dan seluruh kotak jadi sasaran sentuh setinggi
+  44 px. Teks 12,8 px, padding 8 px, jadi ketiga label muat di 360 px tanpa
+  terpotong. Tombol mikrofon besar dengan lingkaran limau saat mendengarkan.
+  Hasil akhir muncul sebagai ringkasan lima baris: jenis, jumlah, keterangan,
+  kategori, akun. Tombol Simpan baru muncul dan aktif setelah nominal dan
+  keterangan terbaca. Kalau belum lengkap, tombol Ulangi disediakan dan nilai
+  kosong ditulis "Belum terbaca", bukan "Rp 0".
+- **Ubah detail sebelum simpan.** Di bawah ringkasan ada dua pemilih: Jenis
+  (Pengeluaran / Pemasukan / Transfer) dan Sumber dana (Tunai / Bank /
+  E-Wallet). Mengubah Jenis langsung menyesuaikan ringkasan: ke Transfer
+  menyusun "Transfer X ke Y" dan menyembunyikan pemilih sumber dana (transfer
+  memakai Dari dan Ke), kembali ke Pengeluaran atau Pemasukan memulihkan
+  keterangan dan kategori hasil ucapan asli, bukan menyisakan teks "Transfer".
+  Pemilih sumber dana langsung dipakai saat menyimpan.
 - **Arah uang.** Kalau kalimat menyebut arah (gaji, bonus, jual, terima), kata
   itu yang menang. Kalau tidak, arah pilihan pengguna yang dipakai, sehingga
   cukup mengucapkan "lima juta dari bank" saat Pemasukan aktif. Kata "transfer"
@@ -505,6 +514,13 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   `harga` yang berdiri sendiri. Sisa angka yang bukan nominal terpilih tidak
   pernah masuk keterangan, jadi `beli kopi 15.000 harga 20.000` menjadi
   "Beli kopi" dengan jumlah Rp 20.000.
+- **Cara bayar.** Nama cara bayar dikenali sebelum arah ditentukan: `qris`,
+  `kris`, `qr`, `q-ris`, `kyu ris`, `q r` semuanya terbaca sebagai E-Wallet,
+  bukan Tunai. Kalau kalimat belanja menyebut cara bayar (`beli kopi 25 ribu
+  bayar pakai transfer`, `bayar listrik 200 ribu transfer`, `bayar 50 ribu
+  pakai qris`), jenisnya tetap Pengeluaran dan bukan Transfer. Transfer hanya
+  berlaku kalau tidak ada cara bayar yang disebut, atau kalimatnya memang
+  memindahkan dana (`dari`, `ke`, `rekening`, `atm`).
 - **Akun dari ucapan.** Nama akun dicocokkan tanpa spasi dan tanda hubung,
   jadi "e wallet", "e-wallet", "ewalet", "go pay", "dompet digital", dan
   "m banking" semuanya terbaca. Frasa terpanjang dicoba lebih dulu supaya
@@ -513,10 +529,7 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   ("beli kopi lima belas ribu", lalu "pakai e wallet"). Karena itu mikrofon
   tidak langsung ditutup saat jumlah dan keterangan terbaca: penutupan ditunda
   1,6 detik, dan ditahan selama kalimat berhenti di kata sambung seperti
-  "pakai", "lewat", "bayar", atau "e". Ringkasan juga punya pemilih
-  "Ubah sumber dana" berisi Tunai / Bank / E-Wallet yang langsung dipakai saat
-  menyimpan, jadi salah tangkap akun bisa dibetulkan tanpa mengulang kalimat.
-  Pemilih itu tidak muncul untuk transfer, karena transfer memakai Dari dan Ke.
+  "pakai", "lewat", "bayar", atau "e".
 - **Kotak bantuan.** Hanya terlihat saat pengenalan suara gagal dan langsung
   disembunyikan begitu kalimat berhasil terbaca, sehingga ringkasan tidak
   bercampur petunjuk. Isinya dua jalan keluar, dan tombol "Ketik transaksi"
@@ -531,11 +544,16 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   "Beli kopi susu". Setelah lengkap mikrofon langsung ditutup supaya tidak ikut
   merekam percakapan sekitar, dan tombol berubah dari "Selesai bicara" menjadi
   "Tekan untuk bicara".
-- **Dialog tidak terpotong di layar pendek.** Tingginya mengikuti isi dengan
-  batas 100dvh, isinya yang menggulir, dan baris aksi menempel di dasar layar
-  beserta safe-area. Diukur 360x640: isi 766 px, tombol Simpan terjangkau
-  setelah menggulir, 0 px terpotong. Sebelumnya sheet terkunci 92dvh dengan
-  overflow hidden sehingga ringkasan dan tombol Simpan hilang di layar pendek.
+- **Dialog tidak terpotong di layar pendek.** Sheet disusun tiga bagian:
+  `.suara-kepala` (judul, `flex: none`), `.suara-isi` (isi yang digulir,
+  `flex: 1 1 auto; min-block-size: 0; overflow-y: auto`), dan `.suara-aksi`
+  (baris tombol, `flex: none`, garis atas, latar `--surface`, padding bawah
+  ditambah `env(safe-area-inset-bottom)`). Dialog sendiri `overflow: hidden`
+  dengan `max-block-size: 92dvh`, jadi hanya isi yang menggulir dan tombol
+  tidak pernah menutup baris Kategori atau catatan "Periksa sekali lagi".
+  Diukur setelah digulir penuh ke bawah pada 360x640, 390x844, 414x896, dan
+  768x1024 di kedua tema: Kategori dan catatan sepenuhnya di atas baris aksi,
+  0 px tumpang tindih, 0 px geser horizontal.
 - **Keadaan tombol.** Diam: garis `--kontrol-line`, latar `--surface`. Aktif:
   isi limau dan lingkaran berdenyut 1,4 detik. Blok reduced-motion di akhir
   berkas mematikan denyut. Tinggi tombol 111 px, aksi 48 px.
@@ -556,18 +574,21 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   biasa. Kebijakan Privasi punya bagian "Pencatatan dengan suara" yang menyebut
   bunyi dikirim ke layanan pengenalan suara pembuat browser saat tombol ditekan,
   dan tidak disimpan oleh aplikasi.
-- **Verifikasi.** 26 kalimat uji parser menghasilkan jenis, nominal, kategori,
-  keterangan, dan akun yang dimaksud. Uji browser dengan pengenal suara tiruan:
+- **Verifikasi.** 18 kalimat uji parser menghasilkan jenis, nominal, kategori,
+  keterangan, dan akun yang dimaksud, termasuk lima ejaan QRIS dan kalimat
+  belanja yang menyebut transfer. Uji browser dengan pengenal suara tiruan:
   ringkasan muncul benar, Simpan menambah satu transaksi dan menutup dialog tanpa
   membuka form lagi, Batal memulihkan form beserta isiannya (12.000 dan Parkir),
   arah Pemasukan bekerja untuk kalimat tanpa kata arah, kalimat tanpa nominal
-  mengunci Simpan, galat izin tampil merah. Uji sambung ulang: sesi pertama mati
-  tanpa suara lalu menyala lagi, ucapan terbelah dua sesi menghasilkan Rp 25.000
-  "Beli kopi susu" dan mikrofon berhenti setelah lengkap. Diukur pada 360, 390, 768, 1024, dan
-  1440 px di kedua tema: 0 px geser horizontal, semua kontrol di dalam dialog,
-  0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1 dan 6,91:1
-  (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v26`.
+  mengunci Simpan, galat izin tampil merah, dan mengubah Jenis ke Transfer lalu
+  kembali ke Pengeluaran memulihkan "Beli kopi" / "Makanan & Minuman", bukan
+  menyisakan teks "Transfer". Uji sambung ulang: sesi pertama mati tanpa suara
+  lalu menyala lagi, ucapan terbelah dua sesi menghasilkan Rp 25.000
+  "Beli kopi susu" dan mikrofon berhenti setelah lengkap. Diukur pada 360, 390,
+  768, 1024, dan 1440 px di kedua tema: 0 px geser horizontal, semua kontrol di
+  dalam dialog, 0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1
+  dan 6,91:1 (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
+- Service worker naik ke `v28`.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

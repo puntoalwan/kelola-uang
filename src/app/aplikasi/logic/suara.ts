@@ -112,6 +112,12 @@ function bacaSegmen(kata: string[], mulai: number): Segmen | null {
 const POLA_TRANSFER = /\b(transfer|pindahkan|pindah dana|kirim dana|tarik tunai|tarik atm|top up|topup|isi saldo)\b/;
 const POLA_MASUK = /\b(gaji|pemasukan|penghasilan|terima|menerima|dapat|dapet|bonus|thr|honor|jual|jualan|laku|masuk|masukin|angpao|angpau|hadiah)\b/;
 
+/* "Bayar pakai transfer" dan "bayar qris" menyebut cara bayar, bukan perintah
+   memindahkan dana. Kalimat belanja seperti itu tetap pengeluaran, bukan
+   transfer. */
+const POLA_CARA_BAYAR = /\b(bayar|dibayar|bayarin|pakai|pake|dengan|lewat|via|menggunakan)\s+(transfer|qris|kris|qr|kyu\s?ris)\b/;
+const POLA_BELANJA = /\b(beli|membeli|bayar|dibayar|bayarin|jajan|pesan|pesen|makan|minum|belanja|pulsa|beli pulsa)\b/;
+
 const POLA_KATEGORI: Array<[string, RegExp]> = [
   ['Makanan & Minuman', /\b(makan|makanan|minum|minuman|kopi|teh|susu|nasi|bakso|mie|mi|ayam|sate|jajan|sarapan|siang|malam|resto|restoran|warung|kafe|cafe|kue|roti|buah|sayur|gofood|grabfood|shopeefood|snack|es|jus)\b/],
   ['Transportasi', /\b(bensin|bbm|transport|transportasi|ojek|ojol|gojek|grab|taksi|taxi|kereta|bus|angkot|parkir|tol|servis|service|tiket|pesawat|kapal)\b/],
@@ -135,7 +141,9 @@ const POLA_KATEGORI_MASUK: Array<[string, RegExp]> = [
 const POLA_AKUN: Array<[NamaAkun, RegExp]> = [
   ['Tunai', /^(tunai|cash|dompet|dompetfisik|uangfisik|duitfisik|uangcash)$/],
   ['Bank', /^(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|debit|kartudebit|tabungan|mbanking|mobilebanking|internetbanking|ibanking)$/],
-  ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|qris|linkaja|dompetdigital|dompetonline)$/],
+  /* "qris", "kris", "qr", "kyu ris": pengenal suara di ponsel sering menulis
+     QRIS dengan ejaan berbeda. Semuanya pembayaran lewat dompet digital. */
+  ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|qris|kris|qr|qrisqris|kyuris|quris|linkaja|dompetdigital|dompetonline)$/],
 ];
 
 /* Kata yang tidak perlu ikut menjadi keterangan. */
@@ -201,11 +209,24 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
 
   /* Jenis. Transfer menang atas pemasukan karena "transfer masuk" tetap transfer.
      Kalau kalimat tidak menyebut arah sama sekali, arah pilihan pengguna yang
-     dipakai (misalnya "gaji lima juta" saat arah Pemasukan aktif). */
-  const transfer = POLA_TRANSFER.test(bersih);
+     dipakai (misalnya "gaji lima juta" saat arah Pemasukan aktif). Kalimat
+     belanja yang menyebut cara bayar ("bayar pakai transfer", "bayar qris")
+     tetap pengeluaran karena arahnya jelas: uang keluar untuk pembelian. */
+  const caraBayar = POLA_CARA_BAYAR.test(bersih);
+  const belanja = POLA_BELANJA.test(bersih);
+  /* "bayar listrik 200 ribu transfer" juga pembelian: kata transfer di situ
+     menyebut cara bayar, bukan perintah memindahkan dana. */
+  const kategoriKeluar = POLA_KATEGORI.reduce<string | null>(function (kini, [nama, pola]) {
+    return kini ?? (pola.test(bersih) ? nama : null);
+  }, null);
+  const adaTujuan = /\b(dari|ke|rekening|atm)\b/.test(bersih);
+  const transfer =
+    POLA_TRANSFER.test(bersih) &&
+    !(caraBayar && belanja) &&
+    !(belanja && kategoriKeluar !== null && !adaTujuan);
   const menyebutArah = POLA_MASUK.test(bersih);
   if (transfer) hasil.jenis = 'transfer';
-  else if (menyebutArah) hasil.jenis = 'masuk';
+  else if (menyebutArah && !caraBayar) hasil.jenis = 'masuk';
   else hasil.jenis = jenisBawaan;
 
   /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan. */
@@ -229,9 +250,28 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       };
       let dari = setelah(dariIdx) ?? undefined;
       let ke = setelah(keIdx) ?? undefined;
-      if (!dari && sebutan.length) dari = sebutan[0].nama;
-      if (!ke && sebutan.length > 1) ke = sebutan[1].nama;
-      if (dari && ke && dari === ke) ke = akunBerbeda(dari);
+      const dariEksplisit = Boolean(dari);
+      /* Akun yang didengar tapi belum terpasang. Yang menyebut "ke" sudah
+         pasti tujuan ("transfer 50 ribu ke gopay"), jadi akun itu tidak boleh
+         dipakai lagi sebagai sumber dana. */
+      const sisa = sebutan.filter(function (s) {
+        if (dari && s.nama === dari && s.mulai > dariIdx) return false;
+        if (ke && s.nama === ke && s.mulai > keIdx) return false;
+        return true;
+      });
+      if (!dari && sisa.length) dari = sisa[0].nama;
+      /* "top up gopay 100 ribu dari bank": akun yang lebih dulu disebut adalah
+         dompet yang diisi, jadi tujuan diambil dari sisa sebelum Bank. */
+      if (!ke) {
+        const calon = sebutan.filter(function (s) { return !dari || s.nama !== dari || s.mulai <= dariIdx; });
+        if (calon.length) ke = calon[calon.length - 1].nama;
+      }
+      if (dari && ke && dari === ke) {
+        /* Sumber dana hanya ditebak dari urutan sebutan: yang pasti adalah
+           tujuannya, jadi sumber diisi akun lain. */
+        if (dariEksplisit) ke = akunBerbeda(dari);
+        else dari = akunBerbeda(ke);
+      }
       if (!dari && !ke) {
         dari = 'Tunai';
         ke = 'Bank';
@@ -291,10 +331,25 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       }
     });
 
+    /* "ke gopay" pada transfer ulang harus hilang seluruhnya, sama seperti
+       "pakai qris". Tanpa ini keterangan pengeluaran menyisakan kata sambung
+       yang menggantung. */
+    kata.forEach(function (k, i) {
+      if (!/^(dari|ke)$/.test(k)) return;
+      const sesudahAkun = sebutan.some(function (s) { return s.mulai === i + 1; });
+      const sebelumnyaAkun = sebutan.some(function (s) { return s.akhir === i; });
+      if (sesudahAkun || sebelumnyaAkun) buang.add(i);
+    });
+
     /* Kata cara bayar yang berdiri tanpa nama akun ("bayar", "dibayar",
-       "harga") hanya menjelaskan pembayaran, bukan isi catatan. */
+       "harga") hanya menjelaskan pembayaran, bukan isi catatan. Kata
+       "transfer" ikut dibuang kalau kalimatnya jelas pembelian ("beli kopi
+       bayar pakai transfer"), karena itu nama cara bayar, bukan isi. */
     kata.forEach(function (k, i) {
       if (/^(bayar|dibayar|harga|seharga)$/.test(k)) buang.add(i);
+      /* Kalau jenisnya bukan transfer, kata "transfer" di kalimat itu hanya
+         nama cara bayar ("bayar listrik 200 ribu transfer"). */
+      if (k === 'transfer') buang.add(i);
     });
 
     /* Sisa angka yang bukan nominal terpilih tidak boleh masuk keterangan

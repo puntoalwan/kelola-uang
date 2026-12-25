@@ -773,90 +773,112 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         </form>
       </dialog>
 
+      {/* Dialog suara disusun sebagai sheet: judul tetap di atas, isi yang
+          digulir di tengah, dan baris aksi menetap di dasar. Tanpa pemisahan
+          ini baris Kategori tertutup tombol Simpan di layar pendek. */}
       <dialog id="dialog-suara" aria-labelledby="judul-suara">
-        <h2 id="judul-suara">Catat lewat suara</h2>
-        <p className="muted" id="desk-suara">Ucapkan satu kalimat, misalnya &ldquo;beli kopi 25 ribu&rdquo;. Hasilnya muncul di sini sebelum disimpan.</p>
-
-        {/* Tombol menentukan arah bicara: "pengeluaran" atau "pemasukan".
-            Tanpa kata kunci, jenisnya mengikuti pilihan ini. */}
-        <div className="suara-arah" role="group" aria-labelledby="suara-arah-label">
-          <p className="suara-arah-label" id="suara-arah-label">Arah uang</p>
-          <div className="suara-arah-pilihan">
-            <label><input type="radio" name="arah-suara" value="keluar" defaultChecked /> Pengeluaran</label>
-            <label><input type="radio" name="arah-suara" value="masuk" /> Pemasukan</label>
-            <label><input type="radio" name="arah-suara" value="transfer" /> Transfer</label>
+        <div className="suara-kepala">
+          <h2 id="judul-suara">Catat lewat suara</h2>
+          <p className="muted" id="desk-suara">Ucapkan satu kalimat, misalnya &ldquo;beli kopi 25 ribu&rdquo;. Hasilnya muncul di sini sebelum disimpan.</p>
+        </div>
+        <div className="suara-isi">
+          {/* Tombol menentukan arah bicara: "pengeluaran" atau "pemasukan".
+              Tanpa kata kunci, jenisnya mengikuti pilihan ini. */}
+          <div className="suara-arah" role="group" aria-labelledby="suara-arah-label">
+            <p className="suara-arah-label" id="suara-arah-label">Arah uang</p>
+            <div className="suara-arah-pilihan">
+              <label><input type="radio" name="arah-suara" value="keluar" defaultChecked /><span>Pengeluaran</span></label>
+              <label><input type="radio" name="arah-suara" value="masuk" /><span>Pemasukan</span></label>
+              <label><input type="radio" name="arah-suara" value="transfer" /><span>Transfer</span></label>
+            </div>
           </div>
-        </div>
 
-        <button type="button" id="btn-suarakan" className="btn-suarakan" aria-pressed="false">
-          <span className="suara-lingkar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="9" y="3" width="6" height="11" rx="3" />
-              <path d="M5 11a7 7 0 0 0 14 0" />
-              <path d="M12 18v3" />
-            </svg>
-          </span>
-          <span id="btn-suarakan-label">Tekan untuk bicara</span>
-        </button>
-
-        <p className="suara-status" id="suara-status" role="status" aria-live="polite">
-          Tekan tombol, lalu ucapkan nominal dan keterangannya.
-        </p>
-
-        {/* Muncul hanya saat pengenalan suara tidak bisa dipakai, supaya
-            pengguna tahu jalan lain yang pasti bekerja. */}
-        <div className="suara-bantuan" id="suara-bantuan" hidden>
-          <p>Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:</p>
-          <ol>
-            <li>Buka halaman ini lewat Chrome di ponsel Android, lalu ulangi. Pengenalan suara di sana berjalan tanpa layanan tambahan.</li>
-            <li>Ketik saja transaksinya. Semua kolom yang sama tersedia di form Catat.</li>
-          </ol>
-          <button type="button" id="btn-suara-tulis" className="btn-stamp">Ketik transaksi</button>
-        </div>
-
-        {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}
-        <div className="suara-ringkasan" id="suara-ringkasan" hidden>
-          <dl className="suara-daftar">
-            <div>
-              <dt>Jenis</dt>
-              <dd id="suara-r-jenis">-</dd>
-            </div>
-            <div>
-              <dt>Jumlah</dt>
-              <dd id="suara-r-jumlah">-</dd>
-            </div>
-            <div>
-              <dt>Keterangan</dt>
-              <dd id="suara-r-keterangan">-</dd>
-            </div>
-            <div>
-              <dt>Kategori</dt>
-              <dd id="suara-r-kategori">-</dd>
-            </div>
-            <div>
-              <dt>Akun</dt>
-              <dd id="suara-r-akun">-</dd>
-            </div>
-          </dl>
-          {/* Sumber dana bisa langsung dibetulkan di sini: pengenal suara
-              sering menangkap ucapannya terpisah, jadi akun mudah tertinggal. */}
-          <div className="suara-betulkan" id="suara-betulkan-akun" hidden>
-            <label htmlFor="suara-akun">Ubah sumber dana</label>
-            <div className="pilih-bungkus">
-              <select id="suara-akun" name="akun-suara" defaultValue="Tunai">
-                <option value="Tunai">Tunai</option>
-                <option value="Bank">Bank</option>
-                <option value="E-Wallet">E-Wallet</option>
-              </select>
-              <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" />
+          <button type="button" id="btn-suarakan" className="btn-suarakan" aria-pressed="false">
+            <span className="suara-lingkar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M12 18v3" />
               </svg>
-            </div>
+            </span>
+            <span id="btn-suarakan-label">Tekan untuk bicara</span>
+          </button>
+
+          <p className="suara-status" id="suara-status" role="status" aria-live="polite">
+            Tekan tombol, lalu ucapkan nominal dan keterangannya.
+          </p>
+
+          {/* Muncul hanya saat pengenalan suara tidak bisa dipakai, supaya
+              pengguna tahu jalan lain yang pasti bekerja. */}
+          <div className="suara-bantuan" id="suara-bantuan" hidden>
+            <p>Browser ini tidak bisa memakai pengenalan suara. Dua jalan yang tersedia:</p>
+            <ol>
+              <li>Buka halaman ini lewat Chrome di ponsel Android, lalu ulangi. Pengenalan suara di sana berjalan tanpa layanan tambahan.</li>
+              <li>Ketik saja transaksinya. Semua kolom yang sama tersedia di form Catat.</li>
+            </ol>
+            <button type="button" id="btn-suara-tulis" className="btn-stamp">Ketik transaksi</button>
           </div>
-          <p className="suara-catatan" id="suara-catatan"></p>
+
+          {/* Ringkasan hasil. Disembunyikan sampai ada kalimat terbaca. */}
+          <div className="suara-ringkasan" id="suara-ringkasan" hidden>
+            <dl className="suara-daftar">
+              <div>
+                <dt>Jenis</dt>
+                <dd id="suara-r-jenis">-</dd>
+              </div>
+              <div>
+                <dt>Jumlah</dt>
+                <dd id="suara-r-jumlah">-</dd>
+              </div>
+              <div>
+                <dt>Keterangan</dt>
+                <dd id="suara-r-keterangan">-</dd>
+              </div>
+              <div>
+                <dt>Kategori</dt>
+                <dd id="suara-r-kategori">-</dd>
+              </div>
+              <div>
+                <dt>Akun</dt>
+                <dd id="suara-r-akun">-</dd>
+              </div>
+            </dl>
+            {/* Dua isian pembetulan: arah uang dan sumber dana. Keduanya
+                sering terlewat saat kalimat terpotong, dan tidak semua orang
+                mau mengulangi ucapan hanya untuk membetulkan satu kata. */}
+            <div className="suara-betulkan">
+              <div className="suara-betulkan-baris">
+                <label htmlFor="suara-jenis">Jenis</label>
+                <div className="pilih-bungkus">
+                  <select id="suara-jenis" name="jenis-suara" defaultValue="keluar">
+                    <option value="keluar">Pengeluaran</option>
+                    <option value="masuk">Pemasukan</option>
+                    <option value="transfer">Transfer</option>
+                  </select>
+                  <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </div>
+              </div>
+              <div className="suara-betulkan-baris" id="suara-betulkan-akun">
+                <label htmlFor="suara-akun">Sumber dana</label>
+                <div className="pilih-bungkus">
+                  <select id="suara-akun" name="akun-suara" defaultValue="Tunai">
+                    <option value="Tunai">Tunai</option>
+                    <option value="Bank">Bank</option>
+                    <option value="E-Wallet">E-Wallet</option>
+                  </select>
+                  <svg className="pilih-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <p className="suara-catatan" id="suara-catatan"></p>
+          </div>
         </div>
 
-        <div className="dialog-actions">
+        <div className="dialog-actions suara-aksi">
           <button type="button" id="btn-suara-batal" className="btn-ghost">Batal</button>
           <button type="button" id="btn-suara-ulangi" className="btn-ghost" hidden>Ulangi</button>
           <button type="button" id="btn-suara-simpan" className="btn-stamp" hidden>Simpan</button>

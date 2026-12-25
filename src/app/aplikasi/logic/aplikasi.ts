@@ -174,6 +174,10 @@ function bindSuara(): void {
 
   /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara. */
   let siap: { jenis: 'masuk' | 'keluar' | 'transfer'; jumlah: number; keterangan: string; kategori: string; akun: string; dari?: string; ke?: string } | null = null;
+  /* Keterangan dan kategori asli dari ucapan. Dipakai saat pengguna membetulkan
+     jenis ke Transfer lalu kembali lagi, supaya teks aslinya pulih dan tidak
+     tertinggal sebagai "Transfer X ke Y". */
+  let asal: { keterangan: string; kategori: string } | null = null;
   let arah: 'masuk' | 'keluar' | 'transfer' = 'keluar';
   /* Form asal yang perlu dibuka lagi setelah dialog suara selesai. */
   let pulihkanForm = false;
@@ -232,12 +236,47 @@ function bindSuara(): void {
 
   function kosongkanHasil(): void {
     siap = null;
+    asal = null;
     ringkasan.hidden = true;
-    $('suara-betulkan-akun').hidden = true;
     btnUlangi.hidden = true;
     btnSimpan.hidden = true;
     btnSimpan.disabled = true;
     catatan.textContent = '';
+  }
+
+  /* Menyesuaikan ringkasan setelah pengguna membetulkan jenis atau akun.
+     Transfer selalu butuh dua sisi akun, jadi isian sumber dana disembunyikan
+     dan keterangannya disusun ulang. */
+  function terapkanJenis(jenis: 'masuk' | 'keluar' | 'transfer'): void {
+    if (!siap) return;
+    if (jenis === siap.jenis) return;
+    if (jenis === 'transfer') {
+      if (!asal) asal = { keterangan: siap.keterangan, kategori: siap.kategori };
+      const dari = siap.akun || 'Tunai';
+      siap.jenis = 'transfer';
+      siap.dari = dari;
+      siap.ke = akunLain(dari);
+      siap.kategori = 'Transfer';
+      siap.keterangan = 'Transfer ' + dari + ' ke ' + siap.ke;
+    } else {
+      siap.jenis = jenis;
+      siap.dari = undefined;
+      siap.ke = undefined;
+      /* Saat keluar dari Transfer, keterangan dan kategori kembali ke hasil
+         ucapan asli. Tanpa ini keterangan tertinggal berbunyi "Transfer ..."
+         padahal jenisnya sudah Pengeluaran. */
+      if (asal) {
+        siap.keterangan = asal.keterangan;
+        siap.kategori = asal.kategori === 'Transfer' ? 'Lainnya' : asal.kategori;
+      } else if (siap.kategori === 'Transfer') {
+        siap.kategori = 'Lainnya';
+      }
+    }
+    tampilkanRingkasan();
+  }
+
+  function akunLain(nama: string): string {
+    return nama === 'Tunai' ? 'Bank' : 'Tunai';
   }
 
   function tampilkanRingkasan(): void {
@@ -265,6 +304,7 @@ function bindSuara(): void {
       : 'Periksa sekali lagi, lalu simpan.';
     const betulkan = $('suara-betulkan-akun');
     betulkan.hidden = siap.jenis === 'transfer';
+    $<HTMLSelectElement>('suara-jenis').value = siap.jenis;
     if (siap.jenis !== 'transfer') $<HTMLSelectElement>('suara-akun').value = siap.akun;
     ringkasan.hidden = false;
     btnUlangi.hidden = false;
@@ -277,6 +317,7 @@ function bindSuara(): void {
     const terdeteksi = h.jenis === 'transfer' || h.jenis === 'masuk' || h.jenis === 'keluar';
     const jenis = terdeteksi ? h.jenis! : arah;
     const jumlah = h.jumlah ?? 0;
+    asal = null;
 
     if (jenis === 'transfer') {
       const dari = h.dari ?? 'Tunai';
@@ -489,6 +530,12 @@ function bindSuara(): void {
   });
 
   dengar(btnUlangi, 'click', mulaiUlang);
+  /* Membetulkan jenis langsung dari ringkasan. Pilihan arah di atas hanya
+     berlaku untuk kalimat berikutnya; hasil yang sudah ada diubah di sini. */
+  dengar($<HTMLSelectElement>('suara-jenis'), 'change', function () {
+    if (!siap) return;
+    terapkanJenis($<HTMLSelectElement>('suara-jenis').value as 'masuk' | 'keluar' | 'transfer');
+  });
   /* Membetulkan sumber dana dari ringkasan. Nilai yang dipilih langsung
      dipakai saat menyimpan, tanpa perlu mengulang kalimat. */
   dengar($<HTMLSelectElement>('suara-akun'), 'change', function () {
