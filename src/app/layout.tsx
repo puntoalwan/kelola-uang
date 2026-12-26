@@ -60,6 +60,12 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#101012" },
   ],
   colorScheme: "light dark",
+  // Layar berponi: latar halaman ikut mengisi area takik, lalu header, bilah
+  // bawah, sheet, dan toast memakai env(safe-area-inset-*) agar tidak tertutup.
+  viewportFit: "cover",
+  // Papan tombol di ponsel mengecilkan area tampilan, bukan menutupinya, jadi
+  // kolom isian yang sedang difokus tetap terlihat.
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({

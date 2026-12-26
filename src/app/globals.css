@@ -5,6 +5,11 @@
 
 /* Cegah geser horizontal di semua halaman tanpa memutus position: sticky. */
 html, body { overflow-x: clip; }
+
+/* Matikan cincin muat ulang bawaan Chrome Android. Nilainya contain, bukan none:
+   pantulan karet iOS tetap ada, tetapi tarikan di ujung atas tidak lagi
+   memicu refresh halaman penuh. Aplikasi memakai penarikan sendiri. */
+html, body { overscroll-behavior-y: contain; }
 h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
 
 /* Semua kontrol aktif menampilkan kursor pointer; kontrol nonaktif not-allowed (R-39). */

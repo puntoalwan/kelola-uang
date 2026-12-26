@@ -809,3 +809,77 @@ dan 30 properti. Setiap tahap dibandingkan terhadap baseline sebelum dinyatakan 
   Compiled successfully, snapshot 58 grup 0 selisih untuk perubahan non-motion, dan
   290 selisih hanya pada `transitionDuration`/`transitionProperty` saat motion diseragamkan.
 - Service worker naik ke `v18`.
+
+## Revisi: tarik untuk memperbarui, cincin muat ulang dimatikan, dan area aman (Des 2026)
+
+Ponsel tidak lagi memakai muat ulang bawaan peramban. Tarikan di puncak halaman
+membuka indikator sendiri yang bentuknya mengikuti loader empat lingkaran, lalu
+memperbarui data akun tanpa memuat ulang halaman.
+
+- **Cincin muat ulang bawaan.** `overscroll-behavior-y: contain` dipasang di
+  `html`, `body`, `body` halaman aplikasi, dan `main#konten-utama`. Nilainya
+  `contain`, bukan `none`, supaya pantulan karet iOS tetap terasa sementara
+  cincin muat ulang Chrome Android tidak lagi muncul. Terukur di lima lebar:
+  `getComputedStyle(document.documentElement).overscrollBehaviorY` bernilai
+  `contain`.
+- **Indikator tarik.** Berkas baru `pull-refresh.tsx` dan `pull-refresh.css`,
+  dimuat hanya saat aplikasi siap. Bentuknya empat lingkaran dengan
+  `spin988 2s linear infinite` dan keyframes apa adanya dari sumbernya; kelas
+  diberi awalan `ku-` (`.ku-tarik`, `.ku-loader`, `.ku-loader-circle`), warna
+  lingkaran memakai `--ink` sehingga hitam arang di tema terang dan putih gading
+  di tema gelap. Kredit sumber dan lisensi MIT ada di baris pertama kedua berkas.
+- **Letak dan gerak.** Pita indikator memakai `position: fixed` tepat di bawah
+  header; jarak atasnya diukur dari tinggi header sungguhan (58 px di ponsel,
+  60 px di desktop) dan diperbarui lewat `ResizeObserver`. Gerakan memakai
+  `translate` dan `opacity`, bukan `top`, jadi tata letak tidak bergeser. Jarak
+  tarik dibatasi 120 px dengan resistensi 0,55 dan ambang lepas 72 px. Pemulihan
+  dan pengambilan data memakai durasi transisi 0,22 detik yang sudah ada.
+- **Kapan tarikan berlaku.** Hanya saat `scrollTop` nol, hanya satu jari, tidak
+  saat ada `dialog[open]`, dan tidak saat jari mulai di `input`, `textarea`,
+  `select`, atau area `contenteditable`. Geseran mendatar yang lebih dominan
+  dilepas agar pengguliran biasa tidak terganggu. Selama menarik ke bawah dari
+  puncak, `touchmove` memanggil `preventDefault` supaya gulir bawaan tidak ikut
+  bergerak; di luar kondisi itu halaman bergulir seperti biasa.
+- **Data yang diperbarui.** `flushSinkron()` mengirim perubahan tertunda, lalu
+  `siapkanSinkron(userId)` membaca ulang data akun, `muatSemua()` memuat state
+  dari penyimpanan lokal, `render()` melukis ulang, dan `toast('Data diperbarui.')`
+  memberi tanda selesai. Tidak ada `location.reload()`, jadi tab aktif, posisi
+  gulir, dan sesi tetap. Bila gagal, data tidak disentuh dan pesan memakai
+  `pesanError(..., 'muat')`.
+- **Aksesibilitas.** Elemen teks memegang `role="status"`, `aria-live="polite"`,
+  dan `aria-label="Pembaruan data"`; kalimatnya berganti dari "Tarik untuk
+  memperbarui" ke "Memperbarui…" lalu kembali. Dengan
+  `prefers-reduced-motion: reduce`, putaran loader dimatikan dan status dibaca
+  dari teks.
+- **Layar berponi.** Ekspor `viewport` di `layout.tsx` menambah
+  `viewportFit: "cover"` dan `interactiveWidget: "resizes-content"`. Header
+  memakai `padding-block-start: max(0.5rem, env(safe-area-inset-top))`, dan
+  `scroll-padding-block-start` di halaman aplikasi disamakan menjadi
+  `calc(4.5rem + env(safe-area-inset-top))`. Bilah bawah, sheet, toast, dan footer
+  sudah memakai `env(safe-area-inset-bottom)` sejak sebelumnya. Halaman depan
+  hanya mendapat padding atas `max(0.55rem, env(safe-area-inset-top))` pada header;
+  tata letaknya tidak berubah.
+- **Hasil ukur.** Lima tab di 360x640, 390x844, dan 414x896 px, dua tema, total 30
+  kombinasi: 0 px geser horizontal, 0 elemen melewati tepi layar, header 58 px,
+  bilah bawah 64 px, `scroll-padding-top` 72 px, padding bawah `main` 88 px,
+  tabel 0 px luber. Sheet Catat menempel penuh (0 sampai lebar layar, 0 sampai
+  tinggi layar) dengan 0 px luber, dan footer 0 px luber. Di 360 px label nav
+  10 px dan di 390 px 11 px; kelima label utuh tanpa potong, brand 120 px utuh,
+  menu akun berakhir di 344 px (360) dan 374 px (390).
+- **Lebar layar.** 768, 1024, dan 1440 px, dua tema: 0 px geser pada aplikasi dan
+  halaman depan, header aplikasi 60 px, header halaman depan 66 px,
+  `scroll-padding-top` 72 px dan 80 px, bilah navigasi desktop tetap mengambang
+  di dasar layar.
+- **Uji sentuh sintetis.** Harness menembakkan `Input.dispatchTouchEvent` dari
+  Chrome DevTools Protocol di viewport 390x844. Tarikan 60 px menghasilkan jarak
+  33 px (opasitas 0,75) dan tidak memicu pembaruan. Tarikan 200 px menghasilkan
+  110 px, `siap="true"`, lalu status `memuat` dengan teks "Memperbarui…" dan
+  toast "Data diperbarui." sesudahnya. Tarikan setelah menggulir 415 px dan
+  tarikan saat sheet Catat terbuka sama-sama tidak menggerakkan indikator.
+- Service worker naik ke `v33`.
+- **Belum terverifikasi.** Tarik untuk memperbarui hanya diuji lewat sentuhan
+  sintetis di peramban desktop, bukan di PWA Android atau iOS sungguhan. Perilaku
+  `overscroll-behavior-y` pada Chrome Android, pantulan karet Safari, area takik
+  dengan `viewport-fit=cover`, serta getaran atau suara bawaan sistem saat
+  menyegarkan belum diuji di perangkat asli. Pemilik akan mengetesnya langsung
+  dari ponsel.

@@ -6,6 +6,7 @@ import ThemeToggle from '@/components/theme-toggle';
 import { ambilSupabase } from '@/lib/supabase';
 import { samarkanEmail } from '@/lib/samarkan';
 import { init } from './logic/aplikasi';
+import PullRefresh from './pull-refresh';
 import { toast } from './logic/util';
 import {
   aktifkanSinkron,
@@ -234,6 +235,7 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
       </header>
 
       <main id="konten-utama" className="wrap">
+        {statusMuat === 'siap' && <PullRefresh userId={userId} />}
         {statusMuat === 'memuat' && (
           <span className="visually-hidden" role="status">Memuat data akun…</span>
         )}

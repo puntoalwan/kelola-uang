@@ -1,0 +1,104 @@
+/* From Uiverse.io by AbanoubMagdy1 - https://uiverse.io/AbanoubMagdy1/evil-bullfrog-30
+   MIT License, Copyright (c) AbanoubMagdy1 (Abanoub Magdy)
+
+   Penyesuaian: kelas diberi awalan .ku- agar tidak bentrok, ukuran tetap 4
+   lingkaran dengan keyframes spin988 apa adanya, dan warna lingkaran mengikuti
+   --ink supaya gelap di tema terang serta terang di tema gelap. */
+
+/* Pita indikator: mengambang tepat di bawah header, tidak memakan ruang di
+   dalam aliran isi, dan selalu terpasang supaya pengumuman status terbaca. */
+.ku-tarik {
+  --ku-atas: 56px;
+  --ku-tarik: 0px;
+  --ku-opasitas: 0;
+  --ku-putar: 0deg;
+  /* Tetap menempel di bawah header, tidak ikut menggulir, dan tidak memakan
+     ruang di dalam aliran isi. */
+  position: fixed;
+  inset-block-start: var(--ku-atas);
+  inset-inline: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ku-tarik-isi {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--r-btn);
+  background: var(--surface);
+  box-shadow: 0 10px 22px -18px var(--shade-50);
+  opacity: var(--ku-opasitas);
+  translate: 0 var(--ku-tarik);
+  will-change: translate, opacity;
+}
+
+.ku-tarik[data-halus='true'] .ku-tarik-isi {
+  transition: translate var(--t-standar) var(--ease), opacity var(--t-standar) var(--ease);
+}
+
+.ku-tarik-teks {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ku-tarik[data-siap='true'] .ku-tarik-teks { color: var(--ink); }
+
+/* ---- KuLoader: empat lingkaran berputar ---- */
+.ku-loader {
+  --dim: 1.35rem;
+  inline-size: var(--dim);
+  block-size: var(--dim);
+  position: relative;
+  flex: none;
+  rotate: var(--ku-putar);
+  animation: spin988 2s linear infinite;
+}
+
+.ku-loader-circle {
+  --color: var(--ink);
+  --dim: 0.52rem;
+  inline-size: var(--dim);
+  block-size: var(--dim);
+  background-color: var(--color);
+  border-radius: 50%;
+  position: absolute;
+}
+
+.ku-loader-circle:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; }
+.ku-loader-circle:nth-child(2) { inset-block-start: 0; inset-inline-end: 0; }
+.ku-loader-circle:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; }
+.ku-loader-circle:nth-child(4) { inset-block-end: 0; inset-inline-end: 0; }
+
+@keyframes spin988 {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+
+  20%, 25% {
+    transform: scale(1.3) rotate(90deg);
+  }
+
+  45%, 50% {
+    transform: scale(1) rotate(180deg);
+  }
+
+  70%, 75% {
+    transform: scale(1.3) rotate(270deg);
+  }
+
+  95%, 100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+/* Gerak dikurangi: putaran dimatikan, status dibaca dari teks saja. */
+@media (prefers-reduced-motion: reduce) {
+  .ku-loader { animation: none; rotate: 0deg; }
+  .ku-tarik-isi { transition: opacity var(--t-cepat) linear; }
+}
