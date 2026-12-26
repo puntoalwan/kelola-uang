@@ -1158,6 +1158,58 @@
   .footer-inner a { color: var(--ink); font-weight: 600; }
   .footer-inner a:hover { color: var(--muted); }
 
+  /* ---------- Panduan suara: tautan footer dan isi dialognya ---------- */
+  /* Baris tautan memakai flex dengan garis dasar rata: tautan <a> dan tombol
+     Panduan Suara duduk di garis yang sama walau kotak internalnya beda. */
+  .footer-inner p.footer-links {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 0.28rem; margin-block: 0 0.35rem;
+  }
+  .footer-pemisah { color: var(--muted); }
+  /* Tombol ini tampil persis seperti tautan di sebelahnya: tanpa kotak, tanpa
+     latar, ukuran huruf dan ketebalan yang sama. */
+  .footer-inner .tautan-footer {
+    display: inline;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .footer-inner .tautan-footer:hover { color: var(--muted); }
+  .footer-inner .tautan-footer:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .panduan-isi { display: grid; gap: 0.75rem; margin-block-start: 0.25rem; }
+  .panduan-asal { min-inline-size: 0; }
+  .panduan-asal h3 {
+    margin: 0 0 0.15rem; font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  .panduan-asal p { margin: 0; }
+  .panduan-contoh { font-weight: 600; line-height: 1.45; }
+  .panduan-dikenal { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+  .panduan-catatan {
+    margin: 0.35rem 0 0; padding-inline-start: 0.7rem;
+    border-inline-start: 2px solid var(--line-strong);
+    color: var(--muted); font-size: 0.88rem; line-height: 1.5;
+  }
+  @media (max-width: 479px) {
+    .panduan-contoh { font-size: 0.95rem; }
+  }
+
   /* ---------- Motion ---------- */
   /* Satu blok reduced-motion. Diletakkan di akhir agar menang atas semua
      aturan transisi dan animasi lain, termasuk yang ditambahkan nanti. */
@@ -1624,12 +1676,26 @@
     footer.site.footer-auth { padding-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
   }
   .footer-inner { border-block-start: 0; padding-block-start: 0; }
+  /* Tinggi 44px hanya pada area klik, tidak pada kotak teksnya, supaya tiga
+     tautan footer tetap duduk di satu garis walau tinggi hurufnya berbeda. */
+  .footer-inner a, .footer-inner .tautan-footer { position: relative; }
+  .footer-inner a::after, .footer-inner .tautan-footer::after {
+    content: ""; position: absolute; inset-inline: 0;
+    inset-block: calc((1.55em - 44px) / 2); /* 1.55em = line-height teks footer */
+  }
   .footer-inner p { font-size: 0.82rem; }
   .footer-inner a {
-    display: inline-flex; align-items: center; min-block-size: 44px;
+    display: inline; min-block-size: 0;
     text-underline-offset: 3px; text-decoration-color: var(--line-strong);
   }
   .footer-inner a:hover { text-decoration-color: var(--ink); }
+  /* Di layar 360px paragrafnya 328px sedangkan tiga tautan butuh 344.98px.
+     Huruf dikecilkan dan jarak pemisah dirapatkan supaya baris tetap utuh:
+     hasil ukur 323.3px dari 328px. */
+  @media (max-width: 479px) {
+    .footer-inner p.footer-links { gap: 0.25rem; }
+    .footer-inner a, .footer-inner .tautan-footer { font-size: 0.76rem; }
+  }
 
   /* ---- Motion: panel masuk halus saat tab diganti ---- */
   @keyframes lihat-masuk {

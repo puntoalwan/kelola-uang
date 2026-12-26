@@ -34,6 +34,8 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
   const [namaGalat, setNamaGalat] = useState('');
   const [namaSibuk, setNamaSibuk] = useState(false);
   const dialogNamaRef = useRef<HTMLDialogElement | null>(null);
+  const [panduanSuara, setPanduanSuara] = useState(false);
+  const dialogPanduanRef = useRef<HTMLDialogElement | null>(null);
   const [statusMuat, setStatusMuat] = useState<'memuat' | 'siap' | 'galat'>('memuat');
   const [galatMuat, setGalatMuat] = useState('');
   const [cobaMuat, setCobaMuat] = useState(0);
@@ -45,6 +47,15 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
     if (dialogNama && !d.open) d.showModal();
     else if (!dialogNama && d.open) d.close();
   }, [dialogNama]);
+
+  /* Panduan suara memakai <dialog> bawaan, jadi Esc dan kunci fokus sudah
+     ditangani browser. Klik di area gelap juga menutup lewat onClick di bawah. */
+  useEffect(function () {
+    const d = dialogPanduanRef.current;
+    if (!d) return;
+    if (panduanSuara && !d.open) d.showModal();
+    else if (!panduanSuara && d.open) d.close();
+  }, [panduanSuara]);
 
   // Tutup menu akun saat klik di luar atau tekan Escape.
   useEffect(function () {
@@ -663,7 +674,21 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
       <footer className="site">
         <div className="wrap footer-inner">
           <p>Catatan keuanganmu tersimpan di akunmu dan disinkronkan antar perangkat.</p>
-          <p><a href="/privasi">Kebijakan Privasi</a> · <a href="/syarat">Ketentuan Layanan</a></p>
+          <p className="footer-links">
+            <a href="/privasi">Kebijakan Privasi</a>
+            <span className="footer-pemisah" aria-hidden="true">·</span>
+            <a href="/syarat">Ketentuan Layanan</a>
+            <span className="footer-pemisah" aria-hidden="true">·</span>
+            <button
+              type="button"
+              id="btn-panduan-suara"
+              className="tautan-footer"
+              aria-haspopup="dialog"
+              onClick={() => setPanduanSuara(true)}
+            >
+              Panduan Suara
+            </button>
+          </p>
         </div>
       </footer>
 
@@ -1082,6 +1107,45 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
             </button>
           </div>
         </form>
+      </dialog>
+
+      <dialog
+        id="dialog-panduan-suara"
+        ref={dialogPanduanRef}
+        aria-labelledby="judul-panduan-suara"
+        onClose={() => setPanduanSuara(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setPanduanSuara(false);
+        }}
+      >
+        <h2 id="judul-panduan-suara">Panduan Suara</h2>
+        <p className="muted">Ucapkan satu kalimat di tombol Suara saat mencatat. Jumlah, kategori, dan akun akan terisi sendiri.</p>
+        <div className="panduan-isi">
+          <section className="panduan-asal">
+            <h3>Dompet digital</h3>
+            <p className="panduan-contoh">&ldquo;Beli kopi 25 ribu pakai DANA&rdquo;</p>
+            <p className="panduan-dikenal">DANA, GoPay, OVO, ShopeePay, LinkAja</p>
+          </section>
+          <section className="panduan-asal">
+            <h3>Bank</h3>
+            <p className="panduan-contoh">&ldquo;Gaji masuk 2 juta transfer BCA&rdquo;</p>
+            <p className="panduan-dikenal">BCA, BRI, BNI, Mandiri, BSI, Jago, SeaBank</p>
+          </section>
+          <section className="panduan-asal">
+            <h3>Tunai</h3>
+            <p className="panduan-contoh">&ldquo;Bayar parkir 5 ribu tunai&rdquo;</p>
+            <p className="panduan-dikenal">Tanpa nama dompet atau bank, akun terisi Tunai.</p>
+          </section>
+        </div>
+        <p className="panduan-catatan">
+          Kalau hanya menyebut QRIS tanpa nama dompet atau bank, misalnya &ldquo;bayar parkir 5 ribu qris&rdquo;,
+          kamu akan diminta memilih sumber dananya dulu sebelum menyimpan.
+        </p>
+        <div className="dialog-actions">
+          <button type="button" className="btn-stamp" onClick={() => setPanduanSuara(false)}>
+            Tutup
+          </button>
+        </div>
       </dialog>
 
       <div id="toast" className="toast" role="status" aria-live="polite"></div>

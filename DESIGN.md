@@ -682,14 +682,62 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   768, 1024, dan 1440 px di kedua tema: 0 px geser horizontal, semua kontrol di
   dalam dialog, 0 tumpang tindih. Kontras teks: 15,99:1 (tombol aktif), 6,75:1
   dan 6,91:1 (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
+- **Kalimat pemasukan yang menyebut transfer.** "Gaji masuk 2 juta transfer BCA"
+  sebelumnya terbaca sebagai transfer keluar "Transfer Bank ke Tunai". Sekarang
+  kata `transfer` hanya menandakan pemindahan dana kalau kalimatnya juga
+  menyebut `dari`, `ke`, `rekening`, atau `atm`. Kalau sumbernya jelas pemasukan
+  (gaji, bonus, jual, terima), hasilnya tetap Pemasukan dengan kategori Gaji dan
+  akun Bank. Diuji di node: jenis masuk, kategori Gaji, akun Bank, keterangan
+  "Gaji". Regresi "transfer 50 ribu ke gopay", "tarik tunai 500 ribu",
+  "top up gopay dari bca", "bayar listrik 200 ribu transfer", "beli kopi pakai
+  transfer", dan "lima juta dari bank" tidak berubah.
+- **Tautan Panduan Suara di footer.** Baris legal footer kini berbunyi
+  "Kebijakan Privasi · Ketentuan Layanan · Panduan Suara". Butir ketiga adalah
+  `<button>` karena membuka dialog, bukan berpindah halaman, tapi tampilannya
+  disamakan dengan dua tautan di sebelahnya: `font-weight` 600, warna `--ink`,
+  garis bawah `--line-strong`, latar transparan, `border: 0`, tanpa ikon.
+  Barisnya memakai flex dengan `align-items: baseline` dan pemisah `·` sebagai
+  elemen sendiri, karena `<button>` tidak bisa benar-benar `display: inline` dan
+  sebelumnya duduk 2 px lebih rendah dari tautan.
+- **Sasaran sentuh tetap 44 px.** Batang klik ditaruh di `::after` bertinggi
+  1,55em yang dipusatkan tiap tautan, jadi kotak teks tidak ikut meninggi dan
+  ketiga butir tetap satu garis. Terukur 43,3 sampai 43,8 px untuk tautan dan
+  tombol, sama persis satu sama lain.
+- **Satu baris di 360 px.** Tiga tautan butuh 344,98 px sedangkan paragrafnya
+  hanya 328 px, jadi baris selalu pecah dua. Di bawah 480 px huruf footer
+  diturunkan ke 0,76rem dan jarak pemisahnya ke 0,25rem: hasil ukur 323,3 px
+  dari 328 px, selisih dasar teks 0 px, 0 px geser horizontal.
+- **Dialog Panduan Suara.** Sheet pendek berisi tiga contoh ucapan: dompet
+  digital "Beli kopi 25 ribu pakai DANA" (DANA, GoPay, OVO, ShopeePay, LinkAja),
+  bank "Gaji masuk 2 juta transfer BCA" (BCA, BRI, BNI, Mandiri, BSI, Jago,
+  SeaBank), dan tunai "Bayar parkir 5 ribu tunai". Ditutup satu catatan bahwa
+  QRIS tanpa nama dompet atau bank, misalnya "bayar parkir 5 ribu qris", akan
+  meminta pengguna memilih sumber dana dulu. Pembungkusnya mengikuti pola
+  dialog nama: `showModal`/`close` di `useEffect`, `onClose`, klik latar lewat
+  pemeriksaan target, Escape bawaan browser, judul `aria-labelledby`, dan satu
+  tombol "Tutup" setinggi 48 px.
+- **Verifikasi footer dan panduan.** Diukur pada 360, 390, dan 1440 px di kedua
+  tema untuk empat tab (Ringkasan, Anggaran, Tujuan, Aset), 24 kombinasi:
+  semuanya satu baris, dasar teks rata, 0 px geser horizontal, `font-size`
+  12,16 px di ponsel dan 13,12 px di desktop, berat dan garis bawah sama antara
+  tautan dan tombol, latar transparan dan `border: 0 px`. Dialog: di 360 px
+  menjadi 360x718 yang menempel ke tepi bawah viewport, di 390 px 390x718, di
+  1440 px 512x543 di tengah layar, 0 px konten luber di semua ukuran dan tema.
+  Menutup lewat tombol berhasil di setiap ukuran, Escape menutup, klik luar
+  menutup, klik dalam dialog tidak menutup. `tsc --noEmit` dan eslint exit 0,
+  `next build` sukses.
 - Service worker naik ke `v29` setelah tombol suara, transkrip, balasan, dan
   isian tanggal masuk.
 - Service worker naik ke `v30` setelah pemetaan sumber dana QRIS, dompet, dan
   bank.
+- Service worker naik ke `v31` setelah tautan Panduan Suara dan koreksi
+  kalimat pemasukan yang menyebut transfer.
 - **Belum terverifikasi.** Mikrofon sungguhan, aksen dan suara bising, Safari
   dan iOS, serta pembaca layar belum diuji. Semua uji browser memakai pengenal
   suara tiruan, jadi akurasi pengenalan dan perilaku izin di perangkat asli
-  masih terbuka. Pemilik akan mengetesnya langsung dari ponsel.
+  masih terbuka. Pemilik akan mengetesnya langsung dari ponsel. Untuk Panduan
+  Suara, pembaca layar pada `<dialog>` bawaan dan perilaku tombol Tutup dengan
+  VoiceOver/TalkBack juga belum diuji.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 

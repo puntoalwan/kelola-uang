@@ -129,6 +129,14 @@ const POLA_MASUK = /\b(gaji|pemasukan|penghasilan|terima|menerima|dapat|dapet|bo
 const POLA_CARA_BAYAR = /\b(bayar|dibayar|bayarin|pakai|pake|dengan|lewat|via|menggunakan)\s+(transfer|qris|kris|qr|kyu\s?ris)\b/;
 const POLA_BELANJA = /\b(beli|membeli|bayar|dibayar|bayarin|jajan|pesan|pesen|makan|minum|belanja|pulsa|beli pulsa)\b/;
 
+/* Kata "transfer" yang hanya menyebut jalur uang masuk. Kalau kalimatnya juga
+   menyebut sumber pemasukan ("gaji masuk 2 juta transfer BCA"), itu bukan
+   perintah memindahkan dana, melainkan cara uangnya diterima. Bedanya dengan
+   "transfer masuk 500 ribu": di situ tidak ada sumber pemasukan, jadi tetap
+   dihitung sebagai transfer. */
+const POLA_TRANSFER_KATA = /\b(transfer|tf)\b/;
+const POLA_SUMBER_MASUK = /\b(gaji|gajian|bonus|thr|honor|honorarium|penghasilan|jual|jualan|laku|hadiah|angpao|angpau)\b/;
+
 /* Sumber dana yang sering diucapkan beserta ejaan hasil pengenalan suara di
    ponsel. "Qris" bisa keluar sebagai "kris", "kyu ris", atau "q r". Setiap
    sumber langsung menunjuk akun yang dipakai menyimpan; tidak ada yang jatuh
@@ -402,10 +410,15 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     return kini ?? (pola.test(bersih) ? nama : null);
   }, null);
   const adaTujuan = /\b(dari|ke|rekening|atm)\b/.test(bersih);
+  /* "gaji masuk 2 juta transfer BCA": cara bayarnya disebut sebagai jalur
+     uang masuk, jadi bukan perintah memindahkan dana. */
+  const transferSumberMasuk =
+    POLA_TRANSFER_KATA.test(bersih) && POLA_SUMBER_MASUK.test(bersih) && !adaTujuan;
   const transfer =
     POLA_TRANSFER.test(bersih) &&
     !(caraBayar && belanja) &&
-    !(belanja && kategoriKeluar !== null && !adaTujuan);
+    !(belanja && kategoriKeluar !== null && !adaTujuan) &&
+    !transferSumberMasuk;
   const menyebutArah = POLA_MASUK.test(bersih);
   if (transfer) hasil.jenis = 'transfer';
   else if (menyebutArah && !caraBayar) hasil.jenis = 'masuk';
@@ -413,7 +426,9 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
 
   /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan.
      Sumber dana yang jelas dari kalimat diutamakan supaya metode bayar tidak
-     tertimpa tebakan dari kata lain. */
+     tertimpa tebakan dari kata lain. Pada kalimat uang masuk ("gaji masuk 2
+     juta transfer BCA"), cara bayar hanya jalur penerimaan, jadi akunnya
+     mengikuti sumber yang disebut, bukan dirakit jadi transfer. */
   const sebutan = akunDalam(kata);
 
   if (transfer) {
