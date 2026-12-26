@@ -91,5 +91,9 @@ begin
 end;
 $$;
 
-revoke all on function public.naikkan_ekstrak(integer, integer) from anon;
+-- Postgres memberi EXECUTE kepada PUBLIC secara bawaan saat fungsi dibuat.
+-- Mencabut hanya dari anon tidak cukup: anon tetap mewarisi izin PUBLIC itu.
+-- Karena itu izin dicabut dari PUBLIC, anon, dan authenticated sekaligus, lalu
+-- hanya authenticated yang diberi lagi.
+revoke all on function public.naikkan_ekstrak(integer, integer) from public, anon, authenticated;
 grant execute on function public.naikkan_ekstrak(integer, integer) to authenticated;
