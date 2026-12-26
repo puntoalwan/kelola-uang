@@ -633,8 +633,8 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   qris" membalas 200 dengan `{ arah: "keluar", jumlah: 25000, kategori:
   "Makanan & Minuman", akun: "E-Wallet", keterangan: "Beli kopi", tanggal:
   "2026-12-25" }`. `tsc --noEmit` dan eslint exit 0, `next build` sukses.
-- Service worker naik ke `v29`.
-- **Verifikasi.** 18 kalimat uji parser menghasilkan jenis, nominal, kategori,
+- **Verifikasi awal (gelombang pertama, sebelum transkrip dan tanggal).**
+  18 kalimat uji parser menghasilkan jenis, nominal, kategori,
   keterangan, dan akun yang dimaksud, termasuk lima ejaan QRIS dan kalimat
   belanja yang menyebut transfer. Uji browser dengan pengenal suara tiruan:
   ringkasan muncul benar, Simpan menambah satu transaksi dan menutup dialog tanpa
@@ -650,6 +650,10 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   dan 6,91:1 (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
 - Service worker naik ke `v29` setelah tombol suara, transkrip, balasan, dan
   isian tanggal masuk.
+- **Belum terverifikasi.** Mikrofon sungguhan, aksen dan suara bising, Safari
+  dan iOS, serta pembaca layar belum diuji. Semua uji browser memakai pengenal
+  suara tiruan, jadi akurasi pengenalan dan perilaku izin di perangkat asli
+  masih terbuka. Pemilik akan mengetesnya langsung dari ponsel.
 
 ## Revisi: audit konsistensi sistem desain (Des 2026)
 
