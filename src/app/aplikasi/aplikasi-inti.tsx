@@ -1119,28 +1119,27 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         }}
       >
         <h2 id="judul-panduan-suara">Panduan Suara</h2>
-        <p className="muted">Ucapkan satu kalimat di tombol Suara saat mencatat. Jumlah, kategori, dan akun akan terisi sendiri.</p>
+        <p className="muted">
+          Ucapkan satu kalimat di tombol Suara, langsung sebut nama dompet digital atau bank yang dipakai
+          supaya akun terisi otomatis.
+        </p>
         <div className="panduan-isi">
           <section className="panduan-asal">
             <h3>Dompet digital</h3>
-            <p className="panduan-contoh">&ldquo;Beli kopi 25 ribu pakai DANA&rdquo;</p>
-            <p className="panduan-dikenal">DANA, GoPay, OVO, ShopeePay, LinkAja</p>
+            <p className="panduan-contoh">&ldquo;Kopi 15 ribu pakai DANA&rdquo;</p>
+            <p className="panduan-dikenal">DANA, OVO, GoPay, ShopeePay, LinkAja</p>
           </section>
           <section className="panduan-asal">
             <h3>Bank</h3>
             <p className="panduan-contoh">&ldquo;Gaji masuk 2 juta transfer BCA&rdquo;</p>
-            <p className="panduan-dikenal">BCA, BRI, BNI, Mandiri, BSI, Jago, SeaBank</p>
+            <p className="panduan-dikenal">BCA/BCA Mobile, BRI/BRImo, BNI, Mandiri/Livin&rsquo;, BSI, Jago, SeaBank</p>
           </section>
           <section className="panduan-asal">
             <h3>Tunai</h3>
             <p className="panduan-contoh">&ldquo;Bayar parkir 5 ribu tunai&rdquo;</p>
-            <p className="panduan-dikenal">Tanpa nama dompet atau bank, akun terisi Tunai.</p>
+            <p className="panduan-dikenal">Tanpa menyebut dompet digital atau bank, akun otomatis terisi Tunai.</p>
           </section>
         </div>
-        <p className="panduan-catatan">
-          Kalau hanya menyebut QRIS tanpa nama dompet atau bank, misalnya &ldquo;bayar parkir 5 ribu qris&rdquo;,
-          kamu akan diminta memilih sumber dananya dulu sebelum menyimpan.
-        </p>
         <div className="dialog-actions">
           <button type="button" className="btn-stamp" onClick={() => setPanduanSuara(false)}>
             Tutup

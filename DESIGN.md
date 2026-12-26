@@ -707,12 +707,16 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   hanya 328 px, jadi baris selalu pecah dua. Di bawah 480 px huruf footer
   diturunkan ke 0,76rem dan jarak pemisahnya ke 0,25rem: hasil ukur 323,3 px
   dari 328 px, selisih dasar teks 0 px, 0 px geser horizontal.
-- **Dialog Panduan Suara.** Sheet pendek berisi tiga contoh ucapan: dompet
-  digital "Beli kopi 25 ribu pakai DANA" (DANA, GoPay, OVO, ShopeePay, LinkAja),
-  bank "Gaji masuk 2 juta transfer BCA" (BCA, BRI, BNI, Mandiri, BSI, Jago,
-  SeaBank), dan tunai "Bayar parkir 5 ribu tunai". Ditutup satu catatan bahwa
-  QRIS tanpa nama dompet atau bank, misalnya "bayar parkir 5 ribu qris", akan
-  meminta pengguna memilih sumber dana dulu. Pembungkusnya mengikuti pola
+- **Dialog Panduan Suara.** Sheet pendek yang langsung mengarahkan pengguna
+  menyebut nama sumber dana. Subjudul: "Ucapkan satu kalimat di tombol Suara,
+  langsung sebut nama dompet digital atau bank yang dipakai supaya akun terisi
+  otomatis." Tiga contoh ucapan: dompet digital "Kopi 15 ribu pakai DANA" (DANA,
+  OVO, GoPay, ShopeePay, LinkAja), bank "Gaji masuk 2 juta transfer BCA"
+  (BCA/BCA Mobile, BRI/BRImo, BNI, Mandiri/Livin', BSI, Jago, SeaBank), dan tunai
+  "Bayar parkir 5 ribu tunai" dengan catatan bahwa tanpa nama dompet digital
+  atau bank, akun otomatis terisi Tunai. Paragraf panjang soal QRIS dihapus
+  supaya panduan ringkas; alur QRIS tanpa sumber dana tetap berjalan di parser
+  dan tetap minta pengguna memilih sumber dana. Pembungkusnya mengikuti pola
   dialog nama: `showModal`/`close` di `useEffect`, `onClose`, klik latar lewat
   pemeriksaan target, Escape bawaan browser, judul `aria-labelledby`, dan satu
   tombol "Tutup" setinggi 48 px.
@@ -720,18 +724,29 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   tema untuk empat tab (Ringkasan, Anggaran, Tujuan, Aset), 24 kombinasi:
   semuanya satu baris, dasar teks rata, 0 px geser horizontal, `font-size`
   12,16 px di ponsel dan 13,12 px di desktop, berat dan garis bawah sama antara
-  tautan dan tombol, latar transparan dan `border: 0 px`. Dialog: di 360 px
-  menjadi 360x718 yang menempel ke tepi bawah viewport, di 390 px 390x718, di
-  1440 px 512x543 di tengah layar, 0 px konten luber di semua ukuran dan tema.
-  Menutup lewat tombol berhasil di setiap ukuran, Escape menutup, klik luar
-  menutup, klik dalam dialog tidak menutup. `tsc --noEmit` dan eslint exit 0,
-  `next build` sukses.
+  tautan dan tombol, latar transparan dan `border: 0 px`. Dialog versi ringkas:
+  di 360 px 360x718 yang menempel ke tepi bawah viewport, di 390 px 390x718, di
+  1440 px 512x469 di tengah layar, 0 px konten luber, tombol Tutup 48 px, kata
+  QRIS tidak lagi muncul di teks, dan menutup lewat tombol berhasil di semua
+  ukuran dan tema. Escape menutup, klik luar menutup, klik dalam dialog tidak
+  menutup. `tsc --noEmit` dan eslint exit 0, `next build` sukses.
+- **Nama aplikasi bank.** Merek aplikasi bank ikut dikenali sebagai akun Bank:
+  `brimo` dan `bri mobile`, `bca mobile`, `mybca`, `livin`, `livin mandiri`,
+  `mandiri mobile`, `bni mobile`, `bsi mobile`, dan `jago mobile`. Uji parser:
+  "kopi 15 ribu pakai brimo" menjadi Kopi / Bank / BRI, "bayar listrik 200 ribu
+  bca mobile" menjadi Listrik / Bank / BCA, "beli pulsa 50 ribu mybca" menjadi
+  Beli pulsa / Bank / BCA, dan "makan siang 30 ribu livin" menjadi Makan siang /
+  Bank / Mandiri. Regresi "transfer 50 ribu ke gopay", "tarik tunai 500 ribu",
+  "top up gopay dari bca", "beli kopi pakai transfer", "bayar listrik 200 ribu
+  transfer", dan "lima juta dari bank" tidak berubah.
 - Service worker naik ke `v29` setelah tombol suara, transkrip, balasan, dan
   isian tanggal masuk.
 - Service worker naik ke `v30` setelah pemetaan sumber dana QRIS, dompet, dan
   bank.
 - Service worker naik ke `v31` setelah tautan Panduan Suara dan koreksi
   kalimat pemasukan yang menyebut transfer.
+- Service worker naik ke `v32` setelah panduan suara diringkas dan nama
+  aplikasi bank dikenali.
 - **Belum terverifikasi.** Mikrofon sungguhan, aksen dan suara bising, Safari
   dan iOS, serta pembaca layar belum diuji. Semua uji browser memakai pengenal
   suara tiruan, jadi akurasi pengenalan dan perilaku izin di perangkat asli

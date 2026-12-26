@@ -163,12 +163,14 @@ const SUMBER_DOMPET: SumberDana[] = [
   { label: 'dompet digital', akun: 'E-Wallet', pola: /\b(e-?\s?wallet|ewalet|ewelet|iwallet|dompet digital|dompet online)\b/ },
 ];
 
+/* Merek aplikasi bank ikut dikenali karena orang menyebut aplikasinya, bukan
+   nama banknya: "bayar pakai brimo" atau "transfer lewat livin". */
 const SUMBER_BANK: SumberDana[] = [
-  { label: 'BCA', akun: 'Bank', pola: /\b(bca|bank\s?bca)\b/ },
-  { label: 'Mandiri', akun: 'Bank', pola: /\b(mandiri|bank\s?mandiri|livin)\b/ },
-  { label: 'BRI', akun: 'Bank', pola: /\b(bri|bank\s?bri)\b/ },
-  { label: 'BNI', akun: 'Bank', pola: /\b(bni|bank\s?bni)\b/ },
-  { label: 'BSI', akun: 'Bank', pola: /\b(bsi|bank\s?bsi)\b/ },
+  { label: 'BCA', akun: 'Bank', pola: /\b(bca|bank\s?bca|bca\s?mobile|my\s?bca|mybca|bca\s?digital)\b/ },
+  { label: 'Mandiri', akun: 'Bank', pola: /\b(mandiri|bank\s?mandiri|livin|livin\s?mandiri|mandiri\s?online)\b/ },
+  { label: 'BRI', akun: 'Bank', pola: /\b(bri|bank\s?bri|brimo|bri\s?mobile)\b/ },
+  { label: 'BNI', akun: 'Bank', pola: /\b(bni|bank\s?bni|bni\s?mobile)\b/ },
+  { label: 'BSI', akun: 'Bank', pola: /\b(bsi|bank\s?bsi|bsi\s?mobile)\b/ },
   { label: 'BJB', akun: 'Bank', pola: /\b(bjb|bank\s?bjb)\b/ },
   { label: 'Jago', akun: 'Bank', pola: /\b(jago|bank\s?jago)\b/ },
   { label: 'SeaBank', akun: 'Bank', pola: /\b(seabank|sea\s?bank)\b/ },
@@ -223,7 +225,7 @@ const POLA_KATEGORI_MASUK: Array<[string, RegExp]> = [
    sini: QRIS hanya cara bayar, bukan sumber dana. */
 const POLA_AKUN: Array<[NamaAkun, RegExp]> = [
   ['Tunai', /^(tunai|cash|dompet|dompetfisik|uangfisik|duitfisik|uangcash)$/],
-  ['Bank', /^(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|jago|seabank|debit|kartudebit|kartukredit|tabungan|mbanking|mobilebanking|internetbanking|ibanking|transfer|tf)$/],
+  ['Bank', /^(bank|rekening|atm|bca|bcamobile|mybca|bri|brimo|brimobile|bni|bnimobile|mandiri|mandirimobile|livin|livinmandiri|bjb|bsi|bsimobile|jago|jagomobile|seabank|debit|kartudebit|kartukredit|tabungan|mbanking|mobilebanking|internetbanking|ibanking|transfer|tf)$/],
   ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|linkaja|dompetdigital|dompetonline)$/],
 ];
 

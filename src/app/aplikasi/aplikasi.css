@@ -1201,11 +1201,6 @@
   .panduan-asal p { margin: 0; }
   .panduan-contoh { font-weight: 600; line-height: 1.45; }
   .panduan-dikenal { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
-  .panduan-catatan {
-    margin: 0.35rem 0 0; padding-inline-start: 0.7rem;
-    border-inline-start: 2px solid var(--line-strong);
-    color: var(--muted); font-size: 0.88rem; line-height: 1.5;
-  }
   @media (max-width: 479px) {
     .panduan-contoh { font-size: 0.95rem; }
   }
