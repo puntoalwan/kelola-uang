@@ -17,3 +17,64 @@
   align-self: center;
   color: currentColor;
 }
+
+/* =========================================================================
+   Dialog Panduan Instal.
+
+   Bentuk dasar (lebar, padding, sheet di ponsel, backdrop) diwarisi dari
+   aturan `dialog` di aplikasi.css supaya terasa satu keluarga dengan dialog
+   Panduan Suara. Berkas ini hanya menambah isi: dua daftar langkah dan satu
+   catatan. Semua kotak memakai min-inline-size: 0 dan pembungkusan kata
+   agar tidak ada isi yang melewati tepi dialog di 360 px.
+   ========================================================================= */
+#dialog-panduan-instal > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+#dialog-panduan-instal .panduan-isi {
+  display: grid;
+  gap: 0.9rem;
+  margin-block-start: 0.6rem;
+}
+
+#dialog-panduan-instal .panduan-asal h3 {
+  margin: 0 0 0.3rem;
+}
+
+/* Daftar bernomor: penanda sejajar garis teks pertama, bukan menggantung. */
+#dialog-panduan-instal .panduan-langkah {
+  margin: 0;
+  padding-inline-start: 1.35rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#dialog-panduan-instal .panduan-langkah li {
+  padding-inline-start: 0.1rem;
+}
+
+#dialog-panduan-instal .panduan-langkah li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Catatan keamanan: blok lembut, bukan kotak peringatan merah, karena isinya
+   menenangkan, bukan galat. */
+#dialog-panduan-instal .panduan-catatan {
+  margin: 0.95rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-btn);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#dialog-panduan-instal .dialog-actions {
+  margin-block-start: 0.9rem;
+}

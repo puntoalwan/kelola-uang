@@ -971,3 +971,34 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
   diizinkan. CSRF tidak berlaku karena autentikasi memakai bearer token, bukan
   cookie, jadi jangan menambah auth berbasis cookie tanpa meninjau ulang.
 
+## Revisi: dialog Panduan Instal dan versi sw.js 35 (Des 2026)
+
+- **Perilaku tombol.** `beforeinstallprompt` tersedia: klik memicu dialog
+  instalasi bawaan Chrome, Panduan Instal tidak dibuka. Tidak tersedia: klik
+  membuka dialog Panduan Instal, bukan toast singkat. Toast hanya dipakai bila
+  `prompt()` melempar galat; tombol tetap ada setelah pilihan dibatalkan.
+- **Bentuk dialog.** Satu `<dialog>` dengan judul, subjudul, dua daftar
+  bernomor (Android Chrome dan iPhone/iPad Safari), catatan keamanan, dan
+  tombol Tutup. Semua bentuk dasar (lebar, padding, sheet di ponsel, backdrop,
+  animasi) diwarisi dari aturan `dialog` di `aplikasi.css`, jadi tidak ada
+  dialog kedua yang gayanya menyimpang. `aria-haspopup="dialog"` hanya dipasang
+  saat tombol benar-benar membuka dialog; kalau prompt tersedia, tombol tidak
+  menjanjikan dialog.
+- **Catatan keamanan** memakai `--accent-soft`, bukan warna peringatan, karena
+  isinya menenangkan.
+- **Hasil ukur.** 360x780, 390x844, dan 1440x900 px, tema terang dan gelap:
+  dialog terbuka, 0 px gulir horizontal, 0 elemen melewati tepi dialog, 0 teks
+  terpotong, tombol Tutup 48 px di semua lebar, isi dialog tidak perlu digulir
+  (716 px dari 780 px di 360, 531 px di desktop). Kontras 18,23:1 (terang) dan
+  12,96:1 (gelap) untuk catatan; subjudul 6,75:1 dan 6,91:1. Esc dan tombol
+  Tutup sama-sama menutup dialog. 0 pelanggaran CSP.
+- **Uji perilaku.** `beforeinstallprompt` sintetis: `preventDefault()` dipanggil,
+  `prompt()` terpanggil tepat satu kali, Panduan Instal tetap tertutup.
+- **Batas uji.** Klik di harness harus menunggu hidrasi selesai; klik sebelum
+  hidrasi tidak membuka apa pun, sama seperti tombol React lain di halaman ini.
+  Dialog belum dicoba pada dialog pemasangan Chrome Android dan Safari iOS
+  sungguhan.
+- Service worker naik ke `v35`. Pesan beranda yang menyebut pasang opsional
+  lewat menu browser tetap berlaku; panduan itu kini juga ada di dalam aplikasi.
+
+
