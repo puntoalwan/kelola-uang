@@ -1055,13 +1055,27 @@ interface PaketBackup {
   tujuan?: unknown; aset?: unknown; utang?: unknown;
 }
 
+const BATAS_BERKAS = 2 * 1024 * 1024;
+const BATAS_BARIS_IMPOR = 20000;
+
 /* Impor JSON: validasi ketat, ganti seluruh data, lalu simpan ulang. */
 function imporJSON(file: File): void {
+  /* Batas ukuran dan jumlah baris: berkas sebesar ini sudah jauh melebihi
+     isi buku keuangan wajar, dan membaca berkas raksasa hanya membekukan
+     tab lalu berisiko kehilangan data yang belum tersinkron. */
+  if (file.size > BATAS_BERKAS) {
+    toast('Berkas terlalu besar. Maksimal 2 MB.');
+    return;
+  }
   const baca = new FileReader();
   baca.onload = function () {
     try {
       const p = JSON.parse(String(baca.result)) as PaketBackup;
       if (!p || p.app !== 'kelola-uang' || !Array.isArray(p.transaksi)) throw new Error('format');
+      if ((p.transaksi as unknown[]).length > BATAS_BARIS_IMPOR) {
+        toast('Terlalu banyak catatan: maksimal ' + BATAS_BARIS_IMPOR + ' baris.');
+        return;
+      }
 
       const bersih: Transaksi[] = [];
       (p.transaksi as unknown[]).forEach(function (r) {

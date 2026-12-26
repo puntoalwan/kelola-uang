@@ -4,12 +4,22 @@
    sebagai JSON, hasilnya keluar dengan bentuk tetap
    { arah, jumlah, kategori, akun, keterangan, tanggal, balasan }.
 
-   Endpoint ini tidak menyimpan apa pun dan tidak memanggil layanan luar. */
+   Endpoint ini tidak menyimpan apa pun dan tidak memanggil layanan luar.
+
+   Karena terbuka di internet tanpa akun, ada tiga pagar sebelum parser
+   dijalankan: batas ukuran isi, pemeriksaan asal permintaan, dan kuota
+   per alamat IP. Pagar ini menjaga biaya dan antrean fungsi, bukan data
+   pengguna, sebab tidak ada data yang ditulis. */
 
 import { parseTransaksi, balasHasil, tanggalSah } from '@/app/aplikasi/logic/suara';
 import { KATEGORI_KELUAR, KATEGORI_MASUK } from '@/app/aplikasi/logic/tipe';
 
 const BATAS_TEKS = 300;
+/* Isi wajar hanya { teks, arah, tanggal }; sekitar 400 byte. Dua kilobyte
+   memberi ruang untuk huruf beraksen tanpa membuka pintu kiriman besar. */
+const BATAS_ISI = 2048;
+const JENDELA_MS = 60_000;
+const KUOTA_PER_JENDELA = 30;
 
 type Arah = 'masuk' | 'keluar' | 'transfer';
 
@@ -36,11 +46,117 @@ function kategoriSah(nilai: string | undefined, arah: Arah): string {
   return nilai || 'Lainnya';
 }
 
+/* ---------- Kuota per alamat IP ---------- */
+
+interface Catatan {
+  mulai: number;
+  jumlah: number;
+}
+
+const pemakaian = new Map<string, Catatan>();
+
+function alamatPemanggil(permintaan: Request): string {
+  const maju = permintaan.headers.get('x-forwarded-for');
+  if (maju) {
+    const pertama = maju.split(',')[0].trim();
+    if (pertama) return pertama;
+  }
+  return permintaan.headers.get('x-real-ip')?.trim() || 'tanpa-ip';
+}
+
+/* Benar kalau kuota masih ada. Map dibersihkan saat membesar supaya tidak
+   tumbuh tanpa batas di proses yang hidup lama. */
+function bolehJalan(alamat: string): boolean {
+  const kini = Date.now();
+  if (pemakaian.size > 5000) {
+    pemakaian.forEach(function (catatan, kunci) {
+      if (kini - catatan.mulai > JENDELA_MS) pemakaian.delete(kunci);
+    });
+  }
+  const catatan = pemakaian.get(alamat);
+  if (!catatan || kini - catatan.mulai > JENDELA_MS) {
+    pemakaian.set(alamat, { mulai: kini, jumlah: 1 });
+    return true;
+  }
+  if (catatan.jumlah >= KUOTA_PER_JENDELA) return false;
+  catatan.jumlah += 1;
+  return true;
+}
+
+/* ---------- Pemeriksaan asal ---------- */
+
+/* Hanya halaman aplikasi sendiri yang boleh memakai endpoint ini. Permintaan
+   tanpa Origin dan tanpa Referer yang cocok (skrip, curl) ditolak. */
+function asalSah(permintaan: Request): boolean {
+  const host = permintaan.headers.get('host');
+  if (!host) return false;
+
+  const asal = permintaan.headers.get('origin');
+  if (asal) {
+    try {
+      const u = new URL(asal);
+      return u.host === host && (u.protocol === 'https:' || u.protocol === 'http:');
+    } catch {
+      return false;
+    }
+  }
+
+  const rujuk = permintaan.headers.get('referer');
+  if (rujuk) {
+    try {
+      return new URL(rujuk).host === host;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 export async function POST(permintaan: Request): Promise<Response> {
+  if (!asalSah(permintaan)) {
+    return Response.json(
+      { galat: 'Permintaan hanya diterima dari aplikasi Kelola Uang.' },
+      { status: 403, headers: { 'cache-control': 'no-store' } }
+    );
+  }
+
+  if (!bolehJalan(alamatPemanggil(permintaan))) {
+    return Response.json(
+      { galat: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.' },
+      { status: 429, headers: { 'cache-control': 'no-store', 'retry-after': '60' } }
+    );
+  }
+
+  const panjang = Number(permintaan.headers.get('content-length') || 0);
+  if (panjang > BATAS_ISI) {
+    return Response.json(
+      { galat: 'Isi permintaan terlalu besar.' },
+      { status: 413, headers: { 'cache-control': 'no-store' } }
+    );
+  }
+
+  let teksMentah: string;
+  try {
+    teksMentah = await permintaan.text();
+  } catch {
+    return Response.json({ galat: 'Isi permintaan tidak terbaca.' }, { status: 400 });
+  }
+
+  if (teksMentah.length > BATAS_ISI) {
+    return Response.json(
+      { galat: 'Isi permintaan terlalu besar.' },
+      { status: 413, headers: { 'cache-control': 'no-store' } }
+    );
+  }
+
   let isi: { teks?: unknown; tanggal?: unknown; arah?: unknown };
   try {
-    isi = await permintaan.json();
+    isi = JSON.parse(teksMentah);
   } catch {
+    return Response.json({ galat: 'Isi permintaan harus JSON.' }, { status: 400 });
+  }
+  if (!isi || typeof isi !== 'object') {
     return Response.json({ galat: 'Isi permintaan harus JSON.' }, { status: 400 });
   }
 

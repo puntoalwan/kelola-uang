@@ -930,3 +930,44 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
 - **Belum terverifikasi.** Tombol belum diuji pada dialog pemasangan Chrome
   Android dan Safari iOS sungguhan; skip 44 px dan posisi baris footer hanya
   diukur di peramban desktop.
+
+## Revisi: header keamanan, pagar API, dan batas impor (Des 2026)
+
+- **Header di `next.config.ts`.** Empat header baru untuk semua rute:
+  `Content-Security-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
+  dan `Strict-Transport-Security`. `X-Content-Type-Options`, `Referrer-Policy`,
+  dan `X-Frame-Options` tetap seperti sebelumnya.
+- **CSP.** `default-src 'self'`; `connect-src 'self' https://*.supabase.co
+  wss://*.supabase.co`; `script-src` dan `style-src` memakai `'unsafe-inline'`
+  karena halaman dirender statis dengan bootstrap Next dan skrip tema inline;
+  `frame-ancestors 'none'`; `object-src 'none'`; `base-uri` dan `form-action`
+  `'self'`; `upgrade-insecure-requests`. Nonce ditunda supaya render statis dan
+  cache CDN tidak hilang. Akibat yang harus disebut jujur: CSP ini memblokir
+  skrip eksternal, iframe, plugin, dan kiriman ke domain asing, tetapi belum
+  memblokir injeksi inline.
+- **Permissions-Policy.** `microphone=(self)` dipertahankan untuk fitur suara;
+  kamera, lokasi, pembayaran, USB, serial, Bluetooth, MIDI, sensor gerak,
+  magnetometer, rekam layar, dan browsing-topics ditutup.
+- **HSTS.** Sekarang dideklarasikan di repo, bukan hanya dari Vercel.
+- **Pagar `/api/ekstrak`.** Tiga lapis sebelum parser dijalankan: asal
+  permintaan harus host yang sama (tanpa Origin/Referer yang cocok ditolak 403),
+  isi maksimal 2048 byte (413), dan kuota 30 permintaan per IP per 60 detik
+  (429 dengan `retry-after: 60`). Isi dibaca sebagai teks lalu diurai JSON agar
+  `content-length` palsu tidak bisa melewati batas.
+- **Batas impor JSON.** Berkas di atas 2 MB ditolak, dan paket dengan lebih dari
+  20000 baris transaksi ditolak. Batas 20000 dipilih karena paket 20001 baris
+  wajar berukuran sekitar 1,9 MB, jadi batas baris tetap punya peran nyata
+  sebelum batas ukuran tercapai.
+- **Hasil uji lokal.** Regresi CSP di beranda, `/aplikasi` tanpa sesi, sesi
+  masuk, catat transaksi, dan fitur suara: 0 pelanggaran CSP, 0 galat konsol,
+  mikrofon `granted`, transaksi tersimpan. Pagar API: tanpa asal 403, asal asing
+  403, asal sendiri 200, isi 60 KB dan 3 KB 413, JSON rusak 400, teks kosong
+  400, 30 permintaan pertama 200 lalu 429, IP lain tetap 200. Impor: berkas
+  normal memulihkan 2 catatan, berkas 3 MB ditolak dengan pesan ukuran, berkas
+  20001 baris ditolak dengan pesan jumlah baris.
+- **Belum terverifikasi.** Pergantian token Supabase, Realtime, dan unggah
+  berkas lewat Supabase Storage tidak diuji di bawah CSP ini; aplikasi tidak
+  memakai Storage, dan token diperbarui lewat REST ke domain Supabase yang sudah
+  diizinkan. CSRF tidak berlaku karena autentikasi memakai bearer token, bukan
+  cookie, jadi jangan menambah auth berbasis cookie tanpa meninjau ulang.
+
