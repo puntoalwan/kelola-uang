@@ -1,0 +1,19 @@
+/* Hallmark -- checked: 2026-12-26 -- genre: editorial -- theme: Bersih --
+   states: 8 -- contrast: pass -- v2.0.0 */
+
+/* Tautan Pasang Aplikasi di baris footer aplikasi. Bentuk dan ukurannya sama
+   dengan tautan footer lain; ikon kecil hanya penanda, warna mengikuti --ink
+   sehingga ikut terang di tema gelap dan gelap di tema terang. */
+.instal-pwa {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+}
+
+.instal-pwa svg {
+  inline-size: 0.92em;
+  block-size: 0.92em;
+  flex: none;
+  align-self: center;
+  color: currentColor;
+}

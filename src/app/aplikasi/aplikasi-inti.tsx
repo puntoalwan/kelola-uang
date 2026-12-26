@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import ThemeToggle from '@/components/theme-toggle';
+import InstalPwa from '@/components/instal-pwa';
 import { ambilSupabase } from '@/lib/supabase';
 import { samarkanEmail } from '@/lib/samarkan';
 import { init } from './logic/aplikasi';
@@ -690,6 +691,8 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
             >
               Panduan Suara
             </button>
+            <span className="footer-pemisah" aria-hidden="true">·</span>
+            <InstalPwa />
           </p>
         </div>
       </footer>

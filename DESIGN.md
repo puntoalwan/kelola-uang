@@ -883,3 +883,50 @@ memperbarui data akun tanpa memuat ulang halaman.
   dengan `viewport-fit=cover`, serta getaran atau suara bawaan sistem saat
   menyegarkan belum diuji di perangkat asli. Pemilik akan mengetesnya langsung
   dari ponsel.
+
+## Revisi: tombol Pasang Aplikasi di footer (Des 2026)
+
+Baris tautan footer aplikasi kini memuat "Pasang Aplikasi" sehingga pengguna
+tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
+
+- **Berkas.** `src/components/instal-pwa.tsx` dan `instal-pwa.css`. Komponen
+  dipasang di baris tautan footer `aplikasi-inti.tsx`, sejajar dengan Kebijakan
+  Privasi, Ketentuan Layanan, dan Panduan Suara, jadi berlaku sama di semua tab.
+- **Perilaku.** `beforeinstallprompt` ditahan dengan `preventDefault()` lalu
+  disimpan; klik tombol memanggil `prompt()` tepat sekali. Setelah pengguna
+  menerima, tombol disembunyikan menunggu `appinstalled`; setelah menolak, tombol
+  kembali dan klik berikutnya memakai petunjuk manual.
+- **Tanpa prompt.** Bila peramban tidak mengirim `beforeinstallprompt`, tombol
+  tetap tampil dan klik memunculkan toast: Safari iOS/iPadOS mendapat "Ketuk
+  ikon Bagikan lalu pilih 'Tambah ke Layar Utama'.", peramban lain mendapat
+  "Buka menu peramban, lalu pilih 'Pasang aplikasi'." Deteksi iPadOS memakai
+  `MacIntel` dengan `maxTouchPoints > 1`.
+- **Mode standalone.** Tombol tidak dipasang bila
+  `matchMedia('(display-mode: standalone)').matches` atau
+  `navigator.standalone === true` bernilai benar. Perubahan mode tampilan juga
+  didengarkan lewat `matchMedia().addEventListener('change')`.
+- **Keadaan tanpa setState di effect.** Peristiwa disimpan di modul di luar React
+  dan dibaca lewat `useSyncExternalStore`, sehingga listener sudah terpasang saat
+  modul dimuat dan aturan `react-hooks/set-state-in-effect` tetap lolos.
+- **Tampilan.** Tombol memakai kelas `tautan-footer`, jadi bentuk, ketebalan,
+  ukuran huruf, dan garis bawahnya sama dengan tautan sebelahnya. Ikon unduh
+  0,92em memakai `currentColor`, ikut `--ink`: hitam pekat di tema terang dan
+  putih gading di tema gelap. Area klik 44 px tetap dari aturan `::after` yang
+  sudah ada (terukur -12,58 px di ponsel dan -11,83 px di desktop).
+- **Hasil ukur.** Lima tab di 360x640, 390x844, 414x896, dan 1440x900 px, dua
+  tema, total 40 kombinasi: 0 px geser horizontal, 0 elemen melewati tepi layar,
+  tombol 104x19 px di ponsel dan 113x20 px di desktop, dan semua butir baris
+  footer berbagi garis dasar yang sama. Di 360 px keempat tautan memakai dua
+  baris (46 px) tanpa memotong teks.
+- **Uji perilaku.** Harness menembakkan peristiwa sintetis: tanpa
+  `beforeinstallprompt` klik menampilkan petunjuk umum; dengan user agent iPhone
+  klik menampilkan petunjuk Bagikan; `beforeinstallprompt` sintetis memanggil
+  `preventDefault()` dan `prompt()` satu kali lalu tombol hilang; `appinstalled`
+  menyembunyikan tombol; mode standalone tidak memasang tombol sama sekali.
+- **Manifest.** `/manifest.webmanifest` 200 dengan `application/manifest+json`;
+  `name` dan `short_name` terisi, `start_url` `/aplikasi`, `display` `standalone`,
+  ikon 192x192 dan 512x512 (termasuk maskable) tetap ada.
+- Service worker naik ke `v34`.
+- **Belum terverifikasi.** Tombol belum diuji pada dialog pemasangan Chrome
+  Android dan Safari iOS sungguhan; skip 44 px dan posisi baris footer hanya
+  diukur di peramban desktop.
