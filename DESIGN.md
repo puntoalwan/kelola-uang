@@ -1001,4 +1001,51 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
 - Service worker naik ke `v35`. Pesan beranda yang menyebut pasang opsional
   lewat menu browser tetap berlaku; panduan itu kini juga ada di dalam aplikasi.
 
+## Revisi: sesi wajib di /api/ekstrak, RLS kuota, logout bersih, dan CSP nonce (Des 2026)
+
+- **/api/ekstrak wajib sesi.** `src/lib/verifikasi-sesi.ts` membaca
+  `Authorization: Bearer`, lalu memanggil `auth.getUser(token)` dengan klien
+  Supabase tanpa sesi tersimpan. Tanpa token atau token tidak sah, jawabannya
+  `401`. Klien di `logic/aplikasi.ts` mengambil token lewat `auth.getSession()`
+  dan melewati panggilan bila belum masuk, sehingga parser di perangkat tetap
+  menjadi hasil di layar.
+- **Kuota persisten.** `public.ekstrak_kuota` menyimpan satu baris per pengguna
+  per jendela 60 detik; hanya fungsi `naikkan_ekstrak` yang boleh menyentuhnya.
+  Batas per pengguna 60 per menit, batas kasar per IP 60 per menit sebagai
+  penahan sebelum verifikasi. Bila fungsi belum dipasang di database (kode
+  `PGRST202`), permintaan diizinkan dengan kuota IP saja; galat database lain
+  tetap ditolak `503`.
+- **Logout bersih.** `bersihkanSesi()` menghentikan antrean kirim, menghapus
+  seluruh kunci data aplikasi, dan mengosongkan `sessionStorage`. Singleton
+  `data` dikosongkan lewat `kosongkanData()`, nama panggilan di state di-reset.
+  Snapshot terakhir dikirim sebelum `signOut`, bukan sesudahnya, supaya RLS
+  masih menerima `upsert` dan perubahan terakhir tidak hilang.
+- **CSP nonce.** Skrip tema pindah ke `public/tema.js`, dimuat lewat
+  `beforeInteractive`, jadi tidak ada lagi skrip inline di layout.
+  `src/proxy.ts` menerbitkan nonce untuk `/aplikasi` saja dengan
+  `script-src 'self' 'nonce-…' 'strict-dynamic'`. `style-src` tetap memuat
+  `'unsafe-inline'` karena React menulis atribut `style`.
+- **Kenapa bukan Report-Only.** Next hanya menyisipkan nonce saat header
+  `Content-Security-Policy` ditegakkan. Bila kebijakan ketat dikirim sebagai
+  `-Report-Only`, tidak satu pun tag skrip diberi nonce dan laporannya berisi
+  pelanggaran palsu. Uji coba dilakukan di pratinjau lokal dengan penegakan
+  penuh; hasilnya nol pelanggaran, jadi kebijakan ditegakkan langsung.
+- **Shell statis vs nonce.** Pada percobaan pertama, `/aplikasi` tetap punya
+  shell statis sehingga 7 dari 18 tag skrip tidak menerima nonce. Segmen ini
+  kini memakai `instant = false` dan membaca `headers()` di tingkat halaman,
+  sehingga render sepenuhnya saat permintaan dan semua tag skrip ber-nonce.
+  Halaman `/`, `/privasi`, dan `/syarat` tetap statis dan tetap di-cache.
+- **Hasil ukur lokal** (`next start`, harness `puppeteer-core`): 18 dari 18 tag
+  skrip ber-nonce di `/aplikasi`, 0 pelanggaran CSP di beranda maupun aplikasi,
+  0 galat konsol. Tema tersimpan terbaca sebelum lukis (`dark`) di beranda.
+  Font `next/font` termuat (`Inter`). Transaksi tersimpan, mikrofon `granted`,
+  logout menyisakan 0 kunci aplikasi dan 0 kunci sesi, `sessionStorage` kosong,
+  preferensi tema tetap. API: tanpa token `401`, token palsu `401`.
+- **Batas uji.** RPC kuota di database produksi belum dipasang saat revisi ini;
+  `supabase/schema.sql` harus dijalankan di SQL Editor agar kuota per pengguna
+  benar-benar aktif. `/aplikasi` kini dirender per permintaan, jadi tidak lagi
+  di-cache CDN; halaman pemasaran tidak terpengaruh. Service worker naik ke
+  `v36`.
+
+
 

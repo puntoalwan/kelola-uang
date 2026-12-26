@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import PwaRegister from "@/components/pwa-register";
 // tokens.css sengaja dimuat sebelum globals.css agar variabel palet sudah ada
 // saat aturan komponen dibaca.
@@ -19,13 +20,10 @@ const inter = Inter({
 
 const SITE_URL = "https://kelola-uang-eta.vercel.app";
 
-// Pasang tema pilihan pengguna sebelum halaman dilukis agar tidak berkedip.
-// Tanpa pilihan tersimpan, CSS light-dark() mengikuti prefers-color-scheme.
-// Sekaligus tandai bila browser menyimpan sesi akun: halaman /aplikasi
-// dirender statis dengan form auth, lalu CSS menyembunyikannya sampai
-// pemeriksaan sesi selesai supaya tidak ada kedipan form untuk pengguna lama.
-const skripTema =
-  '(function(){try{var t=localStorage.getItem("kelola-uang-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("sb-")===0&&k.indexOf("auth-token")!==-1){document.documentElement.dataset.sesi="ada";break;}}}catch(e){}})();';
+/* Tema dan penanda sesi dipasang oleh /tema.js sebelum halaman dilukis.
+   Dulu skripnya inline di sini, sehingga CSP memerlukan 'unsafe-inline'.
+   Sebagai berkas statis dari domain sendiri, skrip ini lolos script-src 'self'
+   tanpa melonggarkan kebijakan. */
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -80,7 +78,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: skripTema }} />
+        <Script src="/tema.js" strategy="beforeInteractive" />
         {children}
         <PwaRegister />
       </body>

@@ -81,9 +81,27 @@ export function bersihkanDataLokal(): void {
     [STORAGE_KEY, BUDGET_KEY, KUNCI_TUJUAN, KUNCI_ASET, KUNCI_UTANG, KUNCI_TARGET_LAMA, KUNCI_PEMILIK].forEach(
       (k) => localStorage.removeItem(k)
     );
+    /* sessionStorage tidak dipakai saat ini, tetapi ikut dikosongkan supaya
+       aturan "tidak ada sisa data saat keluar" tidak bergantung pada asumsi
+       bahwa tidak ada kode yang menulis ke sana kelak. Kunci tema sengaja
+       dibiarkan karena itu preferensi tampilan, bukan data pengguna. */
+    sessionStorage.clear();
   } catch {
     /* penyimpanan browser diblokir */
   }
+}
+
+/* Pembersihan tunggal saat keluar akun: hentikan antrean, hapus salinan di
+   perangkat, dan kosongkan data di memori. Dijalankan sebelum signOut supaya
+   snapshot terakhir masih punya sesi dan diterima RLS. */
+export function bersihkanSesi(): void {
+  if (timerKirim) {
+    clearTimeout(timerKirim);
+    timerKirim = undefined;
+  }
+  penggunaAktif = null;
+  perluKirimUlang = false;
+  bersihkanDataLokal();
 }
 
 export function pesanError(

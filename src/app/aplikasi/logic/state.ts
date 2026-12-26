@@ -172,3 +172,23 @@ export function muatSemua(): void {
     }
   }
 }
+
+/* Kosongkan seluruh data di memori tanpa menyentuh penyimpanan. Dipakai saat
+   keluar akun: setelah tab dilepas, tidak boleh ada sisa transaksi, anggaran,
+   tujuan, aset, atau utang milik pengguna sebelumnya yang masih terbaca. */
+export function kosongkanData(): void {
+  data.transaksi = [];
+  data.anggaran = {};
+  data.daftarTujuan = [];
+  data.daftarAset = [];
+  data.daftarUtang = [];
+  data.editId = null;
+  data.hapusIds = [];
+  data.dipilih = [];
+  data.barisBaruId = null;
+  data.barisTampil = BATAS_BARIS;
+  data.ubahTujuanId = null;
+  data.setorTujuanId = null;
+  data.ubahAsetId = null;
+  data.ubahUtangId = null;
+}

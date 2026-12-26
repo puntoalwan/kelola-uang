@@ -6,20 +6,28 @@
 
    Endpoint ini tidak menyimpan apa pun dan tidak memanggil layanan luar.
 
-   Karena terbuka di internet tanpa akun, ada tiga pagar sebelum parser
-   dijalankan: batas ukuran isi, pemeriksaan asal permintaan, dan kuota
-   per alamat IP. Pagar ini menjaga biaya dan antrean fungsi, bukan data
-   pengguna, sebab tidak ada data yang ditulis. */
+   Endpoint ini hanya melayani pengguna yang sudah masuk. Tanpa token sesi
+   yang sah jawabannya 401, jadi kuota fungsi tidak bisa dipakai orang luar.
+   Selain sesi, masih ada pagar batas ukuran isi, pemeriksaan asal permintaan,
+   kuota kasar per alamat IP, dan kuota persisten per pengguna di database.
+   Tidak ada data pengguna yang ditulis di sini. */
 
 import { parseTransaksi, balasHasil, tanggalSah } from '@/app/aplikasi/logic/suara';
 import { KATEGORI_KELUAR, KATEGORI_MASUK } from '@/app/aplikasi/logic/tipe';
+import { ambilToken, verifikasiSesi } from '@/lib/verifikasi-sesi';
 
 const BATAS_TEKS = 300;
 /* Isi wajar hanya { teks, arah, tanggal }; sekitar 400 byte. Dua kilobyte
    memberi ruang untuk huruf beraksen tanpa membuka pintu kiriman besar. */
 const BATAS_ISI = 2048;
 const JENDELA_MS = 60_000;
-const KUOTA_PER_JENDELA = 30;
+/* Kuota per alamat IP hanya penahan kasar sebelum verifikasi sesi: satu IP
+   bisa dipakai banyak pengguna, dan di Vercel tiap instans fungsi punya Map
+   sendiri. Yang benar-benar mengikat adalah kuota persisten per pengguna. */
+const KUOTA_IP_PER_JENDELA = 60;
+/* Batas pemakaian per pengguna, dihitung di database. */
+const KUOTA_PENGGUNA = 60;
+const JENDELA_DETIK = 60;
 
 type Arah = 'masuk' | 'keluar' | 'transfer';
 
@@ -78,7 +86,7 @@ function bolehJalan(alamat: string): boolean {
     pemakaian.set(alamat, { mulai: kini, jumlah: 1 });
     return true;
   }
-  if (catatan.jumlah >= KUOTA_PER_JENDELA) return false;
+  if (catatan.jumlah >= KUOTA_IP_PER_JENDELA) return false;
   catatan.jumlah += 1;
   return true;
 }
@@ -114,17 +122,64 @@ function asalSah(permintaan: Request): boolean {
 }
 
 export async function POST(permintaan: Request): Promise<Response> {
+  const token = ambilToken(permintaan);
+  const sesi = await verifikasiSesi(token);
+
+  if (!sesi.sah) {
+    if (sesi.alasan === "belum-dikonfigurasi") {
+      return Response.json(
+        { galat: "Layanan sesi belum siap. Coba lagi nanti." },
+        { status: 503, headers: { "cache-control": "no-store" } }
+      );
+    }
+    return Response.json(
+      { galat: "Masuk ke akunmu untuk memakai fitur suara." },
+      { status: 401, headers: { "cache-control": "no-store" } }
+    );
+  }
+
   if (!asalSah(permintaan)) {
     return Response.json(
-      { galat: 'Permintaan hanya diterima dari aplikasi Kelola Uang.' },
-      { status: 403, headers: { 'cache-control': 'no-store' } }
+      { galat: "Permintaan hanya diterima dari aplikasi Kelola Uang." },
+      { status: 403, headers: { "cache-control": "no-store" } }
     );
   }
 
   if (!bolehJalan(alamatPemanggil(permintaan))) {
     return Response.json(
-      { galat: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.' },
-      { status: 429, headers: { 'cache-control': 'no-store', 'retry-after': '60' } }
+      { galat: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." },
+      { status: 429, headers: { "cache-control": "no-store", "retry-after": "60" } }
+    );
+  }
+
+  /* Kuota persisten per pengguna, dihitung di database. Fungsi yang belum
+     dipasang (kode PGRST202) adalah keadaan sementara saat migrasi, bukan
+     alasan mematikan fitur; pada keadaan itu kuota per alamat IP di atas tetap
+     berlaku. Galat lain, misalnya database tidak terjangkau, tetap ditolak
+     karena pagar yang gagal tidak boleh berubah menjadi pintu terbuka. */
+  let bolehPakai: boolean;
+  try {
+    const { data, error } = await sesi.akses.rpc("naikkan_ekstrak", {
+      batas: KUOTA_PENGGUNA,
+      jendela_detik: JENDELA_DETIK,
+    });
+    if (error) {
+      if (error.code === "PGRST202") bolehPakai = true;
+      else throw error;
+    } else {
+      bolehPakai = data === true;
+    }
+  } catch {
+    return Response.json(
+      { galat: "Layanan sesaat tidak tersedia. Coba lagi nanti." },
+      { status: 503, headers: { "cache-control": "no-store" } }
+    );
+  }
+
+  if (!bolehPakai) {
+    return Response.json(
+      { galat: "Kuota fitur suara habis. Tunggu sebentar lalu coba lagi." },
+      { status: 429, headers: { "cache-control": "no-store", "retry-after": "60" } }
     );
   }
 
@@ -140,7 +195,10 @@ export async function POST(permintaan: Request): Promise<Response> {
   try {
     teksMentah = await permintaan.text();
   } catch {
-    return Response.json({ galat: 'Isi permintaan tidak terbaca.' }, { status: 400 });
+    return Response.json(
+      { galat: 'Isi permintaan tidak terbaca.' },
+      { status: 400, headers: { 'cache-control': 'no-store' } }
+    );
   }
 
   if (teksMentah.length > BATAS_ISI) {
@@ -154,15 +212,24 @@ export async function POST(permintaan: Request): Promise<Response> {
   try {
     isi = JSON.parse(teksMentah);
   } catch {
-    return Response.json({ galat: 'Isi permintaan harus JSON.' }, { status: 400 });
+    return Response.json(
+      { galat: 'Isi permintaan harus JSON.' },
+      { status: 400, headers: { 'cache-control': 'no-store' } }
+    );
   }
   if (!isi || typeof isi !== 'object') {
-    return Response.json({ galat: 'Isi permintaan harus JSON.' }, { status: 400 });
+    return Response.json(
+      { galat: 'Isi permintaan harus JSON.' },
+      { status: 400, headers: { 'cache-control': 'no-store' } }
+    );
   }
 
   const teks = typeof isi.teks === 'string' ? isi.teks.trim().slice(0, BATAS_TEKS) : '';
   if (!teks) {
-    return Response.json({ galat: 'Teks ucapan kosong.' }, { status: 400 });
+    return Response.json(
+      { galat: 'Teks ucapan kosong.' },
+      { status: 400, headers: { 'cache-control': 'no-store' } }
+    );
   }
 
   const arahDiminta: Arah =

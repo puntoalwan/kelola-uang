@@ -7,7 +7,8 @@ import ThemeToggle from '@/components/theme-toggle';
 import { ambilSupabase, supabaseSiap } from '@/lib/supabase';
 import { sedangResetSandi } from '@/lib/auth-flow';
 import './aplikasi.css';
-import { hentikanDanAmankan, kirimPaket } from './logic/sinkron';
+import { hentikanDanAmankan, kirimPaket, bersihkanSesi } from './logic/sinkron';
+import { kosongkanData } from './logic/state';
 import AuthPanel from './auth-panel';
 
 // Dasbor (logika buku, dialog, tabel) dipisah ke chunk sendiri dan baru diunduh
@@ -118,22 +119,23 @@ export default function Aplikasi() {
   }, []);
 
   // Keluar harus seketika. Menunggu jaringan di depan tombol membuat menu
-  // terlihat tidak bereaksi saat koneksi lambat atau offline, dan signOut()
-  // bawaan Supabase memakai scope global yang hanya menandatangani sesi lokal
-  // setelah server menjawab. Karena itu urutannya: lepas sesi perangkat dulu
-  // (scope local), baru urus server di latar belakang.
+  // terlihat tidak bereaksi saat koneksi lambat atau offline. Urutannya:
+  // kirim snapshot terakhir selagi sesi masih ada, baru lepas sesi perangkat.
+  // Kalau snapshot dikirim setelah signOut, RLS menolaknya dan perubahan
+  // terakhir hilang tanpa pemberitahuan.
   function keluar(): void {
     tandaiSesi(false);
-    setSesi(null);
-    // Data perangkat diamankan lalu dilepas seketika; pengiriman snapshot
-    // terakhir berjalan di latar belakang agar tombol tidak terasa macet.
     const aman = hentikanDanAmankan();
+    bersihkanSesi();
+    kosongkanData();
+    setNamaLokal(null);
+    setSesi(null);
     void (async function () {
       if (aman) {
         try {
           await kirimPaket(aman.userId, aman.paket);
         } catch {
-          /* Snapshot gagal terkirim; sesi perangkat tetap sudah dilepas. */
+          /* Snapshot gagal terkirim; sesi perangkat tetap dilepas di bawah. */
         }
       }
       const sb = await ambilSupabase();

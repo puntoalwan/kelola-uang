@@ -12,6 +12,7 @@ import { renderKeuangan } from './render-keuangan';
 import { bukaForm, bukaHapus, bukaHapusBanyak, bukaDialogTujuan, bukaDialogSetor, bukaDialogAset, bukaDialogUtang, perbaruiJenis } from './dialog';
 import { initNavigasi, pindahLihat } from './navigasi';
 import { adaPengenalanSuara, parseTransaksi, ringkasHasil, balasHasil, tanggalHariIni, tanggalSah, PendengarSuara } from './suara';
+import { ambilSupabase } from '@/lib/supabase';
 
 let timerCari: ReturnType<typeof setTimeout> | undefined;
 
@@ -469,9 +470,19 @@ function bindSuara(): void {
      supaya tidak ada dua sumber yang bisa berbeda diam-diam. */
   async function ekstrakServer(teks: string, versi: number): Promise<void> {
     try {
+      /* Server menolak permintaan tanpa sesi. Tanpa token, panggilan dilewati
+         dan balasan di perangkat tetap yang dipakai. */
+      const sb = await ambilSupabase();
+      if (!sb) return;
+      const { data } = await sb.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) return;
       const respon = await fetch('/api/ekstrak', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer ' + token,
+        },
         body: JSON.stringify({ teks: teks, arah: arah === 'transfer' ? 'keluar' : arah }),
       });
       if (!respon.ok) return;
