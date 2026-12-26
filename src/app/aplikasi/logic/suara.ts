@@ -15,6 +15,9 @@ export interface HasilSuara {
   /* Kata cara bayar yang benar-benar terdengar ("qris", "debit bca", "gopay").
      Dipakai untuk balasan singkat, bukan untuk disimpan. */
   metode?: string;
+  /* Benar kalau cara bayarnya QRIS tapi dompet atau bank sumbernya tidak
+     disebut. Akun belum dipilih; pratinjau meminta pengguna menentukan. */
+  perluKonfirmasi?: boolean;
   /* Tanggal YYYY-MM-DD kalau kalimat menyebut waktu ("kemarin", "3 hari
      lalu"). Kosong berarti hari ini, dan pemanggil yang mengisinya. */
   tanggal?: string;
@@ -126,26 +129,68 @@ const POLA_MASUK = /\b(gaji|pemasukan|penghasilan|terima|menerima|dapat|dapet|bo
 const POLA_CARA_BAYAR = /\b(bayar|dibayar|bayarin|pakai|pake|dengan|lewat|via|menggunakan)\s+(transfer|qris|kris|qr|kyu\s?ris)\b/;
 const POLA_BELANJA = /\b(beli|membeli|bayar|dibayar|bayarin|jajan|pesan|pesen|makan|minum|belanja|pulsa|beli pulsa)\b/;
 
-/* Cara bayar yang sering diucapkan beserta ejaan hasil pengenalan suara di
-   ponsel. "Qris" bisa keluar sebagai "kris", "kyu ris", atau "q r". Urutan
-   menentukan label balasan: QRIS dulu, lalu dompet digital, lalu kartu. */
-const METODE_AWAM: Array<[string, RegExp]> = [
-  ['QRIS', /\b(qris|kris|kyu\s?ris|quris|q-?r\s?is|qr\s?code|q\s?r)\b/],
-  ['GoPay', /\b(gopay|gopey|go\s?pay|gojek\s?pay)\b/],
-  ['OVO', /\b(ovo)\b/],
-  ['DANA', /\b(dana)\b/],
-  ['ShopeePay', /\b(shopeepay|shopee\s?pay|shopepay|spay)\b/],
-  ['LinkAja', /\b(linkaja|link\s?aja)\b/],
-  ['debit', /\b(debit|kartu\s?debit)\b/],
-  ['kartu kredit', /\b(kartu\s?kredit|kredit)\b/],
-  ['transfer', /\b(transfer|tf|m-?transfer)\b/],
-  ['BCA', /\b(bca|bank\s?bca)\b/],
-  ['Mandiri', /\b(mandiri|bank\s?mandiri|livin)\b/],
-  ['BRI', /\b(bri|bank\s?bri)\b/],
-  ['BNI', /\b(bni|bank\s?bni)\b/],
-  ['BSI', /\b(bsi|bank\s?bsi)\b/],
-  ['BJB', /\b(bjb|bank\s?bjb)\b/],
+/* Sumber dana yang sering diucapkan beserta ejaan hasil pengenalan suara di
+   ponsel. "Qris" bisa keluar sebagai "kris", "kyu ris", atau "q r". Setiap
+   sumber langsung menunjuk akun yang dipakai menyimpan; tidak ada yang jatuh
+   ke Tunai hanya karena namanya belum dikenal. */
+interface SumberDana {
+  /* Label yang dipakai di balasan singkat. */
+  label: string;
+  akun: NamaAkun;
+  /* Nama merek yang dipertahankan di keterangan karena akun hanya menyimpan
+     kelompoknya ("E-Wallet"), bukan nama dompetnya. */
+  merek?: string;
+  pola: RegExp;
+}
+
+/* Dompet digital dicoba lebih dulu: "qris dana" mengikuti DANA, bukan QRIS. */
+const SUMBER_DOMPET: SumberDana[] = [
+  { label: 'GoPay', akun: 'E-Wallet', merek: 'GoPay', pola: /\b(gopay|gopey|go\s?pay|gojek\s?pay)\b/ },
+  { label: 'OVO', akun: 'E-Wallet', merek: 'OVO', pola: /\b(ovo)\b/ },
+  { label: 'DANA', akun: 'E-Wallet', merek: 'DANA', pola: /\b(dana)\b/ },
+  { label: 'ShopeePay', akun: 'E-Wallet', merek: 'ShopeePay', pola: /\b(shopeepay|shopee\s?pay|shopepay|spay)\b/ },
+  { label: 'LinkAja', akun: 'E-Wallet', merek: 'LinkAja', pola: /\b(linkaja|link\s?aja)\b/ },
+  /* "e wallet" tanpa merek tetap akun E-Wallet, tapi tidak ada nama yang
+     perlu disimpan di keterangan. */
+  { label: 'dompet digital', akun: 'E-Wallet', pola: /\b(e-?\s?wallet|ewalet|ewelet|iwallet|dompet digital|dompet online)\b/ },
 ];
+
+const SUMBER_BANK: SumberDana[] = [
+  { label: 'BCA', akun: 'Bank', pola: /\b(bca|bank\s?bca)\b/ },
+  { label: 'Mandiri', akun: 'Bank', pola: /\b(mandiri|bank\s?mandiri|livin)\b/ },
+  { label: 'BRI', akun: 'Bank', pola: /\b(bri|bank\s?bri)\b/ },
+  { label: 'BNI', akun: 'Bank', pola: /\b(bni|bank\s?bni)\b/ },
+  { label: 'BSI', akun: 'Bank', pola: /\b(bsi|bank\s?bsi)\b/ },
+  { label: 'BJB', akun: 'Bank', pola: /\b(bjb|bank\s?bjb)\b/ },
+  { label: 'Jago', akun: 'Bank', pola: /\b(jago|bank\s?jago)\b/ },
+  { label: 'SeaBank', akun: 'Bank', pola: /\b(seabank|sea\s?bank)\b/ },
+  { label: 'kartu debit', akun: 'Bank', pola: /\b(kartu\s?debit)\b/ },
+  { label: 'debit', akun: 'Bank', pola: /\b(debit)\b/ },
+  { label: 'kartu kredit', akun: 'Bank', pola: /\b(kartu\s?kredit)\b/ },
+  { label: 'transfer', akun: 'Bank', pola: /\b(transfer|tf)\b/ },
+  { label: 'rekening bank', akun: 'Bank', pola: /\b(bank|rekening|atm|tabungan|m-?banking|mobile\s?banking|internet\s?banking|ibanking)\b/ },
+];
+
+/* QRIS hanya cara bayar, bukan akun. Tanpa dompet atau bank yang disebut,
+   sumber dananya tidak bisa dipastikan dan pengguna diminta memilih. */
+const POLA_QRIS = /\b(qris|kris|kyu\s?ris|quris|q-?r\s?is|qr\s?code|q\s?r)\b/;
+
+interface SumberTerdengar {
+  metode?: string;
+  akun?: NamaAkun;
+  merek?: string;
+  /* Benar kalau kalimat menyebut QRIS tanpa dompet atau bank sumbernya. */
+  perluKonfirmasi?: boolean;
+}
+
+function sumberTerdengar(bersih: string): SumberTerdengar {
+  const dompet = SUMBER_DOMPET.find(function (s) { return s.pola.test(bersih); });
+  if (dompet) return { metode: dompet.label, akun: dompet.akun, merek: dompet.merek };
+  const bank = SUMBER_BANK.find(function (s) { return s.pola.test(bersih); });
+  if (bank) return { metode: bank.label, akun: bank.akun };
+  if (POLA_QRIS.test(bersih)) return { metode: 'QRIS', perluKonfirmasi: true };
+  return {};
+}
 
 const POLA_KATEGORI: Array<[string, RegExp]> = [
   ['Makanan & Minuman', /\b(makan|makanan|minum|minuman|kopi|teh|susu|nasi|bakso|mie|mi|ayam|sate|jajan|sarapan|siang|malam|resto|restoran|warung|kafe|cafe|kue|roti|buah|sayur|gofood|grabfood|shopeefood|snack|es|jus)\b/],
@@ -166,14 +211,18 @@ const POLA_KATEGORI_MASUK: Array<[string, RegExp]> = [
 
 /* Nama akun dicocokkan tanpa spasi dan tanda hubung karena pengenal suara di
    ponsel sering memecah "e-wallet" menjadi "e wallet" atau menuliskannya
-   "e walet", sedangkan di desktop keluar sebagai satu kata. */
+   "e walet", sedangkan di desktop keluar sebagai satu kata. QRIS tidak ada di
+   sini: QRIS hanya cara bayar, bukan sumber dana. */
 const POLA_AKUN: Array<[NamaAkun, RegExp]> = [
   ['Tunai', /^(tunai|cash|dompet|dompetfisik|uangfisik|duitfisik|uangcash)$/],
-  ['Bank', /^(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|debit|kartudebit|tabungan|mbanking|mobilebanking|internetbanking|ibanking)$/],
-  /* "qris", "kris", "qr", "kyu ris": pengenal suara di ponsel sering menulis
-     QRIS dengan ejaan berbeda. Semuanya pembayaran lewat dompet digital. */
-  ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|qris|kris|qr|qrisqris|kyuris|quris|linkaja|dompetdigital|dompetonline)$/],
+  ['Bank', /^(bank|rekening|atm|bca|bri|bni|mandiri|bjb|bsi|jago|seabank|debit|kartudebit|kartukredit|tabungan|mbanking|mobilebanking|internetbanking|ibanking|transfer|tf)$/],
+  ['E-Wallet', /^(ewallet|ewalet|ewelet|iwallet|walet|gopay|gopey|ovo|dana|shopeepay|shopepay|spay|linkaja|dompetdigital|dompetonline)$/],
 ];
+
+/* Kata cara bayar yang tidak menyebut akun ("bayar pakai qris"). Dibuang dari
+   keterangan bersama kata sambung di depannya, tapi tidak ikut menentukan
+   sumber dana. */
+const POLA_CARA_TANPA_AKUN = /^(qris|kris|qrisqris|kyuris|quris|qr)$/;
 
 /* Kata yang tidak perlu ikut menjadi keterangan. */
 const KATA_ABAIKAN = /^(catat|catatkan|tambah|tambahkan|input|masukkan|pengeluaran|pemasukan|transaksi|sebesar|seharga|senilai|nominal|rupiah|rp|dong|ya|nih|sih|aja|saja|pakai|pake|via|lewat|menggunakan|dengan)$/;
@@ -325,14 +374,12 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
   const kata = bersih.split(' ');
   const hasil: HasilSuara = {};
 
-  /* Nama cara bayar yang terdengar, untuk balasan singkat. Deteksinya tidak
-     mengubah jenis transaksi; hanya label yang disebutkan pengguna. */
-  for (const [nama, pola] of METODE_AWAM) {
-    if (pola.test(bersih)) {
-      hasil.metode = nama;
-      break;
-    }
-  }
+  /* Sumber dana yang terdengar, untuk balasan singkat dan akun. Deteksinya
+     tidak mengubah jenis transaksi; hanya sumber yang disebutkan pengguna.
+     QRIS tanpa dompet atau bank ditandai butuh konfirmasi, bukan ditebak. */
+  const sumber = sumberTerdengar(bersih);
+  if (sumber.metode) hasil.metode = sumber.metode;
+  if (sumber.perluKonfirmasi) hasil.perluKonfirmasi = true;
 
   /* Tanggal hanya diisi kalau disebut. "kemarin" dan "3 hari lalu" dihitung;
      selain itu pemanggil memakai hari ini. Rentangnya dihitung pada `bersih`
@@ -364,7 +411,9 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
   else if (menyebutArah && !caraBayar) hasil.jenis = 'masuk';
   else hasil.jenis = jenisBawaan;
 
-  /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan. */
+  /* Akun: untuk transfer, urutan penyebutan menentukan asal lalu tujuan.
+     Sumber dana yang jelas dari kalimat diutamakan supaya metode bayar tidak
+     tertimpa tebakan dari kata lain. */
   const sebutan = akunDalam(kata);
 
   if (transfer) {
@@ -418,6 +467,8 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       hasil.dari = dari;
       hasil.ke = ke;
     }
+  } else if (sumber.akun) {
+    hasil.akun = sumber.akun;
   } else if (sebutan.length) {
     hasil.akun = sebutan[0].nama;
   }
@@ -488,6 +539,9 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
       /* Kalau jenisnya bukan transfer, kata "transfer" di kalimat itu hanya
          nama cara bayar ("bayar listrik 200 ribu transfer"). */
       if (k === 'transfer') buang.add(i);
+      /* QRIS bukan akun, jadi tidak pernah masuk daftar sebutan; kata itu
+         dibuang di sini supaya keterangan tidak berbunyi "Beli kopi qris". */
+      if (POLA_CARA_TANPA_AKUN.test(k.replace(/[^a-z]/g, ''))) buang.add(i);
     });
 
     /* Sisa angka yang bukan nominal terpilih tidak boleh masuk keterangan
@@ -520,8 +574,14 @@ export function parseTransaksi(teks: string, jenisBawaan: 'masuk' | 'keluar' = '
     /* Kata sambung yang menggantung di ujung juga dibuang. */
     while (sisa.length && /^(dari|ke|lewat)$/i.test(sisa[sisa.length - 1].replace(/[.,]+$/g, ''))) sisa.pop();
     /* Titik penutup dari pengenal suara bukan bagian keterangan. */
-    const rapi = sisa.join(' ').replace(/\s+/g, ' ').replace(/^[-\s.,]+|[-\s.,]+$/g, '');
-    if (rapi) hasil.keterangan = rapi.charAt(0).toUpperCase() + rapi.slice(1, 80);
+    let rapi = sisa.join(' ').replace(/\s+/g, ' ').replace(/^[-\s.,]+|[-\s.,]+$/g, '');
+    /* Akun hanya menyimpan kelompok ("E-Wallet"), jadi nama dompet yang
+       diucapkan ditambahkan kembali kalau keterangannya belum menyebutnya.
+       "beli kopi 15 ribu dana" menjadi "Beli kopi DANA", bukan "Beli kopi". */
+    if (sumber.merek && rapi && !rapi.toLowerCase().includes(sumber.merek.toLowerCase())) {
+      rapi = rapi + ' ' + sumber.merek;
+    }
+    if (rapi) hasil.keterangan = rapi.charAt(0).toUpperCase() + rapi.slice(1, 90);
   }
 
   return hasil;
@@ -574,8 +634,16 @@ export function balasHasil(h: HasilSuara): string {
   if (h.kategori && h.kategori !== 'Lainnya') dasar += ' ' + h.kategori;
   if (h.jumlah) dasar += ' Rp ' + rupiah(h.jumlah);
   else kurang.push('nominalnya');
+  /* QRIS tanpa sumber dana tidak boleh mendapat akun karangan. */
+  if (h.perluKonfirmasi) {
+    dasar += '. Sumber dana QRIS-nya belum terdengar.';
+    if (h.keterangan) dasar += ' Pengeluaran untuk ' + h.keterangan + '.';
+    return dasar + ' Pilih sumber dananya di bawah sebelum disimpan.';
+  }
   const metode = h.metode ?? h.akun;
-  if (metode) dasar += ' via ' + metode;
+  /* Nama dompet yang sudah ada di keterangan tidak diulang di balasan. */
+  const ulang = Boolean(metode && h.keterangan && h.keterangan.toLowerCase().includes(metode.toLowerCase()));
+  if (metode && !ulang) dasar += ' via ' + metode;
   if (h.keterangan) dasar += ' untuk ' + h.keterangan;
   dasar += '.';
   if (kurang.length) return dasar + ' Nominalnya belum terdengar, ulangi dengan jumlahnya.';

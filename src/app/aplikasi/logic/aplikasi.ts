@@ -202,8 +202,10 @@ function bindSuara(): void {
      berubah sejak kalimat dikirim. */
   let versiIsian = 0;
 
-  /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara. */
-  let siap: { jenis: 'masuk' | 'keluar' | 'transfer'; jumlah: number; keterangan: string; kategori: string; akun: string; dari?: string; ke?: string } | null = null;
+  /* Hasil terakhir yang siap disimpan, plus arah yang dipilih saat bicara.
+     `perluKonfirmasi` berarti cara bayarnya QRIS tapi sumber dananya belum
+     terdengar; simpan menunggu pengguna memilih akun di ringkasan. */
+  let siap: { jenis: 'masuk' | 'keluar' | 'transfer'; jumlah: number; keterangan: string; kategori: string; akun: string; dari?: string; ke?: string; perluKonfirmasi?: boolean } | null = null;
   /* Keterangan dan kategori asli dari ucapan. Dipakai saat pengguna membetulkan
      jenis ke Transfer lalu kembali lagi, supaya teks aslinya pulih dan tidak
      tertinggal sebagai "Transfer X ke Y". */
@@ -378,21 +380,36 @@ function bindSuara(): void {
     $('suara-r-keterangan').classList.toggle('suara-nilai-kosong', !siap.keterangan);
     $('suara-r-kategori').textContent = siap.kategori;
     $('suara-r-akun').textContent =
-      siap.jenis === 'transfer' ? siap.dari + ' ke ' + siap.ke : siap.akun;
+      siap.jenis === 'transfer'
+        ? siap.dari + ' ke ' + siap.ke
+        : siap.perluKonfirmasi
+          ? 'Pilih sumber dana'
+          : siap.akun;
+    $('suara-r-akun').classList.toggle('suara-nilai-kosong', Boolean(siap.perluKonfirmasi));
     const kurang: string[] = [];
     if (!siap.jumlah) kurang.push('jumlah');
     if (!siap.keterangan) kurang.push('keterangan');
-    catatan.textContent = kurang.length
-      ? 'Belum terbaca: ' + kurang.join(' dan ') + '. Ulangi dengan kalimat yang lebih jelas.'
-      : 'Periksa sekali lagi, lalu simpan.';
+    /* QRIS tanpa sumber dana bukan kalimat yang perlu diulang, cukup satu
+       pilihan di bawah ringkasan. */
+    catatan.textContent = siap.perluKonfirmasi
+      ? 'Sumber dana QRIS belum terdengar. Pilih Tunai, Bank, atau E-Wallet di bawah, lalu simpan.'
+      : kurang.length
+        ? 'Belum terbaca: ' + kurang.join(' dan ') + '. Ulangi dengan kalimat yang lebih jelas.'
+        : 'Periksa sekali lagi, lalu simpan.';
     const betulkan = $('suara-betulkan-akun');
     betulkan.hidden = siap.jenis === 'transfer';
     $<HTMLSelectElement>('suara-jenis').value = siap.jenis;
-    if (siap.jenis !== 'transfer') $<HTMLSelectElement>('suara-akun').value = siap.akun;
+    if (siap.jenis !== 'transfer') {
+      /* Isian sumber dana kosong selama QRIS belum menyebut sumbernya, jadi
+         pilihan pengguna tidak bisa tertukar dengan tebakan bawaan. */
+      $<HTMLSelectElement>('suara-akun').value = siap.perluKonfirmasi ? '' : siap.akun;
+    }
     ringkasan.hidden = false;
     btnUlangi.hidden = false;
     btnSimpan.hidden = false;
-    btnSimpan.disabled = kurang.length > 0;
+    /* Simpan menunggu: kalimat belum lengkap, atau QRIS belum menyebut
+       sumber dananya. */
+    btnSimpan.disabled = kurang.length > 0 || Boolean(siap.perluKonfirmasi);
   }
   function olah(teks: string): void {
     const h = parseTransaksi(teks, arah === 'transfer' ? 'keluar' : arah);
@@ -426,6 +443,7 @@ function bindSuara(): void {
         keterangan: h.keterangan ?? '',
         kategori,
         akun: h.akun ?? 'Tunai',
+        perluKonfirmasi: h.perluKonfirmasi,
       };
     }
 
@@ -672,7 +690,10 @@ function bindSuara(): void {
   dengar($<HTMLSelectElement>('suara-akun'), 'change', function () {
     if (!siap || siap.jenis === 'transfer') return;
     const nilai = $<HTMLSelectElement>('suara-akun').value;
+    if (!nilai) return;
     siap.akun = nilai;
+    /* Pengguna sudah memilih sumber dana QRIS, jadi simpan boleh jalan. */
+    siap.perluKonfirmasi = false;
     /* Cara bayar yang tadi diucapkan tidak lagi berlaku setelah akun diubah. */
     metodeUcap = undefined;
     versiIsian += 1;

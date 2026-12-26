@@ -881,6 +881,9 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
                 <label htmlFor="suara-akun">Sumber dana</label>
                 <div className="pilih-bungkus">
                   <select id="suara-akun" name="akun-suara" defaultValue="Tunai">
+                    {/* Pilihan kosong hanya muncul saat QRIS disebut tanpa
+                        dompet atau bank sumbernya; pengguna wajib memilih. */}
+                    <option value="">Pilih sumber dana</option>
                     <option value="Tunai">Tunai</option>
                     <option value="Bank">Bank</option>
                     <option value="E-Wallet">E-Wallet</option>

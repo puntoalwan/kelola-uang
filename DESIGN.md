@@ -526,33 +526,50 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   kategori, nominal, cara bayar, dan keterangan, lalu bertanya "Sudah sesuai?".
   Contoh hasil uji: "Oke, pengeluaran Makanan & Minuman Rp 25.000 via QRIS untuk
   Beli kopi. Sudah sesuai?". Kalimatnya disusun dari hasil parser, jadi nominal
-  yang tidak terdengar disebut sebagai belum terbaca, bukan dikarang.
+  yang tidak terdengar disebut sebagai belum terbaca, bukan dikarang. Nama
+  dompet yang sudah ada di keterangan tidak diulang di balasan.
 - **Ubah Jenis dan Akun.** Dua pemilih di bawah ringkasan langsung mengubah
   hasil: ke Transfer menyusun "Transfer X ke Y", kembali ke Pengeluaran atau
   Pemasukan memulihkan keterangan dan kategori ucapan asli. Kalau kalimatnya
   sejak awal memang transfer, keterangan berubah menjadi "Transfer ke <tujuan>"
-  supaya tidak menyebut akun asal padahal jenisnya sudah pengeluaran.
+  supaya tidak menyebut akun asal padahal jenisnya sudah pengeluaran. Selama
+  sumber dana QRIS belum dipilih, isian sumber dana mulai tanpa nilai dengan
+  label "Pilih sumber dana" dan Simpan terkunci.
 - **Tanggal dari ucapan.** Kalimat yang menyebut waktu mengisi tanggal: "kemarin"
   dan "3 hari lalu" dihitung dari hari ini, "12 desember" dan "tanggal 12
   desember 2026" dibaca sebagai tanggal penuh. Kata waktu itu dibuang dari
   keterangan, dan angkanya tidak ikut dihitung sebagai nominal. Isian tanggal
   tetap bisa dibetulkan sebelum disimpan, dan simpan memakai tanggal itu.
 - **Endpoint `/api/ekstrak`.** Menerima `{ teks, arah, tanggal }` dan membalas
-  `{ arah, jumlah, kategori, akun, keterangan, tanggal, balasan, dari?, ke? }`.
-  Parser yang sama dipakai di perangkat dan di server, jadi tidak ada layanan
-  AI luar, tanpa kunci API, dan tanpa dependensi baru. Tanggal divalidasi ke
-  bentuk `YYYY-MM-DD`. Kalau jawaban server datang setelah pengguna membetulkan
-  jenis atau akun, balasan server tidak dipakai supaya tidak bertentangan dengan
-  ringkasan.
-- **Cara bayar.** Nama cara bayar dikenali sebelum arah ditentukan: `qris`,
-  `kris`, `qr`, `q-ris`, `kyu ris`, `q r` semuanya terbaca sebagai E-Wallet,
-  bukan Tunai. Kalau kalimat belanja menyebut cara bayar (`beli kopi 25 ribu
-  bayar pakai transfer`, `bayar listrik 200 ribu transfer`, `bayar 50 ribu
-  pakai qris`), jenisnya tetap Pengeluaran dan bukan Transfer. Transfer hanya
-  berlaku kalau tidak ada cara bayar yang disebut, atau kalimatnya memang
-  memindahkan dana (`dari`, `ke`, `rekening`, `atm`). Untuk balasan, label yang
-  disebut pengguna dipakai apa adanya: QRIS, GoPay, OVO, DANA, ShopeePay,
-  LinkAja, debit, kartu kredit, transfer, BCA, Mandiri, BRI, BNI, BSI, BJB.
+  `{ arah, jumlah, kategori, akun, perluKonfirmasi, metode, keterangan, tanggal,
+  balasan, dari?, ke? }`. Parser yang sama dipakai di perangkat dan di server,
+  jadi tidak ada layanan AI luar, tanpa kunci API, dan tanpa dependensi baru.
+  Tanggal divalidasi ke bentuk `YYYY-MM-DD`. Kalau jawaban server datang setelah
+  pengguna membetulkan jenis atau akun, balasan server tidak dipakai supaya tidak
+  bertentangan dengan ringkasan. `akun` bernilai `null` dan `perluKonfirmasi`
+  bernilai `true` kalau cara bayarnya QRIS tapi sumber dananya belum disebut.
+- **Cara bayar menunjuk sumber dana.** Dompet digital dipetakan ke akun E-Wallet:
+  GoPay, OVO, DANA, ShopeePay, LinkAja. Nama dompetnya dipertahankan di
+  keterangan karena akun hanya menyimpan kelompoknya, jadi "beli kopi 15 ribu
+  dana" menjadi "Beli kopi DANA" dengan akun E-Wallet. Bank dan alat bayar bank
+  dipetakan ke akun Bank: BCA, Mandiri, BRI, BNI, BSI, BJB, Jago, SeaBank,
+  debit, kartu kredit, transfer, rekening. Dompet diperiksa lebih dulu, sehingga
+  "qris dana" mengikuti DANA dan "qris bca" mengikuti Bank.
+- **QRIS tanpa sumber dana tidak ditebak.** Kata `qris`, `kris`, `qr`, `q-ris`,
+  `kyu ris`, dan `q r` hanya cara bayar. Tanpa dompet atau bank yang disebut,
+  akun dibiarkan kosong, pratinjau menampilkan "Pilih sumber dana", pilihan
+  sumber dana mulai tanpa nilai, Simpan terkunci, dan balasannya berbunyi
+  "Sumber dana QRIS-nya belum terdengar... Pilih sumber dananya di bawah sebelum
+  disimpan." Begitu pengguna memilih Tunai, Bank, atau E-Wallet, catatan
+  berganti "Periksa sekali lagi, lalu simpan." dan Simpan aktif. Kata QRIS
+  sendiri tidak pernah masuk keterangan.
+- **Jenis tetap dihitung terpisah.** Kalimat belanja yang menyebut cara bayar
+  (`beli kopi 25 ribu bayar pakai transfer`, `bayar listrik 200 ribu transfer`,
+  `bayar 50 ribu pakai qris`) tetap Pengeluaran, bukan Transfer. Transfer hanya
+  berlaku kalau kalimatnya memang memindahkan dana (`dari`, `ke`, `rekening`,
+  `atm`). Untuk balasan, label yang disebut pengguna dipakai apa adanya: QRIS,
+  GoPay, OVO, DANA, ShopeePay, LinkAja, debit, kartu kredit, transfer, BCA,
+  Mandiri, BRI, BNI, BSI, BJB, Jago, SeaBank.
 - **Akun dari ucapan.** Nama akun dicocokkan tanpa spasi dan tanda hubung,
   jadi "e wallet", "e-wallet", "ewalet", "go pay", "dompet digital", dan
   "m banking" semuanya terbaca. Frasa terpanjang dicoba lebih dulu supaya
@@ -617,22 +634,39 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   keterangan, akun, dan tanggal yang dimaksud, termasuk lima ejaan QRIS,
   kalimat belanja yang menyebut transfer, dan empat bentuk waktu. Uji browser
   dengan pengenal suara tiruan: transkrip sementara tampil dengan label
-  "Mendengarkan", kalimat akhir mengisi ringkasan `Pengeluaran / Rp 25.000 /
-  Beli kopi / Makanan & Minuman / E-Wallet` dan balasan "Oke, pengeluaran
-  Makanan & Minuman Rp 25.000 via QRIS untuk Beli kopi. Sudah sesuai?", sesudah
-  mikrofon berhenti labelnya menjadi "Terdengar", dan Simpan menulis tanggal
-  2026-12-25. Ucapan "kemarin beli kopi 25 ribu pakai qris" mengisi tanggal
-  2026-12-24 dan yang tersimpan juga 2026-12-24. Simpan menambah satu transaksi
-  dan menutup dialog tanpa membuka form lagi; Batal memulihkan form beserta
-  isiannya; kalimat tanpa nominal mengunci Simpan. Mengubah Jenis ke Transfer
-  lalu kembali ke Pengeluaran memulihkan "Beli kopi" / "Makanan & Minuman".
+  "Mendengarkan", kalimat akhir "beli kopi 25 ribu pakai qris" mengisi ringkasan
+  `Pengeluaran / Rp 25.000 / Beli kopi / Makanan & Minuman / Pilih sumber dana`
+  dengan balasan "Sumber dana QRIS-nya belum terdengar...", Simpan terkunci
+  sampai sumber dana dipilih; setelah E-Wallet dipilih, balasan menjadi "Oke,
+  pengeluaran Makanan & Minuman Rp 25.000 via E-Wallet untuk Beli kopi. Sudah
+  sesuai?" dan transaksi tersimpan dengan akun E-Wallet. Sesudah mikrofon
+  berhenti label transkrip berubah "Terdengar". Ucapan "kemarin beli kopi 25
+  ribu pakai qris" mengisi tanggal 2026-12-25 dan yang tersimpan juga
+  2026-12-25. Simpan menambah satu transaksi dan menutup dialog tanpa membuka
+  form lagi; Batal memulihkan form beserta isiannya; kalimat tanpa nominal
+  mengunci Simpan. Mengubah Jenis ke Transfer lalu kembali ke Pengeluaran
+  memulihkan "Beli kopi" / "Makanan & Minuman".
   Diukur pada 360x640, 390x844, 414x896, ditambah uji lama pada 768, 1024, dan
   1440 px di kedua tema: 0 px geser horizontal, tombol suara 40 px dan tidak
   luber, isian tanggal di dalam dialog, 0 tumpang tindih dengan baris aksi.
   Uji endpoint langsung: `POST /api/ekstrak` dengan "beli kopi 25 ribu pakai
   qris" membalas 200 dengan `{ arah: "keluar", jumlah: 25000, kategori:
-  "Makanan & Minuman", akun: "E-Wallet", keterangan: "Beli kopi", tanggal:
-  "2026-12-25" }`. `tsc --noEmit` dan eslint exit 0, `next build` sukses.
+  "Makanan & Minuman", akun: null, perluKonfirmasi: true, metode: "QRIS",
+  keterangan: "Beli kopi", tanggal: "2026-12-25" }`. `tsc --noEmit` dan eslint
+  exit 0, `next build` sukses.
+- **Verifikasi pemetaan sumber dana.** Uji browser dengan pengenal suara tiruan,
+  360x640: "beli kopi 15 ribu dana" menghasilkan Rp 15.000, akun E-Wallet,
+  keterangan "Beli kopi DANA", dan tersimpan dengan akun E-Wallet. "beli kopi 15
+  ribu qris bca" menghasilkan akun Bank dan tersimpan sebagai Bank. "beli kopi
+  15 ribu qris" menghasilkan akun kosong, teks "Pilih sumber dana", isian sumber
+  dana tanpa nilai, Simpan terkunci, balasan "Sumber dana QRIS-nya belum
+  terdengar..."; setelah memilih Bank, catatan berganti "Periksa sekali lagi,
+  lalu simpan." dan transaksi tersimpan dengan akun Bank. GoPay, OVO, ShopeePay,
+  dan LinkAja masing-masing E-Wallet dengan nama dompet di keterangan; BCA,
+  Mandiri, Jago, SeaBank, transfer, dan debit masing-masing Bank. "qris dana"
+  mengikuti DANA, "qris gopay" mengikuti GoPay. Regresi: uji Jenis cepat,
+  uji dialog, uji akun, dan uji geser tetap 0 galat, 0 px geser horizontal,
+  0 tumpang tindih pada 360, 390, 414, 768, 1024, dan 1440 px di kedua tema.
 - **Verifikasi awal (gelombang pertama, sebelum transkrip dan tanggal).**
   18 kalimat uji parser menghasilkan jenis, nominal, kategori,
   keterangan, dan akun yang dimaksud, termasuk lima ejaan QRIS dan kalimat
@@ -650,6 +684,8 @@ disimpan. Tidak ada dependensi baru dan alur simpan manual tidak berubah.
   dan 6,91:1 (status). `tsc --noEmit` dan eslint exit 0, `next build` sukses.
 - Service worker naik ke `v29` setelah tombol suara, transkrip, balasan, dan
   isian tanggal masuk.
+- Service worker naik ke `v30` setelah pemetaan sumber dana QRIS, dompet, dan
+  bank.
 - **Belum terverifikasi.** Mikrofon sungguhan, aksen dan suara bising, Safari
   dan iOS, serta pembaca layar belum diuji. Semua uji browser memakai pengenal
   suara tiruan, jadi akurasi pengenalan dan perilaku izin di perangkat asli

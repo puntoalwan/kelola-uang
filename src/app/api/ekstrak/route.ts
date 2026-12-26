@@ -17,7 +17,11 @@ interface HasilEkstrak {
   arah: Arah;
   jumlah: number | null;
   kategori: string;
-  akun: string;
+  /* Null kalau cara bayarnya QRIS tapi sumber dananya belum disebut; klien
+     menampilkan permintaan memilih, bukan menebak Tunai. */
+  akun: string | null;
+  perluKonfirmasi: boolean;
+  metode: string | null;
   keterangan: string;
   tanggal: string;
   balasan: string;
@@ -58,7 +62,9 @@ export async function POST(permintaan: Request): Promise<Response> {
     arah,
     jumlah: h.jumlah ?? null,
     kategori: kategoriSah(h.kategori, arah),
-    akun: arah === 'transfer' ? h.dari ?? 'Tunai' : h.akun ?? 'Tunai',
+    akun: arah === 'transfer' ? h.dari ?? 'Tunai' : h.akun ?? null,
+    perluKonfirmasi: Boolean(h.perluKonfirmasi),
+    metode: h.metode ?? null,
     keterangan: h.keterangan ?? '',
     tanggal,
     balasan: balasHasil(h),
