@@ -1141,9 +1141,10 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
 - **Sapaan waktu di tab Ringkasan.** `sapa-waktu.tsx` menyapa di atas
   label Saldo mengikuti jam lokal perangkat (masih terjaga melek
   pagi-pagi buta, subuh yang tenang, pagi, siang, sore, malam) memakai
-  kata pertama nama akun, kalimat umum bila nama kosong. Gaya `0.8rem`
-  `--muted`, disegarkan tiap menit; tidak menggeser tata letak apa pun
-  selain tingginya sendiri.
+  kata pertama nama akun, kalimat umum bila nama kosong. Gaya `0.95rem`
+  (15,2 px) medium dengan token `--sapa` (#46464C / #C4C4CC) yang lebih
+  tegas daripada `--muted`; disegarkan tiap menit; tidak menggeser tata
+  letak apa pun selain tingginya sendiri.
 - **Footer flex-wrap rapi.** Pemisah "·" disembunyikan di lebar ≤543px
   yang pasti memaksakan pindah baris; jarak antar tautan diambil alih
   `column-gap: 1rem` dan antar baris `row-gap: 0.45rem`. Di 360-400px

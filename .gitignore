@@ -39,8 +39,16 @@ yarn-error.log*
 # berkas APK: keystore, sandi signing, dan hasil bungkus tidak masuk repo
 /apk/
 
+# kunci signing Android: larangan di lokasi mana pun, bukan cuma folder apk/
+*.keystore
+*.jks
+*signing*
+kunci-signing.txt
+
 # env files (can opt-in for committing if needed)
 .env*
+# contoh tanpa nilai asli boleh ikut repo bila suatu saat ditambahkan
+!.env.example
 
 # vercel
 .vercel

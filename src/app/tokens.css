@@ -27,6 +27,9 @@
   /* ---------- Teks ---------- */
   --ink: light-dark(#0A0A0A, #F4F4F5);
   --muted: light-dark(#5B5B60, #A1A1AA);
+  /* Sapaan waktu: sedikit lebih tegas dari --muted supaya nyaman dibaca di HP,
+     tetap jauh di bawah kontras --ink; terukur ±9:1 (terang) dan ±11:1 (gelap). */
+  --sapa: light-dark(#46464C, #C4C4CC);
 
   /* ---------- Garis: hanya untuk input, fokus, dan pemisah baris ---------- */
   --line: light-dark(#E4E4E7, #2B2B30);

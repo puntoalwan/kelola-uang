@@ -152,12 +152,13 @@
     font-size: 0.85rem; font-weight: 600;
     color: var(--muted);
   }
-  /* Sapaan waktu di atas label Saldo: kecil dan redup, salam hangat yang
-     menyatu dengan tipografi hero tanpa merebut perhatian dari angkanya. */
+  /* Sapaan waktu di atas label Saldo: 0.95rem (15,2 px) medium supaya nyaman
+     dibaca di HP, tetap jauh di bawah ukuran angka saldo. Warna --sapa sedikit
+     lebih tegas daripada --muted, mengikuti tema terang/gelap. */
   .hero-sapa {
-    margin: 0 0 0.55rem;
-    font-size: 0.8rem; font-weight: 500;
-    color: var(--muted);
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem; font-weight: 500;
+    color: var(--sapa);
   }
   /* Angka saldo. Ukuran dasar datang dari --hero-dasar (satu tempat, di bawah).
      Skrip saldo menurunkan --hero-fit bila angkanya tidak muat satu baris, jadi
