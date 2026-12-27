@@ -152,6 +152,13 @@
     font-size: 0.85rem; font-weight: 600;
     color: var(--muted);
   }
+  /* Sapaan waktu di atas label Saldo: kecil dan redup, salam hangat yang
+     menyatu dengan tipografi hero tanpa merebut perhatian dari angkanya. */
+  .hero-sapa {
+    margin: 0 0 0.55rem;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--muted);
+  }
   /* Angka saldo. Ukuran dasar datang dari --hero-dasar (satu tempat, di bawah).
      Skrip saldo menurunkan --hero-fit bila angkanya tidak muat satu baris, jadi
      nominal panjang mengecil sendiri alih-alih menimpa kolom kanan. flex-wrap
@@ -1165,9 +1172,17 @@
      Panduan Suara duduk di garis yang sama walau kotak internalnya beda. */
   .footer-inner p.footer-links {
     display: flex; flex-wrap: wrap; align-items: baseline;
-    gap: 0.28rem; margin-block: 0 0.35rem;
+    column-gap: 0.3rem; row-gap: 0.45rem; margin-block: 0 0.35rem;
   }
   .footer-pemisah { color: var(--muted); }
+  /* Pemisah "·" hanya cocok selama keempat tautan muat satu baris. Kalau
+     baris pindah (HP 360-400px), pemisah terakhir menggantung sendiri di
+     ujung baris. Di lebar yang dipastikan pindah baris, pemisah disingkirkan;
+     jarak antar tautan diambil alih column-gap supaya ritmenya serupa. */
+  @media (max-width: 543px) {
+    .footer-pemisah { display: none; }
+    .footer-inner p.footer-links { column-gap: 1rem; }
+  }
   /* Tombol ini tampil persis seperti tautan di sebelahnya: tanpa kotak, tanpa
      latar, ukuran huruf dan ketebalan yang sama. */
   .footer-inner .tautan-footer {
@@ -1688,11 +1703,9 @@
     text-underline-offset: 3px; text-decoration-color: var(--line-strong);
   }
   .footer-inner a:hover { text-decoration-color: var(--ink); }
-  /* Di layar 360px paragrafnya 328px sedangkan tiga tautan butuh 344.98px.
-     Huruf dikecilkan dan jarak pemisah dirapatkan supaya baris tetap utuh:
-     hasil ukur 323.3px dari 328px. */
+  /* Di layar sangat sempit huruf footer dikecilkan sedikit agar barisnya
+     tetap ringkas walau tautannya lebih dari satu baris. */
   @media (max-width: 479px) {
-    .footer-inner p.footer-links { gap: 0.25rem; }
     .footer-inner a, .footer-inner .tautan-footer { font-size: 0.76rem; }
   }
 

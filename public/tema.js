@@ -10,7 +10,20 @@
 (function () {
   try {
     var t = localStorage.getItem("kelola-uang-tema");
-    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    if (t === "light" || t === "dark") {
+      document.documentElement.dataset.theme = t;
+      /* Bilah status Android mengikuti meta[name=theme-color]. Tanpa ini,
+         meta hanya bereaksi terhadap tema sistem, sehingga pengguna yang
+         memilih tema manual berlawanan dengan sistem melihat strip warna
+         yang beda di paling atas layar sampai React menghidrasi. Warna
+         disamakan dengan --ground di tokens.css. */
+      var c = t === "dark" ? "#101012" : "#FAFAFA";
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var m = 0; m < metas.length; m++) {
+        metas[m].removeAttribute("media");
+        metas[m].setAttribute("content", c);
+      }
+    }
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (k && k.indexOf("sb-") === 0 && k.indexOf("auth-token") !== -1) {

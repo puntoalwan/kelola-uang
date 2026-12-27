@@ -1127,3 +1127,26 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
 
 
 
+
+## Revisi: bilah status dinamis, sapaan waktu, footer dua baris rapi (Des 2026)
+
+- **theme-color menyamai tema tersimpan sejak sebelum lukis.** `tema.js`
+  kini menulis warna ke kedua `meta[name="theme-color"]` saat dipasangnya
+  tema manual (dulu baru disamakan `ThemeToggle` setelah hidrasi), jadi
+  bilah status Android tidak lagi menampakkan strip warna berbeda di
+  paling atas layar ketika tema manual berlawanan dengan tema sistem.
+  Nilai tetap #FAFAFA / #101012, persis `--ground` yang dipakai header.
+  `viewportFit: "cover"` dan padding `max(0.5rem, env(safe-area-inset-top))`
+  pada kedua header sudah benar; tidak diubah.
+- **Sapaan waktu di tab Ringkasan.** `sapa-waktu.tsx` menyapa di atas
+  label Saldo mengikuti jam lokal perangkat (masih terjaga melek
+  pagi-pagi buta, subuh yang tenang, pagi, siang, sore, malam) memakai
+  kata pertama nama akun, kalimat umum bila nama kosong. Gaya `0.8rem`
+  `--muted`, disegarkan tiap menit; tidak menggeser tata letak apa pun
+  selain tingginya sendiri.
+- **Footer flex-wrap rapi.** Pemisah "·" disembunyikan di lebar ≤543px
+  yang pasti memaksakan pindah baris; jarak antar tautan diambil alih
+  `column-gap: 1rem` dan antar baris `row-gap: 0.45rem`. Di 360-400px
+  baris kini patah menjadi "Kebijakan Privasi  Ketentuan Layanan
+  Panduan Suara" lalu "Pasang Aplikasi" tanpa titik gantung. Layar lebar
+  tetap satu baris berpemisah persis seperti sebelumnya.

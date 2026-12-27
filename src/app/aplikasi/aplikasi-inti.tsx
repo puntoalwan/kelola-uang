@@ -8,6 +8,7 @@ import { ambilSupabase } from '@/lib/supabase';
 import { samarkanEmail } from '@/lib/samarkan';
 import { init } from './logic/aplikasi';
 import PullRefresh from './pull-refresh';
+import SapaWaktu from './sapa-waktu';
 import { toast } from './logic/util';
 import {
   aktifkanSinkron,
@@ -266,6 +267,7 @@ export default function AplikasiInti({ userId, email, nama, onNamaBerubah, onKel
         <div className="lihat" id="lihat-ringkasan" role="region" aria-label="Ringkasan">
           <section className="hero" aria-labelledby="hero-judul">
             <div className="hero-kiri">
+              <SapaWaktu nama={nama} />
               <div className="hero-head">
                 <h2 id="hero-judul" className="hero-label">Saldo</h2>
                 <div className="ring-filter">
