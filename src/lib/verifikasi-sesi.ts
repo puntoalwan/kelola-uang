@@ -12,7 +12,14 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 export type HasilSesi =
   | { sah: true; userId: string; akses: SupabaseClient }
-  | { sah: false; alasan: "tanpa-token" | "token-tidak-sah" | "belum-dikonfigurasi" };
+  | {
+      sah: false;
+      alasan:
+        | "tanpa-token"
+        | "token-tidak-sah"
+        | "layanan-gagal"
+        | "belum-dikonfigurasi";
+    };
 
 /* Token dibaca dari header Authorization bentuk "Bearer <jwt>". */
 export function ambilToken(permintaan: Request): string | null {
@@ -20,6 +27,15 @@ export function ambilToken(permintaan: Request): string | null {
   if (!kepala) return null;
   const cocok = /^Bearer\s+(\S+)$/i.exec(kepala.trim());
   return cocok ? cocok[1] : null;
+}
+
+/* Supabase menolak token kedaluwarsa/rusak dengan 401 atau 403. Selain itu,
+   misalnya batas waktu habis atau layanan auth tidak terjangkau, kegagalan
+   berasal dari sisi layanan, bukan dari token. Keduanya sengaja dibedakan:
+   token yang benar-benar ditolak tetap 401 ke pengguna, sedangkan gangguan
+   layanan dijawab 503 supaya tidak menyamar sebagai "silakan masuk". */
+function ditolakOlehAuth(kode: number | undefined): boolean {
+  return kode === 401 || kode === 403;
 }
 
 /* Satu permintaan ke Supabase Auth untuk memastikan token masih berlaku.
@@ -44,11 +60,15 @@ export async function verifikasiSesi(token: string | null): Promise<HasilSesi> {
     },
   });
 
+  let hasil: Awaited<ReturnType<typeof klien.auth.getUser>>;
   try {
-    const { data, error } = await klien.auth.getUser(token);
-    if (error || !data.user) return { sah: false, alasan: "token-tidak-sah" };
-    return { sah: true, userId: data.user.id, akses: klien };
+    hasil = await klien.auth.getUser(token);
   } catch {
-    return { sah: false, alasan: "token-tidak-sah" };
+    return { sah: false, alasan: "layanan-gagal" };
   }
+
+  const { data, error } = hasil;
+  if (data?.user) return { sah: true, userId: data.user.id, akses: klien };
+  if (ditolakOlehAuth(error?.status)) return { sah: false, alasan: "token-tidak-sah" };
+  return { sah: false, alasan: "layanan-gagal" };
 }

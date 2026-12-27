@@ -1047,5 +1047,35 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
   di-cache CDN; halaman pemasaran tidak terpengaruh. Service worker naik ke
   `v36`.
 
+## Revisi: token kedaluwarsa pada /api/ekstrak dilayani ulang sebelum dikirim (Des 2026)
+
+- **Gejala.** Fitur suara di produksi, dalam keadaan sudah masuk, menulis
+  `POST /api/ekstrak 401` di konsol. Kode lokal tidak salah: bundle produksi
+  memang sudah berisi `authorization: "Bearer " + token` dari
+  `auth.getSession()`, dan handler memverifikasi token yang sama.
+- **Akar.** `getSession()` mengembalikan token tersimpan apa adanya. Setelah
+  komputer tidur atau tab lama dibuka ulang, pengambilan di awal sudah lewat,
+  pengatur waktu penyegaran tidak berjalan, dan token yang dilewatkan bisa
+  kedaluwarsa walau pengguna masih terlihat masuk. Supabase menolaknya 401.
+- **Perbaikan klien** (`logic/aplikasi.ts`). Sisa usia token dihitung; bila di
+  bawah 30 detik, `refreshSession()` dipanggil dulu. Penyegaran yang gagal
+  berarti sesi memang tidak sah: panggilan dilewati, bukan dikirim memakai
+  token lama hanya supaya mencetak 401 di konsol.
+- **Perbaikan server** (`lib/verifikasi-sesi.ts`). Penolakan auth (401/403)
+  dipisah dari gangguan layanan (batas waktu, 5xx, jeputan jaringan). Token
+  yang benar-benar ditolak tetap 401; gangguan layanan sekarang 503, supaya
+  pengguna yang sudah masuk tidak disapa "silakan masuk" saat Supabase gagap.
+- **Bukti kontrak** (mock Supabase Auth lokal di 127.0.0.1:4331, route lokal
+  dengan `NEXT_PUBLIC_SUPABASE_URL` tiruan hanya saat build lokal): token sah
+  `200` dengan hasil parser lengkap, tanpa token `401`, token sampah `401`,
+  layanan auth dimatikan (503) terhadap token sah `503`, layanan pulih `200`.
+- **Regresi peramban tetap lulus**: 0 pelanggaran CSP, 0 galat konsol, font
+  termuat, transaksi tersimpan, mikrofon `granted`, logout bersih (0 kunci
+  aplikasi, `sessionStorage` kosong), API `401`/`401`.
+- **Batas uji.** Alur token di halaman produksi memakai Supabase sebenarnya;
+  kelulusan di sini membuktikan kontrak protokol, bukan perangkat pengguna.
+  Service worker naik ke `v37`.
+
+
 
 

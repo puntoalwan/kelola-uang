@@ -471,11 +471,25 @@ function bindSuara(): void {
   async function ekstrakServer(teks: string, versi: number): Promise<void> {
     try {
       /* Server menolak permintaan tanpa sesi. Tanpa token, panggilan dilewati
-         dan balasan di perangkat tetap yang dipakai. */
+         dan balasan di perangkat tetap yang dipakai.
+
+         getSession() mengembalikan token tersimpan apa adanya. Setelah komputer
+         tidur atau tab lama dibuka ulang, token itu bisa sudah lewat masa
+         berlaku sementara pengguna tetap terlihat masuk; server lalu menolaknya
+         401. Sisa usia di bawah 30 detik disegarkan dulu. Penyegaran yang gagal
+         berarti sesi memang sudah tidak sah, jadi panggilan dilewati, bukan
+         dikirim memakai token lama supaya menghasilkan 401 di konsol. */
       const sb = await ambilSupabase();
       if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      const token = data.session?.access_token;
+      const tersimpan = (await sb.auth.getSession()).data.session;
+      let token = tersimpan?.access_token;
+      if (token) {
+        const sisaMs = tersimpan?.expires_at ? tersimpan.expires_at * 1000 - Date.now() : 0;
+        if (sisaMs < 30_000) {
+          const segar = await sb.auth.refreshSession();
+          token = segar.data.session?.access_token;
+        }
+      }
       if (!token) return;
       const respon = await fetch('/api/ekstrak', {
         method: 'POST',

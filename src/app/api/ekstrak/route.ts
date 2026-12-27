@@ -126,9 +126,13 @@ export async function POST(permintaan: Request): Promise<Response> {
   const sesi = await verifikasiSesi(token);
 
   if (!sesi.sah) {
-    if (sesi.alasan === "belum-dikonfigurasi") {
+    /* Gangguan layanan dan konfigurasi yang belum lengkap bukan salah pengguna,
+       jadi jawabannya 503, bukan 401: menampilkan "silakan masuk" saat
+       pengguna sudah masuk hanya menyesatkan. Token yang benar-benar kosong
+       atau ditolak tetap 401. */
+    if (sesi.alasan === "belum-dikonfigurasi" || sesi.alasan === "layanan-gagal") {
       return Response.json(
-        { galat: "Layanan sesi belum siap. Coba lagi nanti." },
+        { galat: "Layanan sesi sedang tidak tersedia. Coba lagi nanti." },
         { status: 503, headers: { "cache-control": "no-store" } }
       );
     }
