@@ -8,15 +8,15 @@
  * Setiap perubahan di sini hanya butuh deploy ulang, tidak ada perubahan kode
  * di tempat lain. */
 
-// Silakan edit bagian ini setelah rilis dipublikasikan di GitHub Releases.
+// Data rilis aktif. Naikkan version, appVersion di scripts/bungkus-apk.mjs,
+// lalu jalankan ulang skripnya untuk rilis versi berikutnya.
 export const version = "1.0.0";
 
-// Ukuran file untuk keterangan alat bantu (dibacakan pembaca layar ditampilkan
-// di tooltip). Sesuaikan setelah berkas diunggah.
-export const fileSize = "±5 MB";
+// Ukuran berkas yang diunggah (997.142 byte).
+export const fileSize = "±1 MB";
 
-// Boleh dikosongkan; keterangan alat bantu melewatkan bagian yang kosong.
-export const updatedAt = "";
+// Tanggal unggah berkas APK ke GitHub Releases.
+export const updatedAt = "27 Desember 2026";
 
 /* ---------------------------------------------------------------------------
    apkUrl HARUS tautan unduhan LANGSUNG ke berkas .apk, bukan halaman rilis.
@@ -35,4 +35,5 @@ export const updatedAt = "";
    berbentuk releases/download/<tag>/<nama-berkas>.apk atau
    objects.githubusercontent.com/<...>. Tempel di antara tanda kutip di bawah.
    Tautan wajib https://; selain itu footer tidak akan memakainya. */
-export const apkUrl = "";
+export const apkUrl =
+  "https://github.com/puntoalwan/kelola-uang/releases/download/v1.0.0/kelola-uang-1.0.0.apk";

@@ -1100,6 +1100,29 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
 - **Menunggu pemilik.** Unggah `.apk` di GitHub Releases lalu isi `apkUrl`
   (dan `updatedAt`) di `src/config/app-release.ts`, deploy ulang.
 
+## Revisi: APK Android v1.0.0 dibungkus otomatis, rilis GitHub, footer unduh aktif (Des 2026)
+
+- **Pembungkusan otomatis.** `scripts/bungkus-apk.mjs` mengirim manifest dan
+  ikon produksi ke layanan cloud PWABuilder (mesin Bubblewrap milik
+  pwabuilder.com); satu permintaan menghasilkan APK ter-signing 997 KB, AAB,
+  `assetlinks.json`, dan `signing.keystore`. Slider semua keluaran jatuh di
+  `apk/` yang diabaikan git, jadi keystore dan sandi tidak pernah ikut
+  commit. Tidak ada dependensi npm baru dan kode web tidak tersentuh.
+- **Digital Asset Links.** `public/.well-known/assetlinks.json` memuat
+  sidik jari SHA-256 dari kunci rilis untuk packageId `app.kelolauang`.
+  Setelah terdeploy, TWA terbuka layar penuh tanpa bilah alamat.
+- **Rilis GitHub.** Tag `v1.0.0` memuat `kelola-uang-1.0.0.apk`
+  (997.142 byte). `apkUrl` di `src/config/app-release.ts` menunjuk ke berkas
+  unduhan langsung, sehingga cabang tautan unduhan di footer aktif.
+- **Hasil ukur.** Bungkus 163 detik di cloud; footer menampilkan tautan
+  unduhan dengan keterangan versi 1.0.0, plus 1 MB, tanggal unggah;
+  rilis terpulihkan lewat `gh release create`; produksi melayani
+  `/.well-known/assetlinks.json` dan berkas APK dengan header unduhan.
+  Service worker naik ke `v39`.
+- **Tugas pemilik.** Salin `apk/rilis/signing.keystore` dan sandi di
+  `apk/kunci-signing.txt` ke penyimpanan aman di luar komputer ini. Tanpa
+  keduanya, APK versi berikutnya tidak bisa ditugaskan sebagai pembaruan.
+
 
 
 

@@ -36,6 +36,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# berkas APK: keystore, sandi signing, dan hasil bungkus tidak masuk repo
+/apk/
+
 # env files (can opt-in for committing if needed)
 .env*
 

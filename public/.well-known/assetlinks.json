@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.kelolauang",
+        "sha256_cert_fingerprints": ["9B:A1:05:F3:73:99:ED:25:28:88:0C:6B:FC:29:D6:30:D6:AD:E3:48:68:89:9D:6D:55:F4:87:94:C0:76:4A:B9"]
+      }
+    }]
