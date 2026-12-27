@@ -1076,6 +1076,31 @@ tetap bisa memasang PWA walau banner bawaan Chrome tidak muncul.
   kelulusan di sini membuktikan kontrak protokol, bukan perangkat pengguna.
   Service worker naik ke `v37`.
 
+## Revisi: tautan Pasang Aplikasi mengunduh APK dari GitHub Releases (Des 2026)
+
+- **Konfigurasi terpusat.** `src/config/app-release.ts` memuat `apkUrl`,
+  `version`, `fileSize`, dan `updatedAt`. Komentar di atas `apkUrl` menjelaskan
+  bentuk tautan unduhan langsung (`releases/download/<tag>/<berkas>.apk`),
+  bukan halaman rilis, dan cara menyalinnya dari GitHub. Tautan wajib
+  berawalan `https://`; selain itu footer tidak memakainya.
+- **Perilaku footer.** Bila `apkUrl` terisi: elemen berubah dari
+  `<button>` menjadi `<a download>` ke berkas APK, dengan kelas, ikon, label,
+  posisi, dan gaya yang sama; keterangan versi/ukuran/tanggal menempel pada
+  `title` dan `aria-label`, bukan pada tampilan teks. Bila `apkUrl` kosong:
+  perilaku lama dipertahankan sebagai jembatan (prompt PWA bila tersedia,
+  kalau tidak, dialog Panduan Instal) supaya tidak ada tautan mati.
+- **Yang tidak berubah.** CSP, RLS, manifest, dan perilaku PWA lain tetap;
+  atribut `download` untuk lintas domain tetap dipasang, hanya saja GitHub
+  yang menegakkan unduhan lewat header `attachment` pada berkas rilis.
+- **Hasil ukur lokal** (harness `puppeteer-core`, 1440x900 dan 360x780, tema
+  terang dan gelap): kedua cabang tampil di footer tepat setelah pemisah
+  di kanan Panduan Suara; warna `--ink`, bobot 600, garis bawah sama dengan
+  versi tombol; `celahGulir` 0 px; 0 galat konsol. Cabang APK: `href` benar,
+  atribut `download` ada. Service worker naik ke `v38`.
+- **Menunggu pemilik.** Unggah `.apk` di GitHub Releases lalu isi `apkUrl`
+  (dan `updatedAt`) di `src/config/app-release.ts`, deploy ulang.
+
+
 
 
 

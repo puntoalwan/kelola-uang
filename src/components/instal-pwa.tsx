@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from '@/app/aplikasi/logic/util';
+import { apkUrl, version, fileSize, updatedAt } from '@/config/app-release';
 import './instal-pwa.css';
 
 /* Peristiwa beforeinstallprompt belum ada di tipe DOM standar, jadi bentuknya
@@ -99,9 +100,16 @@ function langganan(f: () => void) {
    hilang. Di server fungsi ini tidak melakukan apa pun. */
 pasangPendengar();
 
-/* Tombol Pasang Aplikasi bergaya tautan footer. Selalu tersedia selama aplikasi
-   belum berjalan dalam mode standalone, termasuk saat peramban belum mengirim
-   beforeinstallprompt; pada keadaan itu klik membuka dialog panduan manual. */
+/* Tautan Pasang Aplikasi di footer. Perilaku diatur oleh src/config/app-release.ts:
+   - apkUrl terisi  : tautan mengunduh APK Android langsung dari GitHub Releases.
+                      Elemen berubah dari <button> menjadi <a download>, dengan
+                      kelas dan tampilan yang sama seperti tautan footer lain.
+                      Untuk tautan lintas domain sebagian browser mengabaikan
+                      atribut download, tetapi GitHub mengirim berkas rilis
+                      dengan header attachment, jadi unduhan tetap terjadi.
+   - apkUrl kosong  : perilaku lama dipertahankan sebagai jalan sementara
+                      (prompt PWA bila tersedia, kalau tidak, dialog panduan
+                      manual) sampai berkas APK dipublikasikan. */
 export default function InstalPwa() {
   const nilai = useSyncExternalStore(langganan, potret, () => 0);
   const tampil = (nilai & BIT_TERPASANG) === 0 && (nilai & BIT_SUDAH) === 0;
@@ -143,6 +151,37 @@ export default function InstalPwa() {
   }, []);
 
   if (!tampil) return null;
+
+  /* APK sudah diisi di config: footer menjadi tautan unduhan. Selain https
+     tidak diterima supaya config keliru tidak berubah menjadi href aneh.
+     Posisi, ikon, label, dan gaya teks sama persis seperti versi tombol. */
+  const urlApk = /^https:\/\//.test(apkUrl) ? apkUrl : "";
+  if (urlApk) {
+    const keterangan = [
+      version ? "versi " + version : "",
+      fileSize,
+      updatedAt ? "diperbarui " + updatedAt : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const label = "Unduh aplikasi Android " + (keterangan ? "(" + keterangan + ")" : "");
+    return (
+      <a
+        href={urlApk}
+        download=""
+        className="tautan-footer instal-pwa"
+        title={label}
+        aria-label={label}
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M10 3v9" />
+          <path d="m6.5 8.5 3.5 3.5 3.5-3.5" />
+          <path d="M4 15.5h12" />
+        </svg>
+        Pasang Aplikasi
+      </a>
+    );
+  }
 
   return (
     <>
